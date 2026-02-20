@@ -1,7 +1,7 @@
 {
   "wizard": {
     "title": "设置向导",
-    "description": "通过几个简单步骤配置您的 Auto Claude 环境",
+    "description": "通过几个简单步骤配置您的 Auto Claude 环境"
   },
   "welcome": {
     "title": "欢迎使用 Auto Claude",
