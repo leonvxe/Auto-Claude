@@ -9,12 +9,8 @@ import {
   TooltipContent,
   TooltipTrigger
 } from './ui/tooltip';
-<<<<<<< HEAD
-import { Play, ExternalLink, TrendingUp, Layers, ThumbsUp } from 'lucide-react';
-=======
 import { Play, ExternalLink, TrendingUp, Layers, ThumbsUp, Archive } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
->>>>>>> upstream/develop
 import { TaskOutcomeBadge, getTaskOutcomeColorClass } from './roadmap/TaskOutcomeBadge';
 import {
   ROADMAP_PRIORITY_COLORS,
@@ -30,10 +26,7 @@ interface SortableFeatureCardProps {
   onClick: () => void;
   onConvertToSpec?: (feature: RoadmapFeature) => void;
   onGoToTask?: (specId: string) => void;
-<<<<<<< HEAD
-=======
   onArchive?: (featureId: string) => void;
->>>>>>> upstream/develop
 }
 
 export function SortableFeatureCard({
@@ -41,15 +34,10 @@ export function SortableFeatureCard({
   roadmap,
   onClick,
   onConvertToSpec,
-<<<<<<< HEAD
-  onGoToTask
-}: SortableFeatureCardProps) {
-=======
   onGoToTask,
   onArchive
 }: SortableFeatureCardProps) {
   const { t } = useTranslation('common');
->>>>>>> upstream/develop
   const {
     attributes,
     listeners,
@@ -136,11 +124,7 @@ export function SortableFeatureCard({
             </div>
             <h3 className="font-medium text-sm leading-snug line-clamp-2">{feature.title}</h3>
           </div>
-<<<<<<< HEAD
-          <div className="shrink-0">
-=======
           <div className="shrink-0 flex items-center gap-1">
->>>>>>> upstream/develop
             {feature.taskOutcome ? (
               <Badge
                 variant="outline"
@@ -159,11 +143,7 @@ export function SortableFeatureCard({
                 }}
               >
                 <ExternalLink className="h-3 w-3 mr-1" />
-<<<<<<< HEAD
-                Task
-=======
                 {t('roadmap.task')}
->>>>>>> upstream/develop
               </Button>
             ) : (
               feature.status !== 'done' &&
@@ -178,12 +158,6 @@ export function SortableFeatureCard({
                   }}
                 >
                   <Play className="h-3 w-3 mr-1" />
-<<<<<<< HEAD
-                  Build
-                </Button>
-              )
-            )}
-=======
                   {t('roadmap.build')}
                 </Button>
               )
@@ -203,7 +177,6 @@ export function SortableFeatureCard({
                 <Archive className="h-3 w-3" />
               </Button>
             )}
->>>>>>> upstream/develop
           </div>
         </div>
 

@@ -1,6 +1,4 @@
 {
-<<<<<<< HEAD
-=======
   "competitorAnalysis": {
     "addCompetitor": "Ajouter un concurrent",
     "manualBadge": "Manuel",
@@ -19,7 +17,6 @@
     "differentiatorOpportunities": "Opportunités de différenciation :",
     "marketTrends": "Tendances du marché :"
   },
->>>>>>> upstream/develop
   "projectTab": {
     "settings": "Paramètres du projet",
     "showArchived": "Afficher archivés",
@@ -32,10 +29,7 @@
   },
   "accessibility": {
     "deleteFeatureAriaLabel": "Supprimer la fonctionnalité",
-<<<<<<< HEAD
-=======
     "archiveFeatureAriaLabel": "Archiver la fonctionnalité",
->>>>>>> upstream/develop
     "closeFeatureDetailsAriaLabel": "Fermer les détails de la fonctionnalité",
     "regenerateRoadmapAriaLabel": "Régénérer la feuille de route",
     "repositoryOwnerAriaLabel": "Propriétaire du dépôt",
@@ -141,10 +135,7 @@
     "selectAll": "Tout sélectionner",
     "clearSelection": "Effacer la sélection",
     "deleteSelected": "Supprimer la sélection",
-<<<<<<< HEAD
-=======
     "archiveSelected": "Archiver la sélection",
->>>>>>> upstream/develop
     "selectedOfTotal": "{{selected}} sur {{total}} sélectionné(s)"
   },
   "time": {
@@ -459,9 +450,6 @@
     "suggestedTask": "Tâche suggérée",
     "creating": "Création...",
     "taskCreated": "Tâche créée",
-<<<<<<< HEAD
-    "createTask": "Créer une tâche"
-=======
     "createTask": "Créer une tâche",
     "chatHistory": "Historique des conversations",
     "archive": "Archiver",
@@ -502,7 +490,6 @@
       "screenshotTooLarge": "La capture d'écran est trop volumineuse ({{size}}Mo). La taille maximale est de {{max}}Mo. Essayez de capturer une zone plus petite.",
       "notAnalyzed": "Les images ont été stockées pour référence mais n'ont pas été analysées par le modèle."
     }
->>>>>>> upstream/develop
   },
   "ideation": {
     "converting": "Conversion...",
@@ -679,9 +666,6 @@
     "taskArchived": "Archivé",
     "showMoreFeatures": "Afficher {{count}} fonctionnalité supplémentaire",
     "showMoreFeatures_plural": "Afficher {{count}} fonctionnalités supplémentaires",
-<<<<<<< HEAD
-    "showLessFeatures": "Afficher moins"
-=======
     "showLessFeatures": "Afficher moins",
     "archiveFeature": "Archiver",
     "archiveFeatureConfirmTitle": "Archiver la fonctionnalité ?",
@@ -691,7 +675,6 @@
     "build": "Construire",
     "task": "Tâche",
     "viewTask": "Voir la tâche"
->>>>>>> upstream/develop
   },
   "roadmapGeneration": {
     "progress": "Progression",

@@ -166,8 +166,6 @@
     "readOnlyVolumeTitle": "Cannot install from disk image",
     "readOnlyVolumeDescription": "Please move Auto Claude to your Applications folder before updating."
   },
-<<<<<<< HEAD
-=======
   "addCompetitor": {
     "title": "Add Competitor",
     "description": "Add a known competitor to your analysis...",
@@ -222,7 +220,6 @@
     "skipDescription": "Generate roadmap without any competitor insights.",
     "cancel": "Cancel"
   },
->>>>>>> upstream/develop
   "versionWarning": {
     "title": "Action Required",
     "subtitle": "Version 2.7.5 Update",

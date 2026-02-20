@@ -6,9 +6,6 @@ Common error detection and classification functions used across
 agent sessions, QA, and other modules.
 """
 
-<<<<<<< HEAD
-import re
-=======
 from __future__ import annotations
 
 import logging
@@ -20,7 +17,6 @@ if TYPE_CHECKING:
     from claude_agent_sdk.types import Message
 
 logger = logging.getLogger(__name__)
->>>>>>> upstream/develop
 
 
 def is_tool_concurrency_error(error: Exception) -> bool:
@@ -132,8 +128,6 @@ def is_authentication_error(error: Exception) -> bool:
             "please login again",
         ]
     )
-<<<<<<< HEAD
-=======
 
 
 async def safe_receive_messages(
@@ -192,4 +186,3 @@ async def safe_receive_messages(
         # gracefully so callers can process whatever was collected so far.
         logger.error(f"[{caller}] SDK response stream terminated unexpectedly: {e}")
         return
->>>>>>> upstream/develop

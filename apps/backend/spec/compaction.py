@@ -62,14 +62,9 @@ Be concise and use bullet points. Skip boilerplate and meta-commentary.
         agent_type="spec_compaction",
         model=model,
         system_prompt=(
-<<<<<<< HEAD
-            "你是一名简洁的技术摘要员。仅从阶段输出中提取最关键的 "
-            "信息。使用项目符号。关注决策、发现和可行的洞察。"
-=======
             "You are a concise technical summarizer. Extract only the most "
             "critical information from phase outputs. Use bullet points. "
             "Focus on decisions, discoveries, and actionable insights."
->>>>>>> upstream/develop
         ),
     )
 

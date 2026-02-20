@@ -16,10 +16,7 @@ import { getEmailFromConfigDir } from '../claude-profile/profile-utils';
 import * as OutputParser from './output-parser';
 import * as SessionHandler from './session-handler';
 import * as PtyManager from './pty-manager';
-<<<<<<< HEAD
-=======
 import { safeSendToRenderer } from '../ipc-handlers/utils';
->>>>>>> upstream/develop
 import { debugLog, debugError } from '../../shared/utils/debug-logger';
 import { escapeShellArg, escapeForWindowsDoubleQuote, buildCdCommand } from '../../shared/utils/shell-escape';
 import { getClaudeCliInvocation, getClaudeCliInvocationAsync } from '../claude-cli-utils';
@@ -121,8 +118,6 @@ function normalizePathForBash(envPath: string): string {
 }
 
 /**
-<<<<<<< HEAD
-=======
  * Determine whether a command already resolves via an absolute executable path.
  *
  * When true, we should avoid prefixing PATH=... into the typed shell command because:
@@ -136,7 +131,6 @@ function isAbsoluteExecutableCommand(command: string): boolean {
 }
 
 /**
->>>>>>> upstream/develop
  * Generate temp file content for OAuth token based on platform
  *
  * On Windows, creates a .bat file with set command using double-quote syntax;
@@ -400,16 +394,8 @@ export function finalizeClaudeInvoke(
       : 'Claude';
     terminal.title = title;
 
-<<<<<<< HEAD
-    // Notify renderer of title change
-    const win = getWindow();
-    if (win) {
-      win.webContents.send(IPC_CHANNELS.TERMINAL_TITLE_CHANGE, terminal.id, title);
-    }
-=======
     // Notify renderer of title change (use safeSendToRenderer to prevent SIGABRT on disposed frame)
     safeSendToRenderer(getWindow, IPC_CHANNELS.TERMINAL_TITLE_CHANGE, terminal.id, title);
->>>>>>> upstream/develop
   }
 
   // Persist session if project path is available
@@ -459,20 +445,6 @@ export function handleRateLimit(
   const autoSwitchSettings = profileManager.getAutoSwitchSettings();
   const bestProfile = profileManager.getBestAvailableProfile(currentProfileId);
 
-<<<<<<< HEAD
-  const win = getWindow();
-  if (win) {
-    win.webContents.send(IPC_CHANNELS.TERMINAL_RATE_LIMIT, {
-      terminalId: terminal.id,
-      resetTime,
-      detectedAt: new Date().toISOString(),
-      profileId: currentProfileId,
-      suggestedProfileId: bestProfile?.id,
-      suggestedProfileName: bestProfile?.name,
-      autoSwitchEnabled: autoSwitchSettings.autoSwitchOnRateLimit
-    } as RateLimitEvent);
-  }
-=======
   safeSendToRenderer(getWindow, IPC_CHANNELS.TERMINAL_RATE_LIMIT, {
     terminalId: terminal.id,
     resetTime,
@@ -482,7 +454,6 @@ export function handleRateLimit(
     suggestedProfileName: bestProfile?.name,
     autoSwitchEnabled: autoSwitchSettings.autoSwitchOnRateLimit
   } as RateLimitEvent);
->>>>>>> upstream/develop
 
   if (autoSwitchSettings.enabled && autoSwitchSettings.autoSwitchOnRateLimit && bestProfile) {
     console.warn('[ClaudeIntegration] Auto-switching to profile:', bestProfile.name);
@@ -572,21 +543,6 @@ export function handleOAuthToken(
       // Set flag to watch for Claude's ready state (onboarding complete)
       terminal.awaitingOnboardingComplete = true;
 
-<<<<<<< HEAD
-      const win = getWindow();
-      if (win) {
-        // needsOnboarding: true tells the UI to show "complete setup" message
-        // instead of "success" - user should finish Claude's onboarding before closing
-        win.webContents.send(IPC_CHANNELS.TERMINAL_OAUTH_TOKEN, {
-          terminalId: terminal.id,
-          profileId,
-          email: emailFromOutput || keychainCreds.email || profile?.email,
-          success: true,
-          needsOnboarding: true,
-          detectedAt: new Date().toISOString()
-        } as OAuthTokenEvent);
-      }
-=======
       // needsOnboarding: true tells the UI to show "complete setup" message
       // instead of "success" - user should finish Claude's onboarding before closing
       safeSendToRenderer(getWindow, IPC_CHANNELS.TERMINAL_OAUTH_TOKEN, {
@@ -597,7 +553,6 @@ export function handleOAuthToken(
         needsOnboarding: true,
         detectedAt: new Date().toISOString()
       } as OAuthTokenEvent);
->>>>>>> upstream/develop
     } else {
       // Token not in Keychain yet, but profile may still be authenticated via configDir
       // Check if profile has valid auth (credentials exist in configDir)
@@ -609,21 +564,6 @@ export function handleOAuthToken(
         // Set flag to watch for Claude's ready state (onboarding complete)
         terminal.awaitingOnboardingComplete = true;
 
-<<<<<<< HEAD
-        const win = getWindow();
-        if (win) {
-          // needsOnboarding: true tells the UI to show "complete setup" message
-          // instead of "success" - user should finish Claude's onboarding before closing
-          win.webContents.send(IPC_CHANNELS.TERMINAL_OAUTH_TOKEN, {
-            terminalId: terminal.id,
-            profileId,
-            email: emailFromOutput || profile?.email,
-            success: true,
-            needsOnboarding: true,
-            detectedAt: new Date().toISOString()
-          } as OAuthTokenEvent);
-        }
-=======
         // needsOnboarding: true tells the UI to show "complete setup" message
         // instead of "success" - user should finish Claude's onboarding before closing
         safeSendToRenderer(getWindow, IPC_CHANNELS.TERMINAL_OAUTH_TOKEN, {
@@ -634,7 +574,6 @@ export function handleOAuthToken(
           needsOnboarding: true,
           detectedAt: new Date().toISOString()
         } as OAuthTokenEvent);
->>>>>>> upstream/develop
       } else {
         console.warn('[ClaudeIntegration] Login successful but Keychain token not found and no credentials in configDir - user may need to complete authentication manually');
       }
@@ -685,18 +624,6 @@ export function handleOAuthToken(
       clearKeychainCache(profile.configDir);
       console.warn('[ClaudeIntegration] Profile credentials verified (not caching token):', profileId);
 
-<<<<<<< HEAD
-      const win = getWindow();
-      if (win) {
-        win.webContents.send(IPC_CHANNELS.TERMINAL_OAUTH_TOKEN, {
-          terminalId: terminal.id,
-          profileId,
-          email,
-          success: true,
-          detectedAt: new Date().toISOString()
-        } as OAuthTokenEvent);
-      }
-=======
       safeSendToRenderer(getWindow, IPC_CHANNELS.TERMINAL_OAUTH_TOKEN, {
         terminalId: terminal.id,
         profileId,
@@ -704,7 +631,6 @@ export function handleOAuthToken(
         success: true,
         detectedAt: new Date().toISOString()
       } as OAuthTokenEvent);
->>>>>>> upstream/develop
     } else {
       console.error('[ClaudeIntegration] Profile not found for OAuth token:', profileId);
     }
@@ -718,19 +644,6 @@ export function handleOAuthToken(
     // Defensive null check for active profile
     if (!activeProfile) {
       console.error('[ClaudeIntegration] Failed to update profile: no active profile found');
-<<<<<<< HEAD
-      const win = getWindow();
-      if (win) {
-        win.webContents.send(IPC_CHANNELS.TERMINAL_OAUTH_TOKEN, {
-          terminalId: terminal.id,
-          profileId: undefined,
-          email,
-          success: false,
-          message: 'No active profile found',
-          detectedAt: new Date().toISOString()
-        } as OAuthTokenEvent);
-      }
-=======
       safeSendToRenderer(getWindow, IPC_CHANNELS.TERMINAL_OAUTH_TOKEN, {
         terminalId: terminal.id,
         profileId: undefined,
@@ -739,7 +652,6 @@ export function handleOAuthToken(
         message: 'No active profile found',
         detectedAt: new Date().toISOString()
       } as OAuthTokenEvent);
->>>>>>> upstream/develop
       return;
     }
 
@@ -770,18 +682,6 @@ export function handleOAuthToken(
     clearKeychainCache(activeProfile.configDir);
     console.warn('[ClaudeIntegration] Active profile credentials verified (not caching token):', activeProfile.name);
 
-<<<<<<< HEAD
-    const win = getWindow();
-    if (win) {
-      win.webContents.send(IPC_CHANNELS.TERMINAL_OAUTH_TOKEN, {
-        terminalId: terminal.id,
-        profileId: activeProfile.id,
-        email,
-        success: true,
-        detectedAt: new Date().toISOString()
-      } as OAuthTokenEvent);
-    }
-=======
     safeSendToRenderer(getWindow, IPC_CHANNELS.TERMINAL_OAUTH_TOKEN, {
       terminalId: terminal.id,
       profileId: activeProfile.id,
@@ -789,7 +689,6 @@ export function handleOAuthToken(
       success: true,
       detectedAt: new Date().toISOString()
     } as OAuthTokenEvent);
->>>>>>> upstream/develop
   }
 }
 
@@ -879,22 +778,11 @@ export function handleOnboardingComplete(
     }
   }
 
-<<<<<<< HEAD
-  const win = getWindow();
-  if (win) {
-    win.webContents.send(IPC_CHANNELS.TERMINAL_ONBOARDING_COMPLETE, {
-      terminalId: terminal.id,
-      profileId,
-      detectedAt: new Date().toISOString()
-    } as OnboardingCompleteEvent);
-  }
-=======
   safeSendToRenderer(getWindow, IPC_CHANNELS.TERMINAL_ONBOARDING_COMPLETE, {
     terminalId: terminal.id,
     profileId,
     detectedAt: new Date().toISOString()
   } as OnboardingCompleteEvent);
->>>>>>> upstream/develop
 
   // Trigger immediate usage fetch after successful re-authentication
   // This gives the user immediate feedback that their account is working
@@ -947,14 +835,7 @@ export function handleClaudeSessionId(
     SessionHandler.updateClaudeSessionId(terminal.projectPath, terminal.id, sessionId);
   }
 
-<<<<<<< HEAD
-  const win = getWindow();
-  if (win) {
-    win.webContents.send(IPC_CHANNELS.TERMINAL_CLAUDE_SESSION, terminal.id, sessionId);
-  }
-=======
   safeSendToRenderer(getWindow, IPC_CHANNELS.TERMINAL_CLAUDE_SESSION, terminal.id, sessionId);
->>>>>>> upstream/develop
 }
 
 /**
@@ -985,14 +866,7 @@ export function handleClaudeExit(
   }
 
   // Notify renderer to update UI
-<<<<<<< HEAD
-  const win = getWindow();
-  if (win) {
-    win.webContents.send(IPC_CHANNELS.TERMINAL_CLAUDE_EXIT, terminal.id);
-  }
-=======
   safeSendToRenderer(getWindow, IPC_CHANNELS.TERMINAL_CLAUDE_EXIT, terminal.id);
->>>>>>> upstream/develop
 }
 
 /**
@@ -1219,13 +1093,9 @@ export function invokeClaude(
     const cwdCommand = buildCdCommand(cwd, terminal.shellType);
     const { command: claudeCmd, env: claudeEnv } = getClaudeCliInvocation();
     const escapedClaudeCmd = escapeShellCommand(claudeCmd);
-<<<<<<< HEAD
-    const pathPrefix = buildPathPrefix(claudeEnv.PATH || '');
-=======
     const pathPrefix = isAbsoluteExecutableCommand(claudeCmd)
       ? ''
       : buildPathPrefix(claudeEnv.PATH || '');
->>>>>>> upstream/develop
     const needsEnvOverride: boolean = !!(profileId && profileId !== previousProfileId);
 
     debugLog('[ClaudeIntegration:invokeClaude] Environment override check:', {
@@ -1312,13 +1182,9 @@ export function resumeClaude(
 
     const { command: claudeCmd, env: claudeEnv } = getClaudeCliInvocation();
     const escapedClaudeCmd = escapeShellCommand(claudeCmd);
-<<<<<<< HEAD
-    const pathPrefix = buildPathPrefix(claudeEnv.PATH || '');
-=======
     const pathPrefix = isAbsoluteExecutableCommand(claudeCmd)
       ? ''
       : buildPathPrefix(claudeEnv.PATH || '');
->>>>>>> upstream/develop
 
     // Always use --continue which resumes the most recent session in the current directory.
     // This is more reliable than --resume with session IDs since Auto Claude already restores
@@ -1333,14 +1199,10 @@ export function resumeClaude(
       console.warn('[ClaudeIntegration:resumeClaude] sessionId parameter is deprecated and ignored; using claude --continue instead');
     }
 
-<<<<<<< HEAD
-    const command = `${pathPrefix}${escapedClaudeCmd} --continue`;
-=======
     // Preserve YOLO mode flag from terminal's stored state
     const extraFlags = terminal.dangerouslySkipPermissions ? YOLO_MODE_FLAG : '';
 
     const command = `${pathPrefix}${escapedClaudeCmd} --continue${extraFlags}`;
->>>>>>> upstream/develop
 
     // Use PtyManager.writeToPty for safer write with error handling
     PtyManager.writeToPty(terminal, `${command}\r`);
@@ -1349,14 +1211,7 @@ export function resumeClaude(
     // This preserves user-customized names and prevents renaming on every resume
     if (shouldAutoRenameTerminal(terminal.title)) {
       terminal.title = 'Claude';
-<<<<<<< HEAD
-      const win = getWindow();
-      if (win) {
-        win.webContents.send(IPC_CHANNELS.TERMINAL_TITLE_CHANGE, terminal.id, 'Claude');
-      }
-=======
       safeSendToRenderer(getWindow, IPC_CHANNELS.TERMINAL_TITLE_CHANGE, terminal.id, 'Claude');
->>>>>>> upstream/develop
     }
 
     // Persist session
@@ -1446,13 +1301,9 @@ export async function invokeClaudeAsync(
       });
 
     const escapedClaudeCmd = escapeShellCommand(claudeCmd);
-<<<<<<< HEAD
-    const pathPrefix = buildPathPrefix(claudeEnv.PATH || '');
-=======
     const pathPrefix = isAbsoluteExecutableCommand(claudeCmd)
       ? ''
       : buildPathPrefix(claudeEnv.PATH || '');
->>>>>>> upstream/develop
     const needsEnvOverride: boolean = !!(profileId && profileId !== previousProfileId);
 
     debugLog('[ClaudeIntegration:invokeClaudeAsync] Environment override check:', {
@@ -1525,12 +1376,8 @@ export async function invokeClaudeAsync(
 export async function resumeClaudeAsync(
   terminal: TerminalProcess,
   sessionId: string | undefined,
-<<<<<<< HEAD
-  getWindow: WindowGetter
-=======
   getWindow: WindowGetter,
   options?: { migratedSession?: boolean }
->>>>>>> upstream/develop
 ): Promise<void> {
   // Track terminal state for cleanup on error
   const wasClaudeMode = terminal.isClaudeMode;
@@ -1553,13 +1400,9 @@ export async function resumeClaudeAsync(
       });
 
     const escapedClaudeCmd = escapeShellCommand(claudeCmd);
-<<<<<<< HEAD
-    const pathPrefix = buildPathPrefix(claudeEnv.PATH || '');
-=======
     const pathPrefix = isAbsoluteExecutableCommand(claudeCmd)
       ? ''
       : buildPathPrefix(claudeEnv.PATH || '');
->>>>>>> upstream/develop
 
     // Always use --continue which resumes the most recent session in the current directory.
     // This is more reliable than --resume with session IDs since Auto Claude already restores
@@ -1569,14 +1412,6 @@ export async function resumeClaudeAsync(
     // and we don't want stale IDs persisting through SessionHandler.persistSessionAsync().
     terminal.claudeSessionId = undefined;
 
-<<<<<<< HEAD
-    // Deprecation warning for callers still passing sessionId
-    if (sessionId) {
-      console.warn('[ClaudeIntegration:resumeClaudeAsync] sessionId parameter is deprecated and ignored; using claude --continue instead');
-    }
-
-    const command = `${pathPrefix}${escapedClaudeCmd} --continue`;
-=======
     // Deprecation warning for callers still passing sessionId (skip for migrated sessions)
     if (sessionId && !options?.migratedSession) {
       console.warn('[ClaudeIntegration:resumeClaudeAsync] sessionId parameter is deprecated and ignored; using claude --continue instead');
@@ -1590,7 +1425,6 @@ export async function resumeClaudeAsync(
     const extraFlags = terminal.dangerouslySkipPermissions ? YOLO_MODE_FLAG : '';
 
     const command = `${pathPrefix}${escapedClaudeCmd} --continue${extraFlags}`;
->>>>>>> upstream/develop
 
     // Use PtyManager.writeToPty for safer write with error handling
     PtyManager.writeToPty(terminal, `${command}\r`);
@@ -1599,14 +1433,7 @@ export async function resumeClaudeAsync(
     // This preserves user-customized names and prevents renaming on every resume
     if (shouldAutoRenameTerminal(terminal.title)) {
       terminal.title = 'Claude';
-<<<<<<< HEAD
-      const win = getWindow();
-      if (win) {
-        win.webContents.send(IPC_CHANNELS.TERMINAL_TITLE_CHANGE, terminal.id, 'Claude');
-      }
-=======
       safeSendToRenderer(getWindow, IPC_CHANNELS.TERMINAL_TITLE_CHANGE, terminal.id, 'Claude');
->>>>>>> upstream/develop
     }
 
     // Persist session (async, fire-and-forget to prevent main process blocking)

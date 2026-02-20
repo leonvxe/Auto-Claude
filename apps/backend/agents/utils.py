@@ -124,11 +124,7 @@ def sync_spec_to_source(spec_dir: Path, source_spec_dir: Path | None) -> bool:
         for item in spec_dir.iterdir():
             # Skip symlinks to prevent path traversal attacks
             if item.is_symlink():
-<<<<<<< HEAD
-                logger.warning(f"同步时跳过符号链接: {item.name}")
-=======
                 logger.warning(f"Skipping symlink during sync: {item.name}")
->>>>>>> upstream/develop
                 continue
 
             source_item = source_spec_dir / item.name
@@ -136,11 +132,7 @@ def sync_spec_to_source(spec_dir: Path, source_spec_dir: Path | None) -> bool:
             if item.is_file():
                 # Copy file (preserves timestamps)
                 shutil.copy2(item, source_item)
-<<<<<<< HEAD
-                logger.debug(f"已同步 {item.name} 到源目录")
-=======
                 logger.debug(f"Synced {item.name} to source")
->>>>>>> upstream/develop
                 synced_any = True
 
             elif item.is_dir():
@@ -149,11 +141,7 @@ def sync_spec_to_source(spec_dir: Path, source_spec_dir: Path | None) -> bool:
                 synced_any = True
 
     except Exception as e:
-<<<<<<< HEAD
-        logger.warning(f"同步 spec 目录到源目录失败: {e}")
-=======
         logger.warning(f"Failed to sync spec directory to source: {e}")
->>>>>>> upstream/develop
 
     return synced_any
 
@@ -181,11 +169,7 @@ def _sync_directory(source_dir: Path, target_dir: Path) -> None:
 
         if item.is_file():
             shutil.copy2(item, target_item)
-<<<<<<< HEAD
-            logger.debug(f"已同步 {source_dir.name}/{item.name} 到源目录")
-=======
             logger.debug(f"Synced {source_dir.name}/{item.name} to source")
->>>>>>> upstream/develop
         elif item.is_dir():
             # Recurse into subdirectories
             _sync_directory(item, target_item)

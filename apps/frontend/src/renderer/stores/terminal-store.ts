@@ -1,12 +1,4 @@
 import { create } from 'zustand';
-<<<<<<< HEAD
-import { v4 as uuid } from 'uuid';
-import { arrayMove } from '@dnd-kit/sortable';
-import type { TerminalSession, TerminalWorktreeConfig } from '../../shared/types';
-import { terminalBufferManager } from '../lib/terminal-buffer-manager';
-import { debugLog, debugError } from '../../shared/utils/debug-logger';
-
-=======
 import { createActor } from 'xstate';
 import type { ActorRefFrom } from 'xstate';
 import { v4 as uuid } from 'uuid';
@@ -53,7 +45,6 @@ export function sendTerminalMachineEvent(terminalId: string, event: TerminalEven
   debugLog(`[TerminalStore] Machine ${terminalId}: ${event.type} (${stateBefore} -> ${stateAfter})`);
 }
 
->>>>>>> upstream/develop
 /**
  * Module-level Map to store terminal ID -> xterm write callback mappings.
  *
@@ -350,11 +341,6 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
   },
 
   removeTerminal: (id: string) => {
-<<<<<<< HEAD
-    // Clean up buffer manager and output callback
-    terminalBufferManager.dispose(id);
-    xtermCallbacks.delete(id);
-=======
     // Clean up buffer manager, output callback, and XState actor
     terminalBufferManager.dispose(id);
     xtermCallbacks.delete(id);
@@ -364,7 +350,6 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
       terminalActors.delete(id);
       debugLog(`[TerminalStore] Cleaned up XState actor for terminal: ${id}`);
     }
->>>>>>> upstream/develop
 
     set((state) => {
       const newTerminals = state.terminals.filter((t) => t.id !== id);
@@ -392,8 +377,6 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
   },
 
   setTerminalStatus: (id: string, status: TerminalStatus) => {
-<<<<<<< HEAD
-=======
     // Notify XState machine of lifecycle transitions
     if (status === 'running') {
       sendTerminalMachineEvent(id, { type: 'SHELL_READY' });
@@ -401,7 +384,6 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
       sendTerminalMachineEvent(id, { type: 'SHELL_EXITED' });
     }
 
->>>>>>> upstream/develop
     set((state) => ({
       terminals: state.terminals.map((t) =>
         t.id === id ? { ...t, status } : t
@@ -410,8 +392,6 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
   },
 
   setClaudeMode: (id: string, isClaudeMode: boolean) => {
-<<<<<<< HEAD
-=======
     // Send corresponding event to XState machine
     if (isClaudeMode) {
       // Ensure machine has transitioned past idle before sending CLAUDE_ACTIVE
@@ -431,18 +411,13 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
       }
     }
 
->>>>>>> upstream/develop
     set((state) => ({
       terminals: state.terminals.map((t) =>
         t.id === id
           ? {
               ...t,
               isClaudeMode,
-<<<<<<< HEAD
-              status: isClaudeMode ? 'claude-active' : 'running',
-=======
               status: isClaudeMode ? 'claude-active' : (t.status === 'exited' ? 'exited' : 'running'),
->>>>>>> upstream/develop
               // Reset busy state and naming flag when leaving Claude mode
               isClaudeBusy: isClaudeMode ? t.isClaudeBusy : undefined,
               claudeNamedOnce: isClaudeMode ? t.claudeNamedOnce : undefined
@@ -453,8 +428,6 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
   },
 
   setClaudeSessionId: (id: string, sessionId: string) => {
-<<<<<<< HEAD
-=======
     // Ensure machine has transitioned past idle before sending CLAUDE_ACTIVE
     const actor = getOrCreateTerminalActor(id);
     if (String(actor.getSnapshot().value) === 'idle') {
@@ -463,7 +436,6 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
     // Send CLAUDE_ACTIVE with session ID to XState machine
     sendTerminalMachineEvent(id, { type: 'CLAUDE_ACTIVE', claudeSessionId: sessionId });
 
->>>>>>> upstream/develop
     set((state) => ({
       terminals: state.terminals.map((t) =>
         t.id === id ? { ...t, claudeSessionId: sessionId } : t
@@ -488,12 +460,9 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
   },
 
   setClaudeBusy: (id: string, isBusy: boolean) => {
-<<<<<<< HEAD
-=======
     // Send CLAUDE_BUSY event to XState machine
     sendTerminalMachineEvent(id, { type: 'CLAUDE_BUSY', isBusy });
 
->>>>>>> upstream/develop
     set((state) => ({
       terminals: state.terminals.map((t) =>
         t.id === id ? { ...t, isClaudeBusy: isBusy } : t
@@ -502,13 +471,6 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
   },
 
   setPendingClaudeResume: (id: string, pending: boolean) => {
-<<<<<<< HEAD
-    set((state) => ({
-      terminals: state.terminals.map((t) =>
-        t.id === id ? { ...t, pendingClaudeResume: pending } : t
-      ),
-    }));
-=======
     // Send RESUME_REQUESTED or RESUME_COMPLETE to XState machine
     let shouldUpdateZustand = true;
 
@@ -540,7 +502,6 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
         ),
       }));
     }
->>>>>>> upstream/develop
   },
 
   setClaudeNamedOnce: (id: string, named: boolean) => {
@@ -552,8 +513,6 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
   },
 
   clearAllTerminals: () => {
-<<<<<<< HEAD
-=======
     // Clean up all resources for every terminal
     const terminals = get().terminals;
     for (const terminal of terminals) {
@@ -566,7 +525,6 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
       actor.stop();
     }
     terminalActors.clear();
->>>>>>> upstream/develop
     set({ terminals: [], activeTerminalId: null, hasRestoredSessions: false });
   },
 

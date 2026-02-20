@@ -1,10 +1,6 @@
-<<<<<<< HEAD
-import { Search, Globe, AlertTriangle, TrendingUp } from 'lucide-react';
-=======
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search, Globe, AlertTriangle, TrendingUp, UserPlus } from 'lucide-react';
->>>>>>> upstream/develop
 import {
   AlertDialog,
   AlertDialogContent,
@@ -15,21 +11,15 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
 } from './ui/alert-dialog';
-<<<<<<< HEAD
-=======
 import { Button } from './ui/button';
 import { AddCompetitorDialog } from './AddCompetitorDialog';
->>>>>>> upstream/develop
 
 interface CompetitorAnalysisDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAccept: () => void;
   onDecline: () => void;
-<<<<<<< HEAD
-=======
   projectId: string;
->>>>>>> upstream/develop
 }
 
 export function CompetitorAnalysisDialog({
@@ -37,9 +27,6 @@ export function CompetitorAnalysisDialog({
   onOpenChange,
   onAccept,
   onDecline,
-<<<<<<< HEAD
-}: CompetitorAnalysisDialogProps) {
-=======
   projectId,
 }: CompetitorAnalysisDialogProps) {
   const { t } = useTranslation(['dialogs']);
@@ -53,7 +40,6 @@ export function CompetitorAnalysisDialog({
     }
   }, [open]);
 
->>>>>>> upstream/develop
   const handleAccept = () => {
     onAccept();
     onOpenChange(false);
@@ -64,81 +50,6 @@ export function CompetitorAnalysisDialog({
     onOpenChange(false);
   };
 
-<<<<<<< HEAD
-  return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="sm:max-w-[500px]">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2 text-foreground">
-            <TrendingUp className="h-5 w-5 text-primary" />
-            启用竞品分析？
-          </AlertDialogTitle>
-          <AlertDialogDescription className="text-muted-foreground">
-            利用竞品洞察优化你的产品路线图
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <div className="py-4 space-y-4">
-          {/* What it does */}
-          <div className="rounded-lg bg-primary/5 border border-primary/20 p-4">
-            <h4 className="text-sm font-medium text-foreground mb-2">
-              竞品分析功能：
-            </h4>
-            <ul className="text-sm text-muted-foreground space-y-2">
-              <li className="flex items-start gap-2">
-                <Search className="h-4 w-4 mt-0.5 text-primary flex-shrink-0" />
-                <span>根据项目类型识别 3-5 个主要竞品</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Globe className="h-4 w-4 mt-0.5 text-primary flex-shrink-0" />
-                <span>
-                  搜索应用商店、论坛和社交媒体获取用户反馈和痛点
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <TrendingUp className="h-4 w-4 mt-0.5 text-primary flex-shrink-0" />
-                <span>
-                  建议能够弥补竞品不足的功能特性
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Privacy notice */}
-          <div className="rounded-lg bg-warning/10 border border-warning/30 p-4">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
-              <div className="flex-1">
-                <h4 className="text-sm font-medium text-foreground">
-                  将执行网络搜索
-                </h4>
-                <p className="text-xs text-muted-foreground mt-1">
-                  此功能将执行网络搜索来收集竞品信息。
-                  搜索查询中会使用您的项目名称和类型。
-                  不会分享任何代码或敏感数据。
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Optional info */}
-          <p className="text-xs text-muted-foreground">
-            如果你更倾向于不使用竞品分析，也可以直接生成路线图。
-            路线图仍将基于你的项目结构和最佳实践生成。
-          </p>
-        </div>
-
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={handleDecline}>
-            不，跳过分析
-          </AlertDialogCancel>
-          <AlertDialogAction onClick={handleAccept}>
-            是的，启用分析
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-=======
   const handleCompetitorAdded = (_competitorId: string) => {
     setAddedCount((prev) => prev + 1);
   };
@@ -250,6 +161,5 @@ export function CompetitorAnalysisDialog({
         projectId={projectId}
       />
     </>
->>>>>>> upstream/develop
   );
 }

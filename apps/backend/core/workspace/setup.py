@@ -50,13 +50,10 @@ _git_hook_check_done = False
 
 MODULE = "workspace.setup"
 
-<<<<<<< HEAD
-=======
 # Marker file written inside a recreated venv to indicate setup completed successfully.
 # If the marker is absent, the venv is treated as incomplete and will be rebuilt.
 VENV_SETUP_COMPLETE_MARKER = ".setup_complete"
 
->>>>>>> upstream/develop
 
 def choose_workspace(
     project_dir: Path,
@@ -631,11 +628,6 @@ def setup_worktree_dependencies(
             results[strategy_name] = []
 
         try:
-<<<<<<< HEAD
-            performed = True
-            if config.strategy == DependencyStrategy.SYMLINK:
-                performed = _apply_symlink_strategy(project_dir, worktree_path, config)
-=======
             performed = False
             if config.strategy == DependencyStrategy.SYMLINK:
                 performed = _apply_symlink_strategy(project_dir, worktree_path, config)
@@ -682,7 +674,6 @@ def setup_worktree_dependencies(
                                 strategy_name = "recreate"
                                 # Ensure the key exists for the fallback strategy
                                 results.setdefault(strategy_name, [])
->>>>>>> upstream/develop
             elif config.strategy == DependencyStrategy.RECREATE:
                 performed = _apply_recreate_strategy(project_dir, worktree_path, config)
             elif config.strategy == DependencyStrategy.COPY:
@@ -763,8 +754,6 @@ def _apply_symlink_strategy(
         return False
 
 
-<<<<<<< HEAD
-=======
 def _popen_with_cleanup(
     cmd: list[str],
     timeout: int,
@@ -813,7 +802,6 @@ def _popen_with_cleanup(
             pass  # Process still running, already logged warning above
 
 
->>>>>>> upstream/develop
 def _apply_recreate_strategy(
     project_dir: Path,
     worktree_path: Path,
@@ -824,12 +812,6 @@ def _apply_recreate_strategy(
     Returns True if the venv was successfully created, False if skipped or failed.
     """
     venv_path = worktree_path / config.source_rel_path
-<<<<<<< HEAD
-
-    if venv_path.exists():
-        debug(MODULE, f"Skipping recreate {config.source_rel_path} - already exists")
-        return False
-=======
     marker_path = venv_path / VENV_SETUP_COMPLETE_MARKER
 
     # Check for broken symlinks that exists() would miss
@@ -849,7 +831,6 @@ def _apply_recreate_strategy(
         # Venv exists but marker is missing — incomplete, remove and rebuild
         debug(MODULE, f"Removing incomplete venv {config.source_rel_path} (no marker)")
         shutil.rmtree(venv_path, ignore_errors=True)
->>>>>>> upstream/develop
 
     # Detect Python executable from the source venv or fall back to sys.executable
     source_venv = project_dir / config.source_rel_path
@@ -866,16 +847,6 @@ def _apply_recreate_strategy(
     # Create the venv
     try:
         debug(MODULE, f"Creating venv at {venv_path}")
-<<<<<<< HEAD
-        result = subprocess.run(
-            [python_exec, "-m", "venv", str(venv_path)],
-            capture_output=True,
-            text=True,
-            timeout=120,
-        )
-        if result.returncode != 0:
-            debug_warning(MODULE, f"venv creation failed: {result.stderr}")
-=======
         returncode, _, stderr = _popen_with_cleanup(
             [python_exec, "-m", "venv", str(venv_path)],
             timeout=120,
@@ -883,30 +854,18 @@ def _apply_recreate_strategy(
         )
         if returncode != 0:
             debug_warning(MODULE, f"venv creation failed: {stderr}")
->>>>>>> upstream/develop
             print_status(
                 f"Warning: Could not create venv at {config.source_rel_path}",
                 "warning",
             )
-<<<<<<< HEAD
-            # Clean up partial venv so retries aren't blocked
-=======
->>>>>>> upstream/develop
             if venv_path.exists():
                 shutil.rmtree(venv_path, ignore_errors=True)
             return False
     except subprocess.TimeoutExpired:
-<<<<<<< HEAD
-        debug_warning(MODULE, f"venv creation timed out for {config.source_rel_path}")
-=======
->>>>>>> upstream/develop
         print_status(
             f"Warning: venv creation timed out for {config.source_rel_path}",
             "warning",
         )
-<<<<<<< HEAD
-        # Clean up partial venv so retries aren't blocked
-=======
         if venv_path.exists():
             shutil.rmtree(venv_path, ignore_errors=True)
         return False
@@ -916,7 +875,6 @@ def _apply_recreate_strategy(
             f"Warning: Could not create venv at {config.source_rel_path}",
             "warning",
         )
->>>>>>> upstream/develop
         if venv_path.exists():
             shutil.rmtree(venv_path, ignore_errors=True)
         return False
@@ -957,19 +915,6 @@ def _apply_recreate_strategy(
             if install_cmd:
                 try:
                     debug(MODULE, f"Installing deps from {req_file}")
-<<<<<<< HEAD
-                    pip_result = subprocess.run(
-                        install_cmd,
-                        capture_output=True,
-                        text=True,
-                        timeout=120,
-                    )
-                    if pip_result.returncode != 0:
-                        debug_warning(
-                            MODULE,
-                            f"pip install failed (exit {pip_result.returncode}): "
-                            f"{pip_result.stderr}",
-=======
                     returncode, _, stderr = _popen_with_cleanup(
                         install_cmd,
                         timeout=300,
@@ -979,50 +924,28 @@ def _apply_recreate_strategy(
                         debug_warning(
                             MODULE,
                             f"pip install failed (exit {returncode}): {stderr}",
->>>>>>> upstream/develop
                         )
                         print_status(
                             f"Warning: Dependency install failed for {req_file}",
                             "warning",
                         )
-<<<<<<< HEAD
-                        # Clean up broken venv so retries aren't blocked
-=======
->>>>>>> upstream/develop
                         if venv_path.exists():
                             shutil.rmtree(venv_path, ignore_errors=True)
                         return False
                 except subprocess.TimeoutExpired:
-<<<<<<< HEAD
-                    debug_warning(
-                        MODULE,
-                        f"pip install timed out for {req_file}",
-                    )
-=======
->>>>>>> upstream/develop
                     print_status(
                         f"Warning: Dependency install timed out for {req_file}",
                         "warning",
                     )
-<<<<<<< HEAD
-                    # Clean up broken venv so retries aren't blocked
-=======
->>>>>>> upstream/develop
                     if venv_path.exists():
                         shutil.rmtree(venv_path, ignore_errors=True)
                     return False
                 except OSError as e:
                     debug_warning(MODULE, f"pip install failed: {e}")
-<<<<<<< HEAD
-                    # Clean up broken venv so retries aren't blocked
-=======
->>>>>>> upstream/develop
                     if venv_path.exists():
                         shutil.rmtree(venv_path, ignore_errors=True)
                     return False
 
-<<<<<<< HEAD
-=======
     # Write completion marker so future runs know this venv is complete
     try:
         marker_path.touch()
@@ -1031,7 +954,6 @@ def _apply_recreate_strategy(
             MODULE, f"Failed to write completion marker at {marker_path}: {e}"
         )
 
->>>>>>> upstream/develop
     debug(MODULE, f"Recreated venv at {config.source_rel_path}")
     return True
 

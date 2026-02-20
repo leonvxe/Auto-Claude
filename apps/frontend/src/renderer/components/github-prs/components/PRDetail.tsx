@@ -419,21 +419,6 @@ export function PRDetail({
     const MAX_POLL_DURATION_MS = 30 * 60 * 1000; // 30 minutes
     const pollStart = Date.now();
 
-<<<<<<< HEAD
-    const pollForCompletion = async () => {
-      // Timeout: stop polling after 30 minutes to avoid indefinite polling
-      if (Date.now() - pollStart > MAX_POLL_DURATION_MS) {
-        usePRReviewStore.getState().setPRReviewResult(projectId, {
-          prNumber: pr.number,
-          repo: '',
-          success: false,
-          findings: [],
-          summary: '',
-          overallStatus: 'comment',
-          reviewedAt: new Date().toISOString(),
-          error: 'External review polling timed out after 30 minutes',
-        });
-=======
     let notified = false;
 
     const pollForCompletion = async () => {
@@ -450,7 +435,6 @@ export function PRDetail({
         } catch {
           // Non-critical — state manager timeout is a best-effort notification
         }
->>>>>>> upstream/develop
         return;
       }
 
@@ -461,13 +445,9 @@ export function PRDetail({
           // Otherwise this is a stale result from a previous review still on disk
           // (in-progress results are intentionally NOT saved to disk).
           if (startedAt && result.reviewedAt && new Date(result.reviewedAt) > new Date(startedAt)) {
-<<<<<<< HEAD
-            usePRReviewStore.getState().setPRReviewResult(projectId, result);
-=======
             notified = true;
             // Notify main process so the XState actor transitions to completed state
             await window.electronAPI.github.notifyExternalReviewComplete(projectId, pr.number, result);
->>>>>>> upstream/develop
           }
         }
       } catch {

@@ -6,12 +6,8 @@
  * and can be copied between profiles to enable session continuity after profile switches.
  */
 
-<<<<<<< HEAD
-import { existsSync, mkdirSync, copyFileSync, cpSync, unlinkSync } from 'fs';
-=======
 import { existsSync } from 'fs';
 import { mkdir, copyFile, cp, unlink } from 'fs/promises';
->>>>>>> upstream/develop
 import { join, dirname } from 'path';
 import { homedir } from 'os';
 import { isNodeError } from '../utils/type-guards';
@@ -100,20 +96,12 @@ export interface SessionMigrationResult {
  * @param sessionId - The session UUID to migrate
  * @returns Migration result with success status and details
  */
-<<<<<<< HEAD
-export function migrateSession(
-=======
 export async function migrateSession(
->>>>>>> upstream/develop
   sourceConfigDir: string,
   targetConfigDir: string,
   cwd: string,
   sessionId: string
-<<<<<<< HEAD
-): SessionMigrationResult {
-=======
 ): Promise<SessionMigrationResult> {
->>>>>>> upstream/develop
   const result: SessionMigrationResult = {
     success: false,
     sessionId,
@@ -131,23 +119,14 @@ export async function migrateSession(
   try {
     // Ensure target directory exists (do this first, before any file operations)
     const targetParentDir = dirname(targetFile);
-<<<<<<< HEAD
-    mkdirSync(targetParentDir, { recursive: true });
-=======
     await mkdir(targetParentDir, { recursive: true });
->>>>>>> upstream/develop
     console.warn('[SessionUtils] Ensured target directory exists:', targetParentDir);
 
     // Attempt to copy the session .jsonl file
     // This will throw if source doesn't exist or target cannot be written
-<<<<<<< HEAD
-    try {
-      copyFileSync(sourceFile, targetFile);
-=======
     // Note: copyFile silently overwrites by default (no COPYFILE_EXCL flag)
     try {
       await copyFile(sourceFile, targetFile);
->>>>>>> upstream/develop
       result.filesCopied++;
       console.warn('[SessionUtils] Copied session file:', sourceFile, '->', targetFile);
     } catch (copyError) {
@@ -155,15 +134,6 @@ export async function migrateSession(
       if (isNodeError(copyError)) {
         if (copyError.code === 'ENOENT') {
           result.error = `Source session file not found: ${sourceFile}`;
-<<<<<<< HEAD
-        } else if (copyError.code === 'EEXIST') {
-          // Target already exists - this is OK, treat as successful skip
-          console.warn('[SessionUtils] Session already exists in target profile, skipping copy');
-          result.success = true;
-          result.filesCopied = 0;
-          return result;
-=======
->>>>>>> upstream/develop
         } else {
           result.error = `Failed to copy session file: ${copyError.message}`;
         }
@@ -179,11 +149,7 @@ export async function migrateSession(
     // Attempt to copy the session directory (tool-results) if it exists
     // Use try-catch instead of existsSync to avoid TOCTOU race
     try {
-<<<<<<< HEAD
-      cpSync(sourceDir, targetDir, { recursive: true });
-=======
       await cp(sourceDir, targetDir, { recursive: true });
->>>>>>> upstream/develop
       result.filesCopied++;
       console.warn('[SessionUtils] Copied session directory:', sourceDir, '->', targetDir);
     } catch (dirCopyError) {
@@ -212,11 +178,7 @@ export async function migrateSession(
     // Clean up partially migrated session file to enable retry
     // Use try-catch instead of existsSync to avoid TOCTOU race
     try {
-<<<<<<< HEAD
-      unlinkSync(targetFile);
-=======
       await unlink(targetFile);
->>>>>>> upstream/develop
       console.warn('[SessionUtils] Cleaned up partial migration file:', targetFile);
     } catch (cleanupError) {
       // If file doesn't exist during cleanup, that's fine

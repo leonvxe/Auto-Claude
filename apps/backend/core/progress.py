@@ -115,8 +115,6 @@ def is_build_complete(spec_dir: Path) -> bool:
     return total > 0 and completed == total
 
 
-<<<<<<< HEAD
-=======
 def _load_stuck_subtask_ids(spec_dir: Path) -> set[str]:
     """Load IDs of subtasks marked as stuck from attempt_history.json."""
     stuck_subtask_ids: set[str] = set()
@@ -176,7 +174,6 @@ def is_build_ready_for_qa(spec_dir: Path) -> bool:
         return False
 
 
->>>>>>> upstream/develop
 def get_progress_percentage(spec_dir: Path) -> float:
     """
     Get the progress as a percentage.
@@ -482,26 +479,7 @@ def get_next_subtask(spec_dir: Path) -> dict | None:
     if not plan_file.exists():
         return None
 
-<<<<<<< HEAD
-    # Load stuck subtasks from recovery manager's attempt history
-    stuck_subtask_ids = set()
-    attempt_history_file = spec_dir / "memory" / "attempt_history.json"
-    if attempt_history_file.exists():
-        try:
-            with open(attempt_history_file, encoding="utf-8") as f:
-                attempt_history = json.load(f)
-            # Collect IDs of subtasks marked as stuck
-            stuck_subtask_ids = {
-                entry["subtask_id"]
-                for entry in attempt_history.get("stuck_subtasks", [])
-                if "subtask_id" in entry
-            }
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
-            # If we can't read the file, continue without stuck checking
-            pass
-=======
     stuck_subtask_ids = _load_stuck_subtask_ids(spec_dir)
->>>>>>> upstream/develop
 
     try:
         with open(plan_file, encoding="utf-8") as f:
@@ -520,16 +498,11 @@ def get_next_subtask(spec_dir: Path) -> dict | None:
                 str(phase_id_raw) if phase_id_raw is not None else f"unknown:{i}"
             )
             subtasks = phase.get("subtasks", phase.get("chunks", []))
-<<<<<<< HEAD
-            phase_complete[phase_id_key] = all(
-                s.get("status") == "completed" for s in subtasks
-=======
             # Stuck subtasks count as "resolved" for phase dependency purposes.
             # This prevents one stuck subtask from blocking all downstream phases.
             phase_complete[phase_id_key] = all(
                 s.get("status") == "completed" or s.get("id") in stuck_subtask_ids
                 for s in subtasks
->>>>>>> upstream/develop
             )
 
         # Find next available subtask

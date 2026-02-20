@@ -233,17 +233,6 @@ export const ALLOWED_IMAGE_TYPES = [
   'image/jpeg',
   'image/jpg',
   'image/gif',
-<<<<<<< HEAD
-  'image/webp',
-  'image/svg+xml'
-] as const;
-
-// Allowed image file extensions (for display)
-export const ALLOWED_IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg'] as const;
-
-// Human-readable allowed types for error messages
-export const ALLOWED_IMAGE_TYPES_DISPLAY = 'PNG, JPEG, GIF, WebP, SVG';
-=======
   'image/webp'
 ] as const;
 
@@ -252,7 +241,6 @@ export const ALLOWED_IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp
 
 // Human-readable allowed types for error messages
 export const ALLOWED_IMAGE_TYPES_DISPLAY = 'PNG, JPEG, GIF, WebP';
->>>>>>> upstream/develop
 
 // Attachments directory name within spec folder
 export const ATTACHMENTS_DIR = 'attachments';

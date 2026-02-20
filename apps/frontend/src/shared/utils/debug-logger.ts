@@ -10,11 +10,6 @@ export const isDebugEnabled = (): boolean => {
   return false;
 };
 
-<<<<<<< HEAD
-export const debugLog = (...args: unknown[]): void => {
-  if (isDebugEnabled()) {
-    console.warn(...args);
-=======
 function safeConsoleWarn(...args: unknown[]): void {
   try {
     console.warn(...args);
@@ -34,26 +29,17 @@ function safeConsoleError(...args: unknown[]): void {
 export const debugLog = (...args: unknown[]): void => {
   if (isDebugEnabled()) {
     safeConsoleWarn(...args);
->>>>>>> upstream/develop
   }
 };
 
 export const debugWarn = (...args: unknown[]): void => {
   if (isDebugEnabled()) {
-<<<<<<< HEAD
-    console.warn(...args);
-=======
     safeConsoleWarn(...args);
->>>>>>> upstream/develop
   }
 };
 
 export const debugError = (...args: unknown[]): void => {
   if (isDebugEnabled()) {
-<<<<<<< HEAD
-    console.error(...args);
-=======
     safeConsoleError(...args);
->>>>>>> upstream/develop
   }
 };

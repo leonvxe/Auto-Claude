@@ -195,10 +195,6 @@ export class TerminalSessionStore {
    * 1. Write to temp file
    * 2. Rotate current file to backup
    * 3. Rename temp to target (atomic on most filesystems)
-<<<<<<< HEAD
-   */
-  private save(): void {
-=======
    *
    * If an async write is in progress, defers to the async writer to avoid
    * both operations competing for the same temp file (ENOENT race condition).
@@ -213,7 +209,6 @@ export class TerminalSessionStore {
       return;
     }
 
->>>>>>> upstream/develop
     try {
       const content = JSON.stringify(this.data, null, 2);
 
@@ -383,13 +378,9 @@ export class TerminalSessionStore {
   private updateSessionInMemory(session: TerminalSession): boolean {
     // Check if session was deleted - skip if pending deletion
     if (this.pendingDelete.has(session.id)) {
-<<<<<<< HEAD
-      console.warn('[TerminalSessionStore] Skipping save for deleted session:', session.id);
-=======
       debugLog('[TerminalSessionStore] Skipping save for deleted session:', session.id,
         'pendingDelete size:', this.pendingDelete.size,
         'all pending IDs:', [...this.pendingDelete].join(', '));
->>>>>>> upstream/develop
       return false;
     }
 
@@ -620,8 +611,6 @@ export class TerminalSessionStore {
   }
 
   /**
-<<<<<<< HEAD
-=======
    * Clear a session ID from pendingDelete, allowing saves to proceed.
    *
    * Called when a terminal is legitimately re-created with the same ID
@@ -643,7 +632,6 @@ export class TerminalSessionStore {
   }
 
   /**
->>>>>>> upstream/develop
    * Remove a session (from today's sessions)
    *
    * Adds the session ID to pendingDelete to prevent async writes from
@@ -653,12 +641,9 @@ export class TerminalSessionStore {
     // Mark as pending delete BEFORE modifying data to prevent race condition
     // with in-flight saveSessionAsync() calls
     this.pendingDelete.add(sessionId);
-<<<<<<< HEAD
-=======
     debugLog('[TerminalSessionStore] removeSession: added to pendingDelete:', sessionId,
       'pendingDelete size:', this.pendingDelete.size,
       'all pending IDs:', [...this.pendingDelete].join(', '));
->>>>>>> upstream/develop
 
     const todaySessions = this.getTodaysSessions();
     if (todaySessions[projectPath]) {
@@ -680,11 +665,8 @@ export class TerminalSessionStore {
     const timer = setTimeout(() => {
       this.pendingDelete.delete(sessionId);
       this.pendingDeleteTimers.delete(sessionId);
-<<<<<<< HEAD
-=======
       debugLog('[TerminalSessionStore] Cleanup timer fired for:', sessionId,
         'removing from pendingDelete. Remaining:', this.pendingDelete.size);
->>>>>>> upstream/develop
     }, 5000);
     this.pendingDeleteTimers.set(sessionId, timer);
   }

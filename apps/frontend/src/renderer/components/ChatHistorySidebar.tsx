@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import { useState } from 'react';
-=======
 import { useState, useCallback, useEffect } from 'react';
->>>>>>> upstream/develop
 import { useTranslation } from 'react-i18next';
 import {
   Plus,
@@ -12,22 +8,15 @@ import {
   Check,
   X,
   MoreVertical,
-<<<<<<< HEAD
-  Loader2
-=======
   Loader2,
   CheckSquare,
   Archive,
   ArchiveRestore
->>>>>>> upstream/develop
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
-<<<<<<< HEAD
-=======
 import { Checkbox } from './ui/checkbox';
->>>>>>> upstream/develop
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import {
   DropdownMenu,
@@ -56,15 +45,12 @@ interface ChatHistorySidebarProps {
   onSelectSession: (sessionId: string) => void;
   onDeleteSession: (sessionId: string) => Promise<boolean>;
   onRenameSession: (sessionId: string, newTitle: string) => Promise<boolean>;
-<<<<<<< HEAD
-=======
   onArchiveSession?: (sessionId: string) => Promise<void>;
   onUnarchiveSession?: (sessionId: string) => Promise<void>;
   onDeleteSessions?: (sessionIds: string[]) => Promise<void>;
   onArchiveSessions?: (sessionIds: string[]) => Promise<void>;
   showArchived?: boolean;
   onToggleShowArchived?: () => void;
->>>>>>> upstream/develop
 }
 
 export function ChatHistorySidebar({
@@ -74,9 +60,6 @@ export function ChatHistorySidebar({
   onNewSession,
   onSelectSession,
   onDeleteSession,
-<<<<<<< HEAD
-  onRenameSession
-=======
   onRenameSession,
   onArchiveSession,
   onUnarchiveSession,
@@ -84,14 +67,11 @@ export function ChatHistorySidebar({
   onArchiveSessions,
   showArchived = false,
   onToggleShowArchived
->>>>>>> upstream/develop
 }: ChatHistorySidebarProps) {
   const { t } = useTranslation('common');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [deleteSessionId, setDeleteSessionId] = useState<string | null>(null);
-<<<<<<< HEAD
-=======
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
@@ -138,7 +118,6 @@ export function ChatHistorySidebar({
   const handleClearSelection = useCallback(() => {
     setSelectedIds(new Set());
   }, []);
->>>>>>> upstream/develop
 
   const handleStartEdit = (session: InsightsSessionSummary) => {
     setEditingId(session.id);
@@ -165,8 +144,6 @@ export function ChatHistorySidebar({
     }
   };
 
-<<<<<<< HEAD
-=======
   const handleBulkDelete = async () => {
     if (selectedIds.size > 0 && onDeleteSessions) {
       try {
@@ -199,7 +176,6 @@ export function ChatHistorySidebar({
     }
   };
 
->>>>>>> upstream/develop
   const formatDate = (date: Date) => {
     const now = new Date();
     const d = new Date(date);
@@ -207,19 +183,11 @@ export function ChatHistorySidebar({
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
     if (diffDays === 0) {
-<<<<<<< HEAD
-      return 'Today';
-    } else if (diffDays === 1) {
-      return 'Yesterday';
-    } else if (diffDays < 7) {
-      return `${diffDays} days ago`;
-=======
       return t('insights.today');
     } else if (diffDays === 1) {
       return t('insights.yesterday');
     } else if (diffDays < 7) {
       return t('insights.daysAgo', { count: diffDays });
->>>>>>> upstream/develop
     } else {
       return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     }
@@ -235,35 +203,13 @@ export function ChatHistorySidebar({
     return groups;
   }, {} as Record<string, InsightsSessionSummary[]>);
 
-<<<<<<< HEAD
-=======
   // Sessions selected for bulk delete preview
   const sessionsToDelete = sessions.filter((s) => selectedIds.has(s.id));
 
->>>>>>> upstream/develop
   return (
     <div className="flex h-full w-64 flex-col border-r border-border bg-muted/30">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border px-3 py-3">
-<<<<<<< HEAD
-        <h3 className="text-sm font-medium text-foreground">Chat History</h3>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={onNewSession}
-              aria-label={t('accessibility.newConversationAriaLabel')}
-            >
-              <Plus className="h-4 w-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{t('accessibility.newConversationAriaLabel')}</TooltipContent>
-        </Tooltip>
-      </div>
-
-=======
         <h3 className="text-sm font-medium text-foreground">{t('insights.chatHistory')}</h3>
         <div className="flex items-center gap-1">
           {/* Selection mode toggle */}
@@ -341,7 +287,6 @@ export function ChatHistorySidebar({
         </div>
       )}
 
->>>>>>> upstream/develop
       {/* Session list */}
       <ScrollArea className="flex-1">
         {isLoading ? (
@@ -350,11 +295,7 @@ export function ChatHistorySidebar({
           </div>
         ) : sessions.length === 0 ? (
           <div className="px-3 py-8 text-center text-sm text-muted-foreground">
-<<<<<<< HEAD
-            No conversations yet
-=======
             {t('insights.noConversations')}
->>>>>>> upstream/develop
           </div>
         ) : (
           <div className="py-2">
@@ -376,8 +317,6 @@ export function ChatHistorySidebar({
                     onCancelEdit={handleCancelEdit}
                     onEditTitleChange={setEditTitle}
                     onDelete={() => setDeleteSessionId(session.id)}
-<<<<<<< HEAD
-=======
                     onArchive={onArchiveSession ? () => onArchiveSession(session.id) : undefined}
                     onUnarchive={
                       onUnarchiveSession ? () => onUnarchiveSession(session.id) : undefined
@@ -386,7 +325,6 @@ export function ChatHistorySidebar({
                     isSelectionMode={isSelectionMode}
                     isSelected={selectedIds.has(session.id)}
                     onToggleSelect={() => handleToggleSelect(session.id)}
->>>>>>> upstream/develop
                   />
                 ))}
               </div>
@@ -395,21 +333,6 @@ export function ChatHistorySidebar({
         )}
       </ScrollArea>
 
-<<<<<<< HEAD
-      {/* Delete confirmation dialog */}
-      <AlertDialog open={!!deleteSessionId} onOpenChange={() => setDeleteSessionId(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete conversation?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete this conversation and all its messages.
-              This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
-=======
       {/* Bulk action toolbar */}
       {isSelectionMode && selectedIds.size > 0 && (
         <div className="flex items-center gap-2 border-t border-border px-3 py-2">
@@ -498,7 +421,6 @@ export function ChatHistorySidebar({
             <AlertDialogAction onClick={handleBulkArchiveConfirmed}>
               {t('insights.archiveConfirmButton', { count: selectedIds.size })}
             </AlertDialogAction>
->>>>>>> upstream/develop
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -517,15 +439,12 @@ interface SessionItemProps {
   onCancelEdit: () => void;
   onEditTitleChange: (title: string) => void;
   onDelete: () => void;
-<<<<<<< HEAD
-=======
   onArchive?: () => Promise<void>;
   onUnarchive?: () => Promise<void>;
   isArchived: boolean;
   isSelectionMode: boolean;
   isSelected: boolean;
   onToggleSelect: () => void;
->>>>>>> upstream/develop
 }
 
 function SessionItem({
@@ -538,9 +457,6 @@ function SessionItem({
   onSaveEdit,
   onCancelEdit,
   onEditTitleChange,
-<<<<<<< HEAD
-  onDelete
-=======
   onDelete,
   onArchive,
   onUnarchive,
@@ -548,7 +464,6 @@ function SessionItem({
   isSelectionMode,
   isSelected,
   onToggleSelect
->>>>>>> upstream/develop
 }: SessionItemProps) {
   const { t } = useTranslation('common');
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -594,33 +509,6 @@ function SessionItem({
 
   return (
     <div
-<<<<<<< HEAD
-      className={cn(
-        'group relative cursor-pointer px-2 py-2 transition-colors hover:bg-muted',
-        isActive && 'bg-primary/10 hover:bg-primary/15'
-      )}
-      onClick={onSelect}
-    >
-      {/* Content with reserved space for the menu button */}
-      <div className="flex items-center gap-1.5 pr-7">
-        <MessageSquare
-          className={cn(
-            'h-4 w-4 shrink-0',
-            isActive ? 'text-primary' : 'text-muted-foreground'
-          )}
-        />
-        <div className="min-w-0 flex-1">
-          <p
-            className={cn(
-              'line-clamp-2 text-sm leading-tight break-words',
-              isActive ? 'font-medium text-foreground' : 'text-foreground/80'
-            )}
-          >
-            {session.title}
-          </p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            {session.messageCount} message{session.messageCount !== 1 ? 's' : ''}
-=======
       role={isSelectionMode ? 'checkbox' : 'button'}
       aria-checked={isSelectionMode ? isSelected : undefined}
       tabIndex={0}
@@ -675,39 +563,10 @@ function SessionItem({
           </div>
           <p className="text-[11px] text-muted-foreground mt-0.5">
             {t('insights.messageCount', { count: session.messageCount })}
->>>>>>> upstream/develop
           </p>
         </div>
       </div>
 
-<<<<<<< HEAD
-      {/* Absolutely positioned menu button - always visible */}
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 hover:bg-muted-foreground/20 transition-opacity"
-            aria-label={t('accessibility.moreOptionsAriaLabel')}
-          >
-            <MoreVertical className="h-3.5 w-3.5" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" sideOffset={5} className="w-36 z-[100]">
-          <DropdownMenuItem onSelect={onStartEdit}>
-            <Pencil className="mr-2 h-3.5 w-3.5" />
-            Rename
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={onDelete}
-            className="text-destructive focus:text-destructive"
-          >
-            <Trash2 className="mr-2 h-3.5 w-3.5" />
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-=======
       {/* Absolutely positioned menu button - hidden in selection mode */}
       {!isSelectionMode && (
         <DropdownMenu modal={false}>
@@ -751,7 +610,6 @@ function SessionItem({
           </DropdownMenuContent>
         </DropdownMenu>
       )}
->>>>>>> upstream/develop
     </div>
   );
 }

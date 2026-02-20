@@ -15,21 +15,14 @@ import {
   getPlanPath,
   persistPlanStatus,
   createPlanIfNotExists,
-<<<<<<< HEAD
-  resetStuckSubtasks
-=======
   resetStuckSubtasks,
   hasPlanWithSubtasks
->>>>>>> upstream/develop
 } from './plan-file-utils';
 import { writeFileAtomicSync } from '../../utils/atomic-file';
 import { findTaskWorktree } from '../../worktree-paths';
 import { projectStore } from '../../project-store';
 import { getIsolatedGitEnv, detectWorktreeBranch } from '../../utils/git-isolation';
-<<<<<<< HEAD
-=======
 import { cancelFallbackTimer } from '../agent-events-handlers';
->>>>>>> upstream/develop
 
 /**
  * Safe file read that handles missing files without TOCTOU issues.
@@ -120,14 +113,11 @@ export function registerTaskExecutionHandlers(
     IPC_CHANNELS.TASK_START,
     async (_, taskId: string, _options?: TaskStartOptions) => {
       console.warn('[TASK_START] Received request for taskId:', taskId);
-<<<<<<< HEAD
-=======
 
       // Cancel any pending fallback timer from previous process exit
       // This prevents the stale timer from incorrectly stopping the newly restarted task
       cancelFallbackTimer(taskId);
 
->>>>>>> upstream/develop
       const mainWindow = getMainWindow();
       if (!mainWindow) {
         console.warn('[TASK_START] No main window found');
@@ -363,23 +353,8 @@ export function registerTaskExecutionHandlers(
 
     if (!task || !project) return;
 
-<<<<<<< HEAD
-    let hasPlan = false;
-    try {
-      const planPath = getPlanPath(project, task);
-      const planContent = safeReadFileSync(planPath);
-      if (planContent) {
-        const plan = JSON.parse(planContent);
-        const { totalCount } = checkSubtasksCompletion(plan);
-        hasPlan = totalCount > 0;
-      }
-    } catch {
-      hasPlan = false;
-    }
-=======
     // Use shared utility to determine if a valid implementation plan exists
     const hasPlan = hasPlanWithSubtasks(project, task);
->>>>>>> upstream/develop
 
     taskStateManager.handleUiEvent(
       taskId,
@@ -591,11 +566,7 @@ export function registerTaskExecutionHandlers(
       _,
       taskId: string,
       status: TaskStatus,
-<<<<<<< HEAD
-      options?: { forceCleanup?: boolean }
-=======
       options?: { forceCleanup?: boolean; keepWorktree?: boolean }
->>>>>>> upstream/develop
     ): Promise<IPCResult & { worktreeExists?: boolean; worktreePath?: string }> => {
       // Find task and project first (needed for worktree check)
       const { task, project } = findTaskAndProject(taskId);
@@ -607,24 +578,17 @@ export function registerTaskExecutionHandlers(
       // Validate status transition - 'done' can only be set through merge handler
       // UNLESS there's no worktree (limbo state - already merged/discarded or failed)
       // OR forceCleanup is requested (user confirmed they want to delete the worktree)
-<<<<<<< HEAD
-=======
       // OR keepWorktree is requested (user wants to mark done without deleting worktree)
->>>>>>> upstream/develop
       if (status === 'done') {
         // Check if worktree exists (task.specId matches worktree folder name)
         const worktreePath = findTaskWorktree(project.path, task.specId);
         const hasWorktree = worktreePath !== null;
 
         if (hasWorktree) {
-<<<<<<< HEAD
-          if (options?.forceCleanup) {
-=======
           if (options?.keepWorktree) {
             // User explicitly chose to keep worktree - allow marking as done
             console.warn(`[TASK_UPDATE_STATUS] Marking task ${taskId} as done while keeping worktree at ${worktreePath}`);
           } else if (options?.forceCleanup) {
->>>>>>> upstream/develop
             // User confirmed cleanup - delete worktree and branch
             console.warn(`[TASK_UPDATE_STATUS] Cleaning up worktree for task ${taskId} (user confirmed)`);
             try {
@@ -797,13 +761,10 @@ export function registerTaskExecutionHandlers(
 
           console.warn('[TASK_UPDATE_STATUS] Auto-starting task:', taskId);
 
-<<<<<<< HEAD
-=======
           // Cancel any pending fallback timer from previous process exit
           // This prevents the stale timer from incorrectly stopping the newly started task
           cancelFallbackTimer(taskId);
 
->>>>>>> upstream/develop
           // Reset any stuck subtasks before starting execution
           // This handles recovery from previous rate limits or crashes
           const resetResult = await resetStuckSubtasks(planPath, project.id);
@@ -1180,8 +1141,6 @@ export function registerTaskExecutionHandlers(
           }
 
           console.log(`[Recovery] Total ${totalResetCount} subtask(s) reset across all locations`);
-<<<<<<< HEAD
-=======
 
           // Clear attempt_history.json to break infinite recovery loops.
           // Without this, the backend re-reads stuck markers from attempt_history
@@ -1228,7 +1187,6 @@ export function registerTaskExecutionHandlers(
               console.warn(`[Recovery] Could not parse attempt_history at ${dir}:`, historyErr);
             }
           }
->>>>>>> upstream/develop
         }
 
         // Stop file watcher if it was watching this task
@@ -1291,13 +1249,10 @@ export function registerTaskExecutionHandlers(
           }
 
           try {
-<<<<<<< HEAD
-=======
             // Cancel any pending fallback timer from previous process exit
             // This prevents the stale timer from incorrectly stopping the restarted task
             cancelFallbackTimer(taskId);
 
->>>>>>> upstream/develop
             // Set status to in_progress for the restart
             newStatus = 'in_progress';
 

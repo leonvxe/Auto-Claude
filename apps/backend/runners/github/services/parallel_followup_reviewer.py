@@ -391,11 +391,7 @@ class ParallelFollowupReviewer:
         # Load orchestrator prompt
         base_prompt = self._load_prompt("pr_followup_orchestrator.md")
         if not base_prompt:
-<<<<<<< HEAD
-            base_prompt = "你是 PR 跟进审查员。验证解决方案并发现新问题。"
-=======
             base_prompt = "You are a follow-up PR reviewer. Verify resolutions and find new issues."
->>>>>>> upstream/develop
 
         # Build context sections
         previous_findings = self._format_previous_findings(context)

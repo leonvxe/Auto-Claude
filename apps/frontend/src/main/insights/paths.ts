@@ -24,11 +24,6 @@ export class InsightsPaths {
   }
 
   /**
-<<<<<<< HEAD
-   * Get session file path for a specific session
-   */
-  getSessionPath(projectPath: string, sessionId: string): string {
-=======
    * Validate that a session ID matches the expected safe pattern.
    * Prevents path traversal attacks via crafted session IDs.
    */
@@ -43,7 +38,6 @@ export class InsightsPaths {
    */
   getSessionPath(projectPath: string, sessionId: string): string {
     this.validateSessionId(sessionId);
->>>>>>> upstream/develop
     return path.join(this.getSessionsDir(projectPath), `${sessionId}.json`);
   }
 

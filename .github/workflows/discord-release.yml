@@ -3,10 +3,7 @@ name: Discord Release Notification
 on:
   release:
     types: [published]
-<<<<<<< HEAD
-=======
   workflow_dispatch:
->>>>>>> upstream/develop
 
 jobs:
   discord-notification:

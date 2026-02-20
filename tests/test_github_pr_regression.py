@@ -337,8 +337,6 @@ class TestGitHubCLIInvocation:
         assert result["success"] is True
 
 
-<<<<<<< HEAD
-=======
 class TestGitHubOriginPrefixStripping:
     """Test that origin/ prefix is stripped from target_branch in create_pull_request."""
 
@@ -469,7 +467,6 @@ class TestGitHubOriginPrefixStripping:
         assert result["success"] is True
 
 
->>>>>>> upstream/develop
 class TestGitHubErrorHandling:
     """Test that GitHub error handling still works correctly."""
 

@@ -127,10 +127,7 @@ export function registerRoadmapHandlers(
                 })),
                 strengths: (c.strengths as string[]) || [],
                 marketPosition: (c.market_position as string) || "",
-<<<<<<< HEAD
-=======
                 source: c.source || undefined,
->>>>>>> upstream/develop
               })),
               marketGaps: (rawCompetitor.market_gaps || []).map((g: Record<string, unknown>) => ({
                 id: g.id,
@@ -797,8 +794,6 @@ ${(feature.acceptance_criteria || []).map((c: string) => `- [ ] ${c}`).join("\n"
   );
 
   // ============================================
-<<<<<<< HEAD
-=======
   // Competitor Analysis Save
   // ============================================
 
@@ -941,7 +936,6 @@ ${(feature.acceptance_criteria || []).map((c: string) => `- [ ] ${c}`).join("\n"
   );
 
   // ============================================
->>>>>>> upstream/develop
   // Roadmap Agent Events → Renderer
   // ============================================
 

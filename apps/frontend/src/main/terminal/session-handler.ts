@@ -226,8 +226,6 @@ export function persistAllSessions(terminals: Map<string, TerminalProcess>): voi
 }
 
 /**
-<<<<<<< HEAD
-=======
  * Clear a terminal ID from pendingDelete, allowing session saves to proceed.
  *
  * Must be called when re-creating a terminal with a previously-used ID
@@ -240,7 +238,6 @@ export function clearPendingDelete(terminalId: string): void {
 }
 
 /**
->>>>>>> upstream/develop
  * Remove a session from persistent storage
  */
 export function removePersistedSession(terminal: TerminalProcess): void {

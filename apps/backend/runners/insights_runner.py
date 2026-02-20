@@ -8,15 +8,10 @@ about a codebase. It can also suggest tasks based on the conversation.
 
 import argparse
 import asyncio
-<<<<<<< HEAD
-import json
-import sys
-=======
 import base64
 import json
 import sys
 import tempfile
->>>>>>> upstream/develop
 from pathlib import Path
 
 # Add auto-claude to path
@@ -118,8 +113,6 @@ def load_project_context(project_dir: str) -> str:
     )
 
 
-<<<<<<< HEAD
-=======
 ALLOWED_MIME_TYPES = frozenset(
     ["image/png", "image/jpeg", "image/jpg", "image/gif", "image/webp"]
 )
@@ -221,18 +214,12 @@ def load_images_from_manifest(manifest_path: str) -> list[dict]:
     return images
 
 
->>>>>>> upstream/develop
 def build_system_prompt(project_dir: str) -> str:
     """Build the system prompt for the insights agent."""
     context = load_project_context(project_dir)
 
-<<<<<<< HEAD
-    return f"""你是帮助开发者理解和处理其代码库的 AI 助手。
-你可以访问以下项目上下文：
-=======
     return f"""You are an AI assistant helping developers understand and work with their codebase.
 You have access to the following project context:
->>>>>>> upstream/develop
 
 {context}
 
@@ -259,19 +246,12 @@ async def run_with_sdk(
     history: list,
     model: str = "sonnet",  # Shorthand - resolved via API Profile if configured
     thinking_level: str = "medium",
-<<<<<<< HEAD
-=======
     images: list[dict] | None = None,
->>>>>>> upstream/develop
 ) -> None:
     """Run the chat using Claude SDK with streaming."""
     if not SDK_AVAILABLE:
         print("Claude SDK not available, falling back to simple mode", file=sys.stderr)
-<<<<<<< HEAD
-        run_simple(project_dir, message, history)
-=======
         run_simple(project_dir, message, history, images)
->>>>>>> upstream/develop
         return
 
     if not get_auth_token():
@@ -279,11 +259,7 @@ async def run_with_sdk(
             "No authentication token found, falling back to simple mode",
             file=sys.stderr,
         )
-<<<<<<< HEAD
-        run_simple(project_dir, message, history)
-=======
         run_simple(project_dir, message, history, images)
->>>>>>> upstream/develop
         return
 
     # Ensure SDK can find the token
@@ -333,10 +309,6 @@ Current question: {message}"""
 
         # Use async context manager pattern
         async with client:
-<<<<<<< HEAD
-            # Send the query
-            await client.query(full_prompt)
-=======
             # Build the query - images are stored for reference but SDK doesn't support multi-modal input yet
             if images:
                 debug(
@@ -355,7 +327,6 @@ Current question: {message}"""
             else:
                 # Send the query as plain text
                 await client.query(full_prompt)
->>>>>>> upstream/develop
 
             # Stream the response
             response_text = ""
@@ -429,15 +400,6 @@ Current question: {message}"""
         import traceback
 
         traceback.print_exc(file=sys.stderr)
-<<<<<<< HEAD
-        run_simple(project_dir, message, history)
-
-
-def run_simple(project_dir: str, message: str, history: list) -> None:
-    """Simple fallback mode without SDK - uses subprocess to call claude CLI."""
-    import subprocess
-
-=======
         run_simple(project_dir, message, history, images)
 
 
@@ -453,7 +415,6 @@ def run_simple(
             file=sys.stderr,
         )
 
->>>>>>> upstream/develop
     system_prompt = build_system_prompt(project_dir)
 
     # Build conversation context
@@ -522,13 +483,10 @@ def main():
         default="medium",
         help="Thinking level for extended reasoning (low, medium, high)",
     )
-<<<<<<< HEAD
-=======
     parser.add_argument(
         "--images-file",
         help="Path to JSON manifest file listing image file paths and MIME types",
     )
->>>>>>> upstream/develop
     args = parser.parse_args()
 
     # Validate and sanitize thinking level (handles legacy values like 'ultrathink')
@@ -572,11 +530,6 @@ def main():
         debug_error("insights_runner", f"Failed to load history: {e}")
         history = []
 
-<<<<<<< HEAD
-    # Run the async SDK function
-    debug("insights_runner", "Running SDK query")
-    asyncio.run(run_with_sdk(project_dir, user_message, history, model, thinking_level))
-=======
     # Load images from manifest file if provided
     images = None
     if args.images_file:
@@ -596,7 +549,6 @@ def main():
     asyncio.run(
         run_with_sdk(project_dir, user_message, history, model, thinking_level, images)
     )
->>>>>>> upstream/develop
     debug_success("insights_runner", "Query completed")
 
 

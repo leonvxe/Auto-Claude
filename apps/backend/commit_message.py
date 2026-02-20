@@ -45,21 +45,6 @@ CATEGORY_TO_COMMIT_TYPE = {
     "build": "build",
 }
 
-<<<<<<< HEAD
-SYSTEM_PROMPT = """你是 Git 专家，编写清晰简洁的提交信息，遵循约定式提交格式。
-
-规则：
-1. 第一行：type(scope): description（总计最多 72 字符）
-2. 第一行后留空行
-3. 正文：1-3 句话解释 WHAT 改变了以及 WHY
-4. 如果提供了 GitHub issue 编号，以 "Fixes #N" 结尾，单独一行
-5. 具体描述变更，不要过于笼统
-6. 使用祈使语气（"Add feature" 而非 "Added feature"）
-
-类型：feat, fix, refactor, docs, test, perf, chore, style, ci, build
-
-示例输出：
-=======
 SYSTEM_PROMPT = """You are a Git expert who writes clear, concise commit messages following conventional commits format.
 
 Rules:
@@ -73,7 +58,6 @@ Rules:
 Types: feat, fix, refactor, docs, test, perf, chore, style, ci, build
 
 Example output:
->>>>>>> upstream/develop
 feat(auth): add OAuth2 login flow
 
 Implement OAuth2 authentication with Google and GitHub providers.

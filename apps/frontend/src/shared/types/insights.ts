@@ -2,11 +2,7 @@
  * Insights and ideation types
  */
 
-<<<<<<< HEAD
-import type { TaskMetadata } from './task';
-=======
 import type { TaskMetadata, ImageAttachment } from './task';
->>>>>>> upstream/develop
 
 // ============================================
 // Ideation Types
@@ -190,11 +186,8 @@ export interface InsightsChatMessage {
     description: string;
     metadata?: TaskMetadata;
   }>;
-<<<<<<< HEAD
-=======
   // Image attachments (screenshots, pasted images)
   images?: ImageAttachment[];
->>>>>>> upstream/develop
   // Tools used during this response (assistant messages only)
   toolsUsed?: InsightsToolUsage[];
 }
@@ -207,10 +200,7 @@ export interface InsightsSession {
   modelConfig?: InsightsModelConfig; // Per-session model configuration
   createdAt: Date;
   updatedAt: Date;
-<<<<<<< HEAD
-=======
   archivedAt?: Date;
->>>>>>> upstream/develop
 }
 
 // Summary of a session for the history list (without full messages)
@@ -222,10 +212,7 @@ export interface InsightsSessionSummary {
   modelConfig?: InsightsModelConfig; // For displaying model indicator in sidebar
   createdAt: Date;
   updatedAt: Date;
-<<<<<<< HEAD
-=======
   archivedAt?: Date;
->>>>>>> upstream/develop
 }
 
 export interface InsightsChatStatus {

@@ -8,11 +8,7 @@ import type {
   OtherWorktreeInfo,
 } from '../../../shared/types';
 import path from 'path';
-<<<<<<< HEAD
-import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, symlinkSync, lstatSync, copyFileSync, cpSync, statSync } from 'fs';
-=======
 import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, symlinkSync, lstatSync, copyFileSync, cpSync, statSync, readlinkSync } from 'fs';
->>>>>>> upstream/develop
 import { execFileSync, execFile } from 'child_process';
 import { promisify } from 'util';
 import { minimatch } from 'minimatch';
@@ -62,8 +58,6 @@ function isTimeoutError(error: unknown): boolean {
 }
 
 /**
-<<<<<<< HEAD
-=======
  * Check if a path is a symlink or Windows junction (including broken ones).
  * Uses readlinkSync which works for both symlinks and junctions on all platforms.
  */
@@ -79,7 +73,6 @@ function isSymlinkOrJunction(targetPath: string): boolean {
 }
 
 /**
->>>>>>> upstream/develop
  * Fix repositories that are incorrectly marked with core.bare=true.
  * This can happen when git worktree operations incorrectly set bare=true
  * on a working repository that has source files.
@@ -272,20 +265,12 @@ interface DependencyConfig {
 const DEFAULT_STRATEGY_MAP: Record<string, 'symlink' | 'recreate' | 'copy' | 'skip'> = {
   // JavaScript / Node.js — symlink is safe and fast
   node_modules: 'symlink',
-<<<<<<< HEAD
-  // Python — venvs MUST be recreated, not symlinked.
-  // CPython bug #106045: pyvenv.cfg discovery does not resolve symlinks,
-  // so a symlinked venv resolves paths relative to the target, not the worktree.
-  venv: 'recreate',
-  '.venv': 'recreate',
-=======
   // Python — symlink for fast worktree creation.
   // CPython bug #106045 (pyvenv.cfg symlink resolution) does not affect
   // typical usage (running scripts, imports, pip). If the health check
   // after symlinking fails, we fall back to recreate automatically.
   venv: 'symlink',
   '.venv': 'symlink',
->>>>>>> upstream/develop
   // PHP — Composer vendor dir is safe to symlink
   vendor_php: 'symlink',
   // Ruby — Bundler vendor/bundle is safe to symlink
@@ -395,8 +380,6 @@ async function setupWorktreeDependencies(projectPath: string, worktreePath: stri
       switch (config.strategy) {
         case 'symlink':
           performed = applySymlinkStrategy(projectPath, worktreePath, config);
-<<<<<<< HEAD
-=======
           // For venvs, verify the symlink is usable — fall back to recreate if not
           // Run health check whenever a venv exists (not just on fresh creation)
           if (config.depType === 'venv' || config.depType === '.venv') {
@@ -423,7 +406,6 @@ async function setupWorktreeDependencies(projectPath: string, worktreePath: stri
               }
             }
           }
->>>>>>> upstream/develop
           break;
         case 'recreate':
           performed = await applyRecreateStrategy(projectPath, worktreePath, config);
@@ -463,15 +445,6 @@ function applySymlinkStrategy(projectPath: string, worktreePath: string, config:
     return false;
   }
 
-<<<<<<< HEAD
-  // Check for broken symlinks
-  try {
-    lstatSync(targetPath);
-    debugLog('[TerminalWorktree] Skipping symlink', config.sourceRelPath, '- target exists (possibly broken symlink)');
-    return false;
-  } catch {
-    // Target doesn't exist at all — good, we can create symlink
-=======
   // Check for broken symlinks and remove them so a fresh symlink can be created
   if (isSymlinkOrJunction(targetPath)) {
     if (!existsSync(targetPath)) {
@@ -481,7 +454,6 @@ function applySymlinkStrategy(projectPath: string, worktreePath: string, config:
       debugLog('[TerminalWorktree] Skipping symlink', config.sourceRelPath, '- target exists (symlink)');
       return false;
     }
->>>>>>> upstream/develop
   }
 
   const targetDir = path.dirname(targetPath);
@@ -506,21 +478,6 @@ function applySymlinkStrategy(projectPath: string, worktreePath: string, config:
   }
 }
 
-<<<<<<< HEAD
-/**
- * Apply recreate strategy: create a fresh virtual environment in the worktree.
- *
- * Python venvs cannot be symlinked due to CPython bug #106045 — pyvenv.cfg
- * discovery does not resolve symlinks, so paths resolve relative to the
- * symlink target instead of the worktree.
- */
-async function applyRecreateStrategy(projectPath: string, worktreePath: string, config: DependencyConfig): Promise<boolean> {
-  const venvPath = path.join(worktreePath, config.sourceRelPath);
-
-  if (existsSync(venvPath)) {
-    debugLog('[TerminalWorktree] Skipping recreate', config.sourceRelPath, '- already exists');
-    return false;
-=======
 /** Marker file written inside a recreated venv to indicate setup completed successfully. */
 const VENV_SETUP_COMPLETE_MARKER = '.setup_complete';
 
@@ -546,7 +503,6 @@ async function applyRecreateStrategy(projectPath: string, worktreePath: string, 
     // Venv exists but marker is missing — incomplete, remove and rebuild
     debugLog('[TerminalWorktree] Removing incomplete venv', config.sourceRelPath, '(no marker)');
     try { rmSync(venvPath, { recursive: true, force: true }); } catch { /* best-effort */ }
->>>>>>> upstream/develop
   }
 
   // Detect Python executable from the source venv or fall back to system Python
@@ -614,11 +570,7 @@ async function applyRecreateStrategy(projectPath: string, worktreePath: string, 
           debugLog('[TerminalWorktree] Installing deps from', config.requirementsFile);
           await execFileAsync(pipExec, installArgs, {
             encoding: 'utf-8',
-<<<<<<< HEAD
-            timeout: 120000,
-=======
             timeout: 300000,
->>>>>>> upstream/develop
           });
         } catch (error) {
           if (isTimeoutError(error)) {
@@ -637,8 +589,6 @@ async function applyRecreateStrategy(projectPath: string, worktreePath: string, 
     }
   }
 
-<<<<<<< HEAD
-=======
   // Write completion marker so future runs know this venv is complete
   try {
     writeFileSync(markerPath, '');
@@ -646,7 +596,6 @@ async function applyRecreateStrategy(projectPath: string, worktreePath: string, 
     debugLog('[TerminalWorktree] Failed to write completion marker at', markerPath, ':', error);
   }
 
->>>>>>> upstream/develop
   debugLog('[TerminalWorktree] Recreated venv at', config.sourceRelPath);
   return true;
 }

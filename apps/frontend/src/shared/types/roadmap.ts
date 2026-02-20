@@ -6,10 +6,7 @@
 // Competitor Analysis Types
 // ============================================
 
-<<<<<<< HEAD
-=======
 export type CompetitorSource = 'manual' | 'ai';
->>>>>>> upstream/develop
 export type CompetitorRelevance = 'high' | 'medium' | 'low';
 export type PainPointSeverity = 'high' | 'medium' | 'low';
 export type OpportunitySize = 'high' | 'medium' | 'low';
@@ -32,8 +29,6 @@ export interface Competitor {
   painPoints: CompetitorPainPoint[];
   strengths: string[];
   marketPosition: string;
-<<<<<<< HEAD
-=======
   source?: CompetitorSource;
 }
 
@@ -42,7 +37,6 @@ export interface ManualCompetitorInput {
   url: string;
   description: string;
   relevance: CompetitorRelevance;
->>>>>>> upstream/develop
 }
 
 export interface CompetitorMarketGap {

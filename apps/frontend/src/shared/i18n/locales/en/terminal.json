@@ -12,8 +12,6 @@
     "terminalTitle": "Auth: {{profileName}}",
     "maxTerminalsReached": "Cannot open auth terminal: maximum terminals reached. Close a terminal first."
   },
-<<<<<<< HEAD
-=======
   "swap": {
     "inProgress": "Switching profile...",
     "resumingSession": "Resuming Claude session...",
@@ -22,7 +20,6 @@
     "noSession": "Profile switched. No active session to resume.",
     "migrationFailed": "Profile switched, but session migration failed. Starting fresh terminal."
   },
->>>>>>> upstream/develop
   "worktree": {
     "create": "Worktree",
     "createNew": "New Worktree",

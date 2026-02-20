@@ -21,11 +21,8 @@ from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
 
-<<<<<<< HEAD
-=======
 from core.file_utils import write_json_atomic
 
->>>>>>> upstream/develop
 # Recovery manager configuration
 ATTEMPT_WINDOW_SECONDS = 7200  # Only count attempts within last 2 hours
 MAX_ATTEMPT_HISTORY_PER_SUBTASK = 50  # Cap stored attempts per subtask
@@ -519,8 +516,6 @@ class RecoveryManager:
 
         self._save_attempt_history(history)
 
-<<<<<<< HEAD
-=======
         # Also update the subtask status in implementation_plan.json
         # so that other callers (like is_build_ready_for_qa) see accurate status
         try:
@@ -551,7 +546,6 @@ class RecoveryManager:
                 f"Failed to update implementation_plan.json for stuck subtask {subtask_id}: {e}"
             )
 
->>>>>>> upstream/develop
     def get_stuck_subtasks(self) -> list[dict]:
         """
         Get all subtasks marked as stuck.

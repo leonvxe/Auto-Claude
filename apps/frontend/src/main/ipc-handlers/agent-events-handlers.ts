@@ -7,36 +7,25 @@ import type {
   AuthFailureInfo,
   ImplementationPlan,
 } from "../../shared/types";
-<<<<<<< HEAD
-import { XSTATE_SETTLED_STATES, XSTATE_TO_PHASE, mapStateToLegacy } from "../../shared/state-machines";
-=======
 import { XSTATE_SETTLED_STATES, XSTATE_ACTIVE_STATES, XSTATE_TO_PHASE, mapStateToLegacy } from "../../shared/state-machines";
->>>>>>> upstream/develop
 import { AgentManager } from "../agent";
 import type { ProcessType, ExecutionProgressData } from "../agent";
 import { titleGenerator } from "../title-generator";
 import { fileWatcher } from "../file-watcher";
 import { notificationService } from "../notification-service";
-<<<<<<< HEAD
-import { persistPlanLastEventSync, getPlanPath, persistPlanPhaseSync, persistPlanStatusAndReasonSync } from "./task/plan-file-utils";
-=======
 import { persistPlanLastEventSync, getPlanPath, persistPlanPhaseSync, persistPlanStatusAndReasonSync, hasPlanWithSubtasks } from "./task/plan-file-utils";
->>>>>>> upstream/develop
 import { findTaskWorktree } from "../worktree-paths";
 import { findTaskAndProject } from "./task/shared";
 import { safeSendToRenderer } from "./utils";
 import { getClaudeProfileManager } from "../claude-profile-manager";
 import { taskStateManager } from "../task-state-manager";
 
-<<<<<<< HEAD
-=======
 // Timeout for fallback safety net to check if task is still stuck after process exit
 const STUCK_TASK_FALLBACK_TIMEOUT_MS = 500;
 
 // Map to store active fallback timers so they can be cancelled on task restart
 const fallbackTimers = new Map<string, NodeJS.Timeout>();
 
->>>>>>> upstream/develop
 /**
  * Register all agent-events-related IPC handlers
  */
@@ -113,8 +102,6 @@ export function registerAgenteventsHandlers(
 
     taskStateManager.handleProcessExited(taskId, code, exitTask, exitProject);
 
-<<<<<<< HEAD
-=======
     // Fallback safety net: If XState failed to transition the task out of an active state,
     // force it to human_review after a short delay. This prevents tasks from getting stuck
     // when the process exits without XState properly handling it.
@@ -143,7 +130,6 @@ export function registerAgenteventsHandlers(
     // Store timer reference for potential cancellation
     fallbackTimers.set(taskId, timer);
 
->>>>>>> upstream/develop
     // Send final plan state to renderer BEFORE unwatching
     // This ensures the renderer has the final subtask data (fixes 0/0 subtask bug)
     // Try the file watcher's current path first, then fall back to worktree path
@@ -302,13 +288,6 @@ export function registerAgenteventsHandlers(
       console.debug(`[agent-events-handlers] Skipping persistPlanPhaseSync for ${taskId}: XState in '${currentXState}', not overwriting with phase '${progress.phase}'`);
     }
 
-<<<<<<< HEAD
-    // Skip sending execution-progress to renderer when XState has settled.
-    // XState's emitPhaseFromState already sent the correct phase to the renderer.
-    if (xstateInTerminalState) {
-      console.debug(`[agent-events-handlers] Skipping execution-progress to renderer for ${taskId}: XState in '${currentXState}', ignoring phase '${progress.phase}'`);
-      return;
-=======
     // Skip sending execution-progress to renderer when XState has settled,
     // UNLESS this is a final phase update (complete/failed) AND the task is still in_progress.
     // This prevents UI flicker where a failed phase arrives after the status has already changed to human_review.
@@ -324,7 +303,6 @@ export function registerAgenteventsHandlers(
         console.debug(`[agent-events-handlers] Skipping final phase '${progress.phase}' for ${taskId}: task status is '${task.status}', not 'in_progress'`);
         return;
       }
->>>>>>> upstream/develop
     }
     safeSendToRenderer(
       getMainWindow,
@@ -380,8 +358,6 @@ export function registerAgenteventsHandlers(
     safeSendToRenderer(getMainWindow, IPC_CHANNELS.TASK_ERROR, taskId, error, project?.id);
   });
 }
-<<<<<<< HEAD
-=======
 
 /**
  * Cancel any pending fallback timer for a task.
@@ -396,4 +372,3 @@ export function cancelFallbackTimer(taskId: string): void {
     console.debug(`[agent-events-handlers] Cancelled fallback timer for task ${taskId}`);
   }
 }
->>>>>>> upstream/develop

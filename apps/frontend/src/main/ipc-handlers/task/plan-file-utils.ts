@@ -538,8 +538,6 @@ export function updateTaskMetadataPrUrl(metadataPath: string, prUrl: string): bo
     return false;
   }
 }
-<<<<<<< HEAD
-=======
 
 /**
  * Check if a task has a valid implementation plan with subtasks.
@@ -567,4 +565,3 @@ export function hasPlanWithSubtasks(project: Project, task: Task): boolean {
     return false;
   }
 }
->>>>>>> upstream/develop

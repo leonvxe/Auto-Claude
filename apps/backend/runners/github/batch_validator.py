@@ -49,13 +49,8 @@ class BatchValidationResult:
         }
 
 
-<<<<<<< HEAD
-VALIDATION_PROMPT = """你正在审查一批按语义相似性分组的 GitHub issues。
-你的任务是验证这些 issue 是否真的应该合并在一起进行单一修复/PR。
-=======
 VALIDATION_PROMPT = """You are reviewing a batch of GitHub issues that were grouped together by semantic similarity.
 Your job is to validate whether these issues truly belong together for a SINGLE combined fix/PR.
->>>>>>> upstream/develop
 
 Issues should be batched together ONLY if:
 1. They describe the SAME root cause or closely related symptoms
@@ -245,11 +240,7 @@ class BatchValidator:
                 client = create_simple_client(
                     agent_type="batch_validation",
                     model=self.model,
-<<<<<<< HEAD
-                    system_prompt="你是分析 GitHub issues 的专家，判断它们是否应该分组进行合并修复。"
-=======
                     system_prompt="You are an expert at analyzing GitHub issues and determining if they should be grouped together for a combined fix.",
->>>>>>> upstream/develop
                     cwd=self.project_dir,
                     max_thinking_tokens=self.thinking_budget,  # Extended thinking
                 )

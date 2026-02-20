@@ -69,21 +69,13 @@ class TestDependencyShareConfig:
         """Config creates with all fields populated."""
         config = DependencyShareConfig(
             dep_type="venv",
-<<<<<<< HEAD
-            strategy=DependencyStrategy.RECREATE,
-=======
             strategy=DependencyStrategy.SYMLINK,
->>>>>>> upstream/develop
             source_rel_path=".venv",
             requirements_file="requirements.txt",
             package_manager="uv",
         )
         assert config.dep_type == "venv"
-<<<<<<< HEAD
-        assert config.strategy == DependencyStrategy.RECREATE
-=======
         assert config.strategy == DependencyStrategy.SYMLINK
->>>>>>> upstream/develop
         assert config.source_rel_path == ".venv"
         assert config.requirements_file == "requirements.txt"
         assert config.package_manager == "uv"
@@ -96,15 +88,6 @@ class TestDefaultStrategyMap:
         """node_modules maps to SYMLINK."""
         assert DEFAULT_STRATEGY_MAP["node_modules"] == DependencyStrategy.SYMLINK
 
-<<<<<<< HEAD
-    def test_venv_is_recreate(self):
-        """venv maps to RECREATE."""
-        assert DEFAULT_STRATEGY_MAP["venv"] == DependencyStrategy.RECREATE
-
-    def test_dot_venv_is_recreate(self):
-        """.venv maps to RECREATE."""
-        assert DEFAULT_STRATEGY_MAP[".venv"] == DependencyStrategy.RECREATE
-=======
     def test_venv_is_symlink(self):
         """venv maps to SYMLINK (fast worktree creation with health check fallback)."""
         assert DEFAULT_STRATEGY_MAP["venv"] == DependencyStrategy.SYMLINK
@@ -112,7 +95,6 @@ class TestDefaultStrategyMap:
     def test_dot_venv_is_symlink(self):
         """.venv maps to SYMLINK (fast worktree creation with health check fallback)."""
         assert DEFAULT_STRATEGY_MAP[".venv"] == DependencyStrategy.SYMLINK
->>>>>>> upstream/develop
 
     def test_vendor_php_is_symlink(self):
         """vendor_php maps to SYMLINK."""
@@ -156,11 +138,7 @@ class TestGetDependencyConfigs:
         by_type = {c.dep_type: c for c in configs}
         assert by_type["node_modules"].strategy == DependencyStrategy.SYMLINK
         assert by_type["node_modules"].source_rel_path == "node_modules"
-<<<<<<< HEAD
-        assert by_type["venv"].strategy == DependencyStrategy.RECREATE
-=======
         assert by_type["venv"].strategy == DependencyStrategy.SYMLINK
->>>>>>> upstream/develop
         assert by_type["venv"].source_rel_path == "apps/backend/.venv"
         assert by_type["venv"].requirements_file == "requirements.txt"
         assert by_type["venv"].package_manager == "uv"
@@ -260,20 +238,12 @@ class TestGetDependencyConfigs:
         assert "services/worker/.venv" in paths
 
         api_config = paths["services/api/.venv"]
-<<<<<<< HEAD
-        assert api_config.strategy == DependencyStrategy.RECREATE
-=======
         assert api_config.strategy == DependencyStrategy.SYMLINK
->>>>>>> upstream/develop
         assert api_config.package_manager == "pip"
         assert api_config.requirements_file == "requirements.txt"
 
         worker_config = paths["services/worker/.venv"]
-<<<<<<< HEAD
-        assert worker_config.strategy == DependencyStrategy.RECREATE
-=======
         assert worker_config.strategy == DependencyStrategy.SYMLINK
->>>>>>> upstream/develop
         assert worker_config.package_manager == "uv"
         assert worker_config.requirements_file == "pyproject.toml"
 
@@ -612,8 +582,6 @@ class TestSetupWorktreeDependencies:
         assert not (worktree_path / "node_modules").is_symlink()
 
 
-<<<<<<< HEAD
-=======
 class TestVenvSymlinkWithHealthCheck:
     """Tests for venv symlink strategy with health check and fallback to recreate."""
 
@@ -740,7 +708,6 @@ class TestRecreateStrategyMarker:
         assert (complete_venv / "canary.txt").read_text() == "original"
 
 
->>>>>>> upstream/develop
 class TestSymlinkNodeModulesToWorktreeBackwardCompat:
     """Tests for symlink_node_modules_to_worktree() backward compatibility."""
 

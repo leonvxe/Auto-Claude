@@ -23,13 +23,7 @@ export {
 export {
   usePRReviewStore,
   initializePRReviewListeners,
-<<<<<<< HEAD
-  cleanupPRReviewListeners,
-  startPRReview,
-  startFollowupReview
-=======
   cleanupPRReviewListeners
->>>>>>> upstream/develop
 } from './pr-review-store';
 import { initializePRReviewListeners as _initPRReviewListeners } from './pr-review-store';
 import { cleanupPRReviewListeners as _cleanupPRReviewListeners } from './pr-review-store';

@@ -15,11 +15,7 @@ Tests cover:
 import json
 import os
 from pathlib import Path
-<<<<<<< HEAD
-from unittest.mock import patch
-=======
 from unittest.mock import MagicMock, patch
->>>>>>> upstream/develop
 
 import pytest
 from integrations.graphiti.config import (
@@ -1058,30 +1054,15 @@ class TestModuleLevelFunctions:
         assert "OPENAI_API_KEY" in status["errors"][0]
 
     def test_get_graphiti_status_invalid_config_sets_reason(self, clean_env):
-<<<<<<< HEAD
-        """Test get_graphiti_status sets reason when config is invalid.
-
-        This tests lines 628-629 where the reason is set from validation errors.
-=======
         """Test get_graphiti_status with validation errors (embedder misconfigured).
 
         When packages are installed but embedder config has errors, available should
         still be True (embedder is optional - keyword search fallback exists).
         Validation errors are reported in the errors list for informational purposes.
->>>>>>> upstream/develop
         """
         os.environ["GRAPHITI_ENABLED"] = "true"
         os.environ["GRAPHITI_EMBEDDER_PROVIDER"] = "voyage"
 
-<<<<<<< HEAD
-        status = get_graphiti_status()
-
-        assert status["enabled"] is True
-        assert status["available"] is False
-        # When config is invalid, reason should be set from errors
-        assert status["reason"] != ""
-        assert len(status["errors"]) > 0
-=======
         # Mock imports to ensure test is independent of environment
         with patch.dict(
             "sys.modules",
@@ -1115,7 +1096,6 @@ class TestModuleLevelFunctions:
         assert status["enabled"] is True
         assert status["available"] is False
         assert "real_ladybug or kuzu" in status["reason"]
->>>>>>> upstream/develop
 
     @pytest.mark.slow
     def test_get_graphiti_status_with_graphiti_installed(self, clean_env):
@@ -1137,15 +1117,9 @@ class TestModuleLevelFunctions:
         assert "reason" in status
         assert "errors" in status
 
-<<<<<<< HEAD
-        # Note: Line 641 (status["available"] = True) requires falkordb to be installed.
-        # Since falkordb is not installed in the test environment, that line is marked
-        # with pragma: no cover. The except clause (lines 642-644) is tested here.
-=======
         # Note: Line 644 (status["available"] = True) requires LadybugDB/kuzu to be installed.
         # Since LadybugDB/kuzu may not be installed in all test environments, that line
         # may be marked with pragma: no cover. The except clause is tested here.
->>>>>>> upstream/develop
 
     def test_get_available_providers_empty(self, clean_env):
         """Test get_available_providers with no credentials."""

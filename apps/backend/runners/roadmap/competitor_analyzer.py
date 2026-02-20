@@ -31,10 +31,7 @@ class CompetitorAnalyzer:
         self.refresh = refresh
         self.agent_executor = agent_executor
         self.analysis_file = output_dir / "competitor_analysis.json"
-<<<<<<< HEAD
-=======
         self.manual_competitors_file = output_dir / "manual_competitors.json"
->>>>>>> upstream/develop
         self.discovery_file = output_dir / "roadmap_discovery.json"
         self.project_index_file = output_dir / "project_index.json"
 
@@ -46,14 +43,10 @@ class CompetitorAnalyzer:
         """
         if not enabled:
             print_status("Competitor analysis not enabled, skipping", "info")
-<<<<<<< HEAD
-            self._create_disabled_analysis_file()
-=======
             manual_competitors = self._get_manual_competitors()
             self._create_disabled_analysis_file()
             if manual_competitors:
                 self._merge_manual_competitors(manual_competitors)
->>>>>>> upstream/develop
             return RoadmapPhaseResult(
                 "competitor_analysis", True, [str(self.analysis_file)], [], 0
             )
@@ -64,12 +57,9 @@ class CompetitorAnalyzer:
                 "competitor_analysis", True, [str(self.analysis_file)], [], 0
             )
 
-<<<<<<< HEAD
-=======
         # Preserve manual competitors before any path that overwrites the file
         manual_competitors = self._get_manual_competitors()
 
->>>>>>> upstream/develop
         if not self.discovery_file.exists():
             print_status(
                 "Discovery file not found, skipping competitor analysis", "warning"
@@ -77,11 +67,8 @@ class CompetitorAnalyzer:
             self._create_error_analysis_file(
                 "Discovery file not found - cannot analyze competitors without project context"
             )
-<<<<<<< HEAD
-=======
             if manual_competitors:
                 self._merge_manual_competitors(manual_competitors)
->>>>>>> upstream/develop
             return RoadmapPhaseResult(
                 "competitor_analysis",
                 True,
@@ -106,11 +93,8 @@ class CompetitorAnalyzer:
             if success and self.analysis_file.exists():
                 validation_result = self._validate_analysis()
                 if validation_result is not None:
-<<<<<<< HEAD
-=======
                     if manual_competitors:
                         self._merge_manual_competitors(manual_competitors)
->>>>>>> upstream/develop
                     return validation_result
                 errors.append(f"Attempt {attempt + 1}: Validation failed")
             else:
@@ -127,19 +111,14 @@ class CompetitorAnalyzer:
             print(f"  {muted('Error:')} {err}")
 
         self._create_error_analysis_file("Analysis failed after retries", errors)
-<<<<<<< HEAD
-=======
         if manual_competitors:
             self._merge_manual_competitors(manual_competitors)
->>>>>>> upstream/develop
 
         # Return success=True for graceful degradation (don't block roadmap generation)
         return RoadmapPhaseResult(
             "competitor_analysis", True, [str(self.analysis_file)], errors, MAX_RETRIES
         )
 
-<<<<<<< HEAD
-=======
     def _get_manual_competitors(self) -> list[dict]:
         """Extract manually-added competitors from the dedicated manual file and analysis file.
 
@@ -208,7 +187,6 @@ class CompetitorAnalyzer:
 
         write_json_atomic(self.analysis_file, data, indent=2)
 
->>>>>>> upstream/develop
     def _build_context(self) -> str:
         """Build context string for the competitor analysis agent."""
         return f"""
@@ -243,16 +221,11 @@ Output your findings to competitor_analysis.json.
                     "competitor_analysis", True, [str(self.analysis_file)], [], 0
                 )
 
-<<<<<<< HEAD
-        except json.JSONDecodeError:
-            pass
-=======
         except json.JSONDecodeError as e:
             print_status(
                 f"Warning: competitor analysis file is not valid JSON: {e}",
                 "warning",
             )
->>>>>>> upstream/develop
 
         return None
 

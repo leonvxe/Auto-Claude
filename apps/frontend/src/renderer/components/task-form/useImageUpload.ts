@@ -15,10 +15,7 @@ import {
 import type { ImageAttachment } from '../../../shared/types';
 import {
   MAX_IMAGES_PER_TASK,
-<<<<<<< HEAD
-=======
   MAX_IMAGE_SIZE,
->>>>>>> upstream/develop
   ALLOWED_IMAGE_TYPES_DISPLAY
 } from '../../../shared/constants';
 
@@ -34,10 +31,7 @@ export interface FileReferenceData {
 interface ImageUploadErrorMessages {
   maxImagesReached?: string;
   invalidImageType?: string;
-<<<<<<< HEAD
-=======
   imageTooLarge?: string;
->>>>>>> upstream/develop
   processPasteFailed?: string;
   processDropFailed?: string;
 }
@@ -82,10 +76,7 @@ interface UseImageUploadReturn {
 const DEFAULT_ERROR_MESSAGES: Required<ImageUploadErrorMessages> = {
   maxImagesReached: `Maximum of ${MAX_IMAGES_PER_TASK} images allowed`,
   invalidImageType: `Invalid image type. Allowed: ${ALLOWED_IMAGE_TYPES_DISPLAY}`,
-<<<<<<< HEAD
-=======
   imageTooLarge: `Image exceeds maximum size of ${Math.round(MAX_IMAGE_SIZE / 1024 / 1024)}MB`,
->>>>>>> upstream/develop
   processPasteFailed: 'Failed to process pasted image',
   processDropFailed: 'Failed to process dropped image'
 };
@@ -160,15 +151,12 @@ export function useImageUpload({
           continue;
         }
 
-<<<<<<< HEAD
-=======
         // Validate file size
         if (file.size > MAX_IMAGE_SIZE) {
           onError?.(errors.imageTooLarge);
           continue;
         }
 
->>>>>>> upstream/develop
         try {
           const dataUrl = await blobToBase64(file);
           const thumbnail = await createThumbnail(dataUrl);

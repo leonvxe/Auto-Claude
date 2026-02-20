@@ -30,8 +30,6 @@ from core.platform import (
 logger = logging.getLogger(__name__)
 
 # =============================================================================
-<<<<<<< HEAD
-=======
 # SDK Message Parser Patch
 # =============================================================================
 # The Claude Agent SDK's message_parser raises MessageParseError for unknown
@@ -103,7 +101,6 @@ def _patch_sdk_message_parser() -> None:
 _patch_sdk_message_parser()
 
 # =============================================================================
->>>>>>> upstream/develop
 # Windows System Prompt Limits
 # =============================================================================
 # Windows CreateProcessW has a 32,768 character limit for the entire command line.
@@ -893,15 +890,6 @@ def create_client(
 
     # Build system prompt
     base_prompt = (
-<<<<<<< HEAD
-        f"你是一名专家级全栈开发者，专注于构建生产级软件。"
-        f"你的工作目录是: {project_dir.resolve()}\n"
-        f"你的文件系统访问被限制在此目录内。"
-        f"所有文件操作必须使用相对路径（以 ./ 开头）。"
-        f"严禁使用绝对路径或尝试访问工作目录之外的文件。\n\n"
-        f"你遵循既有代码模式，编写整洁可维护的代码，并通过充分测试验证工作。"
-        f"你通过 Git 提交和 build-progress.txt 更新来沟通进展。"
-=======
         f"You are an expert full-stack developer building production-quality software. "
         f"Your working directory is: {project_dir.resolve()}\n"
         f"Your filesystem access is RESTRICTED to this directory only. "
@@ -910,7 +898,6 @@ def create_client(
         f"You follow existing code patterns, write clean maintainable code, and verify "
         f"your work through thorough testing. You communicate progress through Git commits "
         f"and build-progress.txt updates."
->>>>>>> upstream/develop
     )
 
     # Include CLAUDE.md if enabled and present

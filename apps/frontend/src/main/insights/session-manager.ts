@@ -20,14 +20,9 @@ export class SessionManager {
    */
   loadSession(projectId: string, projectPath: string): InsightsSession | null {
     // Check in-memory cache first
-<<<<<<< HEAD
-    if (this.sessions.has(projectId)) {
-      return this.sessions.get(projectId)!;
-=======
     const cachedSession = this.sessions.get(projectId);
     if (cachedSession) {
       return cachedSession;
->>>>>>> upstream/develop
     }
 
     // Migrate old format if needed
@@ -46,17 +41,10 @@ export class SessionManager {
   /**
    * List all sessions for a project
    */
-<<<<<<< HEAD
-  listSessions(projectPath: string): InsightsSessionSummary[] {
-    // Migrate old format if needed
-    this.storage.migrateOldSession(projectPath);
-    return this.storage.listSessions(projectPath);
-=======
   listSessions(projectPath: string, includeArchived = false): InsightsSessionSummary[] {
     // Migrate old format if needed
     this.storage.migrateOldSession(projectPath);
     return this.storage.listSessions(projectPath, includeArchived);
->>>>>>> upstream/develop
   }
 
   /**
@@ -119,8 +107,6 @@ export class SessionManager {
   }
 
   /**
-<<<<<<< HEAD
-=======
    * Archive a session
    */
   archiveSession(projectId: string, projectPath: string, sessionId: string): boolean {
@@ -195,7 +181,6 @@ export class SessionManager {
   }
 
   /**
->>>>>>> upstream/develop
    * Rename a session
    */
   renameSession(projectPath: string, sessionId: string, newTitle: string): boolean {
@@ -205,8 +190,6 @@ export class SessionManager {
     session.title = newTitle;
     session.updatedAt = new Date();
     this.storage.saveSession(projectPath, session);
-<<<<<<< HEAD
-=======
 
     // Update cache if this session is cached
     for (const [projectId, cachedSession] of this.sessions) {
@@ -218,7 +201,6 @@ export class SessionManager {
       }
     }
 
->>>>>>> upstream/develop
     return true;
   }
 
@@ -237,11 +219,7 @@ export class SessionManager {
     for (const [projectId, cachedSession] of this.sessions) {
       if (cachedSession.id === sessionId) {
         cachedSession.modelConfig = modelConfig;
-<<<<<<< HEAD
-        cachedSession.updatedAt = new Date();
-=======
         cachedSession.updatedAt = session.updatedAt;
->>>>>>> upstream/develop
         this.sessions.set(projectId, cachedSession);
         break;
       }

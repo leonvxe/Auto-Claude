@@ -81,27 +81,16 @@ def mock_graphiti_core():
 
 
 @pytest.fixture
-<<<<<<< HEAD
-def mock_falkor_driver():
-    """Mock graphiti_core.driver.falkordb_driver.FalkorDriver.
-
-    Prevents actual FalkorDB connections during tests.
-=======
 def mock_kuzu_driver():
     """Mock graphiti_core.driver.kuzu_driver.KuzuDriver.
 
     Prevents actual LadybugDB/kuzu connections during tests.
->>>>>>> upstream/develop
 
     Yields:
         tuple: (mock_driver_class, mock_driver_instance)
     """
     with patch(
-<<<<<<< HEAD
-        "integrations.graphiti.queries_pkg.graphiti.graphiti_core.driver.falkordb_driver.FalkorDriver"
-=======
         "integrations.graphiti.queries_pkg.graphiti.graphiti_core.driver.kuzu_driver.KuzuDriver"
->>>>>>> upstream/develop
     ) as mock_driver:
         mock_instance = MagicMock()
         mock_driver.return_value = mock_instance

@@ -1,11 +1,7 @@
 import { spawn, ChildProcess } from 'child_process';
-<<<<<<< HEAD
-import { existsSync, writeFileSync, unlinkSync } from 'fs';
-=======
 import { existsSync, unlinkSync } from 'fs';
 import { writeFile } from 'fs/promises';
 import { randomBytes } from 'crypto';
->>>>>>> upstream/develop
 import path from 'path';
 import os from 'os';
 import { EventEmitter } from 'events';
@@ -14,14 +10,6 @@ import type {
   InsightsChatStatus,
   InsightsStreamChunk,
   InsightsToolUsage,
-<<<<<<< HEAD
-  InsightsModelConfig
-} from '../../shared/types';
-import { MODEL_ID_MAP } from '../../shared/constants';
-import { InsightsConfig } from './config';
-import { detectRateLimit, createSDKRateLimitInfo } from '../rate-limit-detector';
-
-=======
   InsightsModelConfig,
   ImageAttachment
 } from '../../shared/types';
@@ -39,7 +27,6 @@ const SAFE_EXT_MAP: Record<string, string> = {
   'image/webp': 'webp'
 };
 
->>>>>>> upstream/develop
 /**
  * Message processor result
  */
@@ -89,12 +76,8 @@ export class InsightsExecutor extends EventEmitter {
     projectPath: string,
     message: string,
     conversationHistory: Array<{ role: string; content: string }>,
-<<<<<<< HEAD
-    modelConfig?: InsightsModelConfig
-=======
     modelConfig?: InsightsModelConfig,
     images?: ImageAttachment[]
->>>>>>> upstream/develop
   ): Promise<ProcessorResult> {
     // Cancel any existing session
     this.cancelSession(projectId);
@@ -121,28 +104,18 @@ export class InsightsExecutor extends EventEmitter {
     // Write conversation history to temp file to avoid Windows command-line length limit
     const historyFile = path.join(
       os.tmpdir(),
-<<<<<<< HEAD
-      `insights-history-${projectId}-${Date.now()}.json`
-=======
       `insights-history-${projectId}-${Date.now()}-${randomBytes(8).toString('hex')}.json`
->>>>>>> upstream/develop
     );
 
     let historyFileCreated = false;
     try {
-<<<<<<< HEAD
-      writeFileSync(historyFile, JSON.stringify(conversationHistory), 'utf-8');
-=======
       await writeFile(historyFile, JSON.stringify(conversationHistory), { encoding: 'utf-8', mode: 0o600 });
->>>>>>> upstream/develop
       historyFileCreated = true;
     } catch (err) {
       console.error('[Insights] Failed to write history file:', err);
       throw new Error('Failed to write conversation history to temp file');
     }
 
-<<<<<<< HEAD
-=======
     // Write image files and manifest if images are provided
     const imagesTempFiles: string[] = [];
     let imagesManifestFile: string | undefined;
@@ -205,7 +178,6 @@ export class InsightsExecutor extends EventEmitter {
       }
     }
 
->>>>>>> upstream/develop
     // Build command arguments
     const args = [
       runnerPath,
@@ -214,14 +186,11 @@ export class InsightsExecutor extends EventEmitter {
       '--history-file', historyFile
     ];
 
-<<<<<<< HEAD
-=======
     // Add images manifest file if images were provided
     if (imagesManifestFile) {
       args.push('--images-file', imagesManifestFile);
     }
 
->>>>>>> upstream/develop
     // Add model config if provided
     if (modelConfig) {
       const modelId = MODEL_ID_MAP[modelConfig.model] || MODEL_ID_MAP['sonnet'];
@@ -237,8 +206,6 @@ export class InsightsExecutor extends EventEmitter {
 
     this.activeSessions.set(projectId, proc);
 
-<<<<<<< HEAD
-=======
     // Shared cleanup for temp files used across close/error handlers
     let cleanedUp = false;
     const cleanupTempFiles = () => {
@@ -260,7 +227,6 @@ export class InsightsExecutor extends EventEmitter {
       }
     };
 
->>>>>>> upstream/develop
     return new Promise((resolve, reject) => {
       let fullResponse = '';
       const suggestedTasks: InsightsChatMessage['suggestedTasks'] = [];
@@ -306,19 +272,7 @@ export class InsightsExecutor extends EventEmitter {
 
       proc.on('close', (code) => {
         this.activeSessions.delete(projectId);
-<<<<<<< HEAD
-
-        // Cleanup temp file
-        if (historyFileCreated && existsSync(historyFile)) {
-          try {
-            unlinkSync(historyFile);
-          } catch (cleanupErr) {
-            console.error('[Insights] Failed to cleanup history file:', cleanupErr);
-          }
-        }
-=======
         cleanupTempFiles();
->>>>>>> upstream/develop
 
         // Check for rate limit if process failed
         if (code !== 0) {
@@ -357,19 +311,7 @@ export class InsightsExecutor extends EventEmitter {
 
       proc.on('error', (err) => {
         this.activeSessions.delete(projectId);
-<<<<<<< HEAD
-
-        // Cleanup temp file
-        if (historyFileCreated && existsSync(historyFile)) {
-          try {
-            unlinkSync(historyFile);
-          } catch (cleanupErr) {
-            console.error('[Insights] Failed to cleanup history file:', cleanupErr);
-          }
-        }
-=======
         cleanupTempFiles();
->>>>>>> upstream/develop
 
         this.emit('error', projectId, err.message);
         reject(err);

@@ -1,6 +1,4 @@
 {
-<<<<<<< HEAD
-=======
   "competitorAnalysis": {
     "addCompetitor": "Add Competitor",
     "manualBadge": "Manual",
@@ -19,7 +17,6 @@
     "differentiatorOpportunities": "Differentiator Opportunities:",
     "marketTrends": "Market Trends:"
   },
->>>>>>> upstream/develop
   "projectTab": {
     "settings": "Project settings",
     "showArchived": "Show archived",
@@ -32,10 +29,7 @@
   },
   "accessibility": {
     "deleteFeatureAriaLabel": "Delete feature",
-<<<<<<< HEAD
-=======
     "archiveFeatureAriaLabel": "Archive feature",
->>>>>>> upstream/develop
     "closeFeatureDetailsAriaLabel": "Close feature details",
     "regenerateRoadmapAriaLabel": "Regenerate Roadmap",
     "repositoryOwnerAriaLabel": "Repository owner",
@@ -141,10 +135,7 @@
     "selectAll": "Select All",
     "clearSelection": "Clear Selection",
     "deleteSelected": "Delete Selected",
-<<<<<<< HEAD
-=======
     "archiveSelected": "Archive Selected",
->>>>>>> upstream/develop
     "selectedOfTotal": "{{selected}} of {{total}} selected"
   },
   "time": {
@@ -459,9 +450,6 @@
     "suggestedTask": "Suggested Task",
     "creating": "Creating...",
     "taskCreated": "Task Created",
-<<<<<<< HEAD
-    "createTask": "Create Task"
-=======
     "createTask": "Create Task",
     "chatHistory": "Chat History",
     "archive": "Archive",
@@ -502,7 +490,6 @@
       "screenshotTooLarge": "Screenshot is too large ({{size}}MB). Maximum size is {{max}}MB. Consider capturing a smaller area.",
       "notAnalyzed": "Images were stored for reference but not analyzed by the model."
     }
->>>>>>> upstream/develop
   },
   "ideation": {
     "converting": "Converting...",
@@ -679,9 +666,6 @@
     "taskArchived": "Archived",
     "showMoreFeatures": "Show {{count}} more feature",
     "showMoreFeatures_plural": "Show {{count}} more features",
-<<<<<<< HEAD
-    "showLessFeatures": "Show less"
-=======
     "showLessFeatures": "Show less",
     "archiveFeature": "Archive",
     "archiveFeatureConfirmTitle": "Archive Feature?",
@@ -691,7 +675,6 @@
     "build": "Build",
     "task": "Task",
     "viewTask": "View Task"
->>>>>>> upstream/develop
   },
   "roadmapGeneration": {
     "progress": "Progress",

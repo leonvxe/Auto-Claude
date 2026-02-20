@@ -270,8 +270,6 @@ class TestCreateMergeRequest:
         assert result["pr_url"] == "https://gitlab.com/user/repo/-/merge_requests/44"
 
 
-<<<<<<< HEAD
-=======
 class TestGitLabOriginPrefixStripping:
     """Test that origin/ prefix is stripped from target_branch in create_merge_request."""
 
@@ -384,7 +382,6 @@ class TestGitLabOriginPrefixStripping:
         assert result["success"] is True
 
 
->>>>>>> upstream/develop
 class TestPushAndCreatePR:
     """Test push_and_create_pr method with provider detection."""
 

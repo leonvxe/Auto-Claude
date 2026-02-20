@@ -3,15 +3,10 @@ import type {
   InsightsSession,
   InsightsSessionSummary,
   InsightsChatMessage,
-<<<<<<< HEAD
-  InsightsModelConfig
-} from '../shared/types';
-=======
   InsightsModelConfig,
   ImageAttachment
 } from '../shared/types';
 import { MAX_IMAGES_PER_TASK } from '../shared/constants';
->>>>>>> upstream/develop
 import { InsightsConfig } from './insights/config';
 import { InsightsPaths } from './insights/paths';
 import { SessionStorage } from './insights/session-storage';
@@ -77,13 +72,8 @@ export class InsightsService extends EventEmitter {
   /**
    * List all sessions for a project
    */
-<<<<<<< HEAD
-  listSessions(projectPath: string): InsightsSessionSummary[] {
-    return this.sessionManager.listSessions(projectPath);
-=======
   listSessions(projectPath: string, includeArchived = false): InsightsSessionSummary[] {
     return this.sessionManager.listSessions(projectPath, includeArchived);
->>>>>>> upstream/develop
   }
 
   /**
@@ -108,8 +98,6 @@ export class InsightsService extends EventEmitter {
   }
 
   /**
-<<<<<<< HEAD
-=======
    * Archive a session
    */
   archiveSession(projectId: string, projectPath: string, sessionId: string): boolean {
@@ -138,7 +126,6 @@ export class InsightsService extends EventEmitter {
   }
 
   /**
->>>>>>> upstream/develop
    * Rename a session
    */
   renameSession(projectPath: string, sessionId: string, newTitle: string): boolean {
@@ -159,12 +146,8 @@ export class InsightsService extends EventEmitter {
     projectId: string,
     projectPath: string,
     message: string,
-<<<<<<< HEAD
-    modelConfig?: InsightsModelConfig
-=======
     modelConfig?: InsightsModelConfig,
     images?: ImageAttachment[]
->>>>>>> upstream/develop
   ): Promise<void> {
     // Cancel any existing session
     this.executor.cancelSession(projectId);
@@ -187,9 +170,6 @@ export class InsightsService extends EventEmitter {
       session.title = this.storage.generateTitle(message);
     }
 
-<<<<<<< HEAD
-    // Add user message
-=======
     // Guard: cap images to MAX_IMAGES_PER_TASK
     if (images && images.length > MAX_IMAGES_PER_TASK) {
       images = images.slice(0, MAX_IMAGES_PER_TASK);
@@ -200,29 +180,18 @@ export class InsightsService extends EventEmitter {
       ...img,
       data: undefined
     }));
->>>>>>> upstream/develop
     const userMessage: InsightsChatMessage = {
       id: `msg-${Date.now()}`,
       role: 'user',
       content: message,
-<<<<<<< HEAD
-      timestamp: new Date()
-=======
       timestamp: new Date(),
       images: persistImages && persistImages.length > 0 ? persistImages : undefined
->>>>>>> upstream/develop
     };
     session.messages.push(userMessage);
     session.updatedAt = new Date();
     this.sessionManager.saveSession(projectPath, session);
 
     // Build conversation history for context
-<<<<<<< HEAD
-    const conversationHistory = session.messages.map(m => ({
-      role: m.role,
-      content: m.content
-    }));
-=======
     // Add notation when images are present so the AI has context
     // For historical messages (all but the last), use past tense to avoid confusion
     const conversationHistory = session.messages.map((m, index) => {
@@ -239,7 +208,6 @@ export class InsightsService extends EventEmitter {
         content: imageNotation ? m.content + imageNotation : m.content
       };
     });
->>>>>>> upstream/develop
 
     // Use provided modelConfig or fall back to session's config
     const configToUse = modelConfig || session.modelConfig;
@@ -251,12 +219,8 @@ export class InsightsService extends EventEmitter {
         projectPath,
         message,
         conversationHistory,
-<<<<<<< HEAD
-        configToUse
-=======
         configToUse,
         images
->>>>>>> upstream/develop
       );
 
       // Add assistant message to session

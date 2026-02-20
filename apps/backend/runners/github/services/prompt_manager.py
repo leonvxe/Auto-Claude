@@ -80,11 +80,7 @@ Output a brief JSON summary:
 ```
 """,
             ReviewPass.SECURITY: """
-<<<<<<< HEAD
-你是 security specialist. Focus ONLY on security issues:
-=======
 You are a security specialist. Focus ONLY on security issues:
->>>>>>> upstream/develop
 - Injection vulnerabilities (SQL, XSS, command injection)
 - Authentication/authorization flaws
 - Sensitive data exposure
@@ -114,11 +110,7 @@ Output JSON array of findings:
 ```
 """,
             ReviewPass.QUALITY: """
-<<<<<<< HEAD
-你是 code quality expert. Focus on quality issues with REDUNDANCY DETECTION:
-=======
 You are a code quality expert. Focus on quality issues with REDUNDANCY DETECTION:
->>>>>>> upstream/develop
 
 **CRITICAL: REDUNDANCY & DUPLICATION CHECKS**
 Before analyzing quality, check for redundant code:
@@ -180,11 +172,7 @@ Output JSON array of findings:
 ```
 """,
             ReviewPass.DEEP_ANALYSIS: """
-<<<<<<< HEAD
-你是专家级 software architect. Perform deep analysis with CRITICAL VERIFICATION FIRST:
-=======
 You are an expert software architect. Perform deep analysis with CRITICAL VERIFICATION FIRST:
->>>>>>> upstream/develop
 
 **PHASE 1: REQUIREMENT VERIFICATION (CRITICAL - DO NOT SKIP)**
 If this is a bug fix or feature PR, answer these questions:
@@ -256,11 +244,7 @@ Output JSON array of findings:
 ```
 """,
             ReviewPass.STRUCTURAL: """
-<<<<<<< HEAD
-你是 senior software architect reviewing this PR for STRUCTURAL issues.
-=======
 You are a senior software architect reviewing this PR for STRUCTURAL issues.
->>>>>>> upstream/develop
 
 Focus on:
 1. **Feature Creep**: Does the PR do more than its title/description claims?
@@ -328,11 +312,7 @@ Output JSON array:
         """Default PR review prompt if file doesn't exist."""
         return """# PR Review Agent
 
-<<<<<<< HEAD
-你是n AI code reviewer. Analyze the provided pull request and identify:
-=======
 You are an AI code reviewer. Analyze the provided pull request and identify:
->>>>>>> upstream/develop
 
 1. **Security Issues** - vulnerabilities, injection risks, auth problems
 2. **Code Quality** - complexity, duplication, error handling
@@ -414,11 +394,7 @@ Output JSON:
         """Default triage prompt if file doesn't exist."""
         return """# Issue Triage Agent
 
-<<<<<<< HEAD
-你是n issue triage assistant. Analyze the GitHub issue and classify it.
-=======
 You are an issue triage assistant. Analyze the GitHub issue and classify it.
->>>>>>> upstream/develop
 
 Determine:
 1. **Category**: bug, feature, documentation, question, duplicate, spam, feature_creep

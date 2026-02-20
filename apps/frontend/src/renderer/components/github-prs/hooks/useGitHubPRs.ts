@@ -7,11 +7,6 @@ import type {
 } from "../../../../preload/api/modules/github-api";
 import {
   usePRReviewStore,
-<<<<<<< HEAD
-  startPRReview as storeStartPRReview,
-  startFollowupReview as storeStartFollowupReview,
-=======
->>>>>>> upstream/develop
 } from "../../../stores/github";
 
 // Re-export types for consumers
@@ -209,11 +204,7 @@ export function useGitHubPRs(
                 // Update store with loaded results
                 for (const reviewResult of Object.values(batchReviews)) {
                   if (reviewResult) {
-<<<<<<< HEAD
-                    usePRReviewStore.getState().setPRReviewResult(projectId, reviewResult, {
-=======
                     usePRReviewStore.getState().setLoadedReviewResult(projectId, reviewResult, {
->>>>>>> upstream/develop
                       preserveNewCommitsCheck: true,
                     });
                   }
@@ -431,11 +422,7 @@ export function useGitHubPRs(
               // Preserve newCommitsCheck when loading existing review from disk
               usePRReviewStore
                 .getState()
-<<<<<<< HEAD
-                .setPRReviewResult(projectId, result, { preserveNewCommitsCheck: true });
-=======
                 .setLoadedReviewResult(projectId, result, { preserveNewCommitsCheck: true });
->>>>>>> upstream/develop
 
               // Always check for new commits when selecting a reviewed PR
               // This ensures fresh data even if we have a cached check from earlier in the session
@@ -523,11 +510,7 @@ export function useGitHubPRs(
           // Update store with loaded results
           for (const reviewResult of Object.values(batchReviews)) {
             if (reviewResult) {
-<<<<<<< HEAD
-              usePRReviewStore.getState().setPRReviewResult(requestProjectId, reviewResult, {
-=======
               usePRReviewStore.getState().setLoadedReviewResult(requestProjectId, reviewResult, {
->>>>>>> upstream/develop
                 preserveNewCommitsCheck: true,
               });
             }
@@ -551,13 +534,8 @@ export function useGitHubPRs(
     (prNumber: number) => {
       if (!projectId) return;
 
-<<<<<<< HEAD
-      // Use the store function which handles both state and IPC
-      storeStartPRReview(projectId, prNumber);
-=======
       // Main process handles XState state transition and subprocess launch
       window.electronAPI.github.runPRReview(projectId, prNumber);
->>>>>>> upstream/develop
     },
     [projectId]
   );
@@ -566,13 +544,8 @@ export function useGitHubPRs(
     (prNumber: number) => {
       if (!projectId) return;
 
-<<<<<<< HEAD
-      // Use the store function which handles both state and IPC
-      storeStartFollowupReview(projectId, prNumber);
-=======
       // Main process handles XState state transition and subprocess launch
       window.electronAPI.github.runFollowupReview(projectId, prNumber);
->>>>>>> upstream/develop
     },
     [projectId]
   );
@@ -602,21 +575,9 @@ export function useGitHubPRs(
       if (!projectId) return false;
 
       try {
-<<<<<<< HEAD
-        const success = await window.electronAPI.github.cancelPRReview(projectId, prNumber);
-        // Always update store state to exit the "reviewing" state
-        // Use different messages based on whether the process was found and killed
-        const message = success
-          ? "Review cancelled by user"
-          : "Review stopped - process not found";
-        usePRReviewStore
-          .getState()
-          .setPRReviewError(projectId, prNumber, message);
-=======
         // Main process kills subprocess and sends CANCEL_REVIEW to XState
         // State update flows back via IPC (onPRReviewStateChange)
         const success = await window.electronAPI.github.cancelPRReview(projectId, prNumber);
->>>>>>> upstream/develop
         return success;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to cancel review");
@@ -648,11 +609,7 @@ export function useGitHubPRs(
             // Preserve newCommitsCheck - posting doesn't change whether there are new commits
             usePRReviewStore
               .getState()
-<<<<<<< HEAD
-              .setPRReviewResult(projectId, result, { preserveNewCommitsCheck: true });
-=======
               .setLoadedReviewResult(projectId, result, { preserveNewCommitsCheck: true });
->>>>>>> upstream/develop
           }
         }
         return success;
@@ -734,11 +691,7 @@ export function useGitHubPRs(
       const existingState = getPRReviewState(projectId, prNumber);
       if (existingState?.result) {
         // If we have the result loaded, update it with hasPostedFindings and postedAt
-<<<<<<< HEAD
-        usePRReviewStore.getState().setPRReviewResult(
-=======
         usePRReviewStore.getState().setLoadedReviewResult(
->>>>>>> upstream/develop
           projectId,
           { ...existingState.result, hasPostedFindings: true, postedAt },
           { preserveNewCommitsCheck: true }
@@ -747,11 +700,7 @@ export function useGitHubPRs(
         // If result not loaded yet (race condition), reload from disk to get updated state
         const result = await window.electronAPI.github.getPRReview(projectId, prNumber);
         if (result) {
-<<<<<<< HEAD
-          usePRReviewStore.getState().setPRReviewResult(
-=======
           usePRReviewStore.getState().setLoadedReviewResult(
->>>>>>> upstream/develop
             projectId,
             result,
             { preserveNewCommitsCheck: true }

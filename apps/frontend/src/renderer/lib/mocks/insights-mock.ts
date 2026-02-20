@@ -16,11 +16,7 @@ export const insightsMock = {
     } : null
   }),
 
-<<<<<<< HEAD
-  listInsightsSessions: async () => ({
-=======
   listInsightsSessions: async (_projectId?: string, _includeArchived?: boolean) => ({
->>>>>>> upstream/develop
     success: true,
     data: mockInsightsSessions
   }),
@@ -73,8 +69,6 @@ export const insightsMock = {
     return { success: true };
   },
 
-<<<<<<< HEAD
-=======
   deleteInsightsSessions: async (_projectId: string, sessionIds: string[]) => {
     for (const sessionId of sessionIds) {
       const index = mockInsightsSessions.findIndex(s => s.id === sessionId);
@@ -97,7 +91,6 @@ export const insightsMock = {
     return { success: true };
   },
 
->>>>>>> upstream/develop
   renameInsightsSession: async (_projectId: string, sessionId: string, newTitle: string) => {
     const session = mockInsightsSessions.find(s => s.id === sessionId);
     if (session) {

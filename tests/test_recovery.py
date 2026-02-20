@@ -250,8 +250,6 @@ def test_mark_subtask_stuck(test_env):
     assert history["status"] == "stuck", "Chunk status not updated to stuck"
 
 
-<<<<<<< HEAD
-=======
 def test_mark_subtask_stuck_updates_plan(test_env):
     """Test that mark_subtask_stuck updates implementation_plan.json status."""
     temp_dir, spec_dir, project_dir = test_env
@@ -365,7 +363,6 @@ def test_mark_subtask_stuck_plan_missing_file(test_env):
     assert stuck_subtasks[0]["subtask_id"] == "subtask-1"
 
 
->>>>>>> upstream/develop
 def test_recovery_hints(test_env):
     """Test recovery hints generation."""
     temp_dir, spec_dir, project_dir = test_env

@@ -3,16 +3,11 @@ export type { TaskContext, TaskEvent } from './task-machine';
 export {
   TASK_STATE_NAMES,
   XSTATE_SETTLED_STATES,
-<<<<<<< HEAD
-=======
   XSTATE_ACTIVE_STATES,
->>>>>>> upstream/develop
   XSTATE_TO_PHASE,
   mapStateToLegacy,
 } from './task-state-utils';
 export type { TaskStateName } from './task-state-utils';
-<<<<<<< HEAD
-=======
 
 export { prReviewMachine } from './pr-review-machine';
 export type { PRReviewContext, PRReviewEvent } from './pr-review-machine';
@@ -50,4 +45,3 @@ export type {
   GenerationStateName,
   FeatureStateName,
 } from './roadmap-state-utils';
->>>>>>> upstream/develop

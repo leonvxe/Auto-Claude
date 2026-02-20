@@ -374,11 +374,7 @@ def get_followup_planner_prompt(spec_dir: Path) -> str:
     # Inject spec directory information at the beginning
     spec_context = f"""## SPEC LOCATION (FOLLOW-UP MODE)
 
-<<<<<<< HEAD
-你是dding follow-up work to a **completed** spec.
-=======
 You are adding follow-up work to a **completed** spec.
->>>>>>> upstream/develop
 
 **Key files in this spec directory:**
 - Spec: `{spec_dir}/spec.md`

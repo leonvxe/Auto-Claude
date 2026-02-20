@@ -12,10 +12,7 @@ export interface PhaseCardProps {
   onFeatureSelect: (feature: RoadmapFeature) => void;
   onConvertToSpec: (feature: RoadmapFeature) => void;
   onGoToTask: (specId: string) => void;
-<<<<<<< HEAD
-=======
   onArchive?: (featureId: string) => void;
->>>>>>> upstream/develop
 }
 
 export interface FeatureCardProps {
@@ -24,10 +21,7 @@ export interface FeatureCardProps {
   onConvertToSpec: (feature: RoadmapFeature) => void;
   onGoToTask: (specId: string) => void;
   hasCompetitorInsight?: boolean;
-<<<<<<< HEAD
-=======
   onArchive?: (featureId: string) => void;
->>>>>>> upstream/develop
 }
 
 export interface FeatureDetailPanelProps {
@@ -36,10 +30,7 @@ export interface FeatureDetailPanelProps {
   onConvertToSpec: (feature: RoadmapFeature) => void;
   onGoToTask: (specId: string) => void;
   onDelete?: (featureId: string) => void;
-<<<<<<< HEAD
-=======
   onArchive?: (featureId: string) => void;
->>>>>>> upstream/develop
   competitorInsights?: CompetitorPainPoint[];
 }
 
@@ -63,8 +54,5 @@ export interface RoadmapTabsProps {
   onConvertToSpec: (feature: RoadmapFeature) => void;
   onGoToTask: (specId: string) => void;
   onSave?: () => void;
-<<<<<<< HEAD
-=======
   onArchive?: (featureId: string) => void;
->>>>>>> upstream/develop
 }

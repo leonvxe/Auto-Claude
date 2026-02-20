@@ -377,13 +377,8 @@ async def run_insight_extraction(
             agent_type="insights",
             model=model,
             system_prompt=(
-<<<<<<< HEAD
-                "你是一名专家级代码分析师。从编码会话中提取结构化洞察。"
-                "始终以有效 JSON 格式响应，不要使用 Markdown 格式或解释。"
-=======
                 "You are an expert code analyst. You extract structured insights from coding sessions. "
                 "Always respond with valid JSON only, no markdown formatting or explanations."
->>>>>>> upstream/develop
             ),
             cwd=Path(cwd) if cwd else None,
         )

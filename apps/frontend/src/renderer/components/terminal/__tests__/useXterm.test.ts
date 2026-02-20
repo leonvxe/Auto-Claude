@@ -66,17 +66,12 @@ vi.mock('@xterm/addon-serialize', () => ({
 vi.mock('../../../../lib/terminal-buffer-manager', () => ({
   terminalBufferManager: {
     get: vi.fn(() => ''),
-<<<<<<< HEAD
-=======
     getAndClear: vi.fn(() => ''),
->>>>>>> upstream/develop
     set: vi.fn(),
     clear: vi.fn()
   }
 }));
 
-<<<<<<< HEAD
-=======
 // Mock WebGL context manager
 const mockWebglRegister = vi.fn();
 const mockWebglAcquire = vi.fn();
@@ -100,7 +95,6 @@ vi.mock('../../../stores/settings-store', () => ({
   })
 }));
 
->>>>>>> upstream/develop
 // Mock navigator.platform for platform detection
 const originalNavigatorPlatform = navigator.platform;
 
@@ -867,8 +861,6 @@ describe('useXterm keyboard handlers', () => {
     });
   });
 });
-<<<<<<< HEAD
-=======
 
 describe('useXterm WebGL context management', () => {
   // Mock requestAnimationFrame for jsdom environment
@@ -1052,4 +1044,3 @@ describe('useXterm WebGL context management', () => {
     expect(mockWebglAcquire).not.toHaveBeenCalled();
   });
 });
->>>>>>> upstream/develop

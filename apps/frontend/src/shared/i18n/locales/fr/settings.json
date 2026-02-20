@@ -192,8 +192,6 @@
     "chronological": "Chronologique (plus ancien en premier)",
     "reverseChronological": "Chronologique inverse (plus récent en premier)"
   },
-<<<<<<< HEAD
-=======
   "gpuAcceleration": {
     "label": "Accélération GPU",
     "description": "Utiliser WebGL pour le rendu des terminaux (expérimental, plus rapide avec plusieurs terminaux)",
@@ -202,7 +200,6 @@
     "off": "Désactivé (par défaut)",
     "helperText": "Les modifications s'appliquent uniquement aux nouveaux terminaux"
   },
->>>>>>> upstream/develop
   "general": {
     "otherAgentSettings": "Autres paramètres de l'agent",
     "otherAgentSettingsDescription": "Options de configuration supplémentaires de l'agent",

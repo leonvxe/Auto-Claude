@@ -11,11 +11,7 @@ import type {
   TerminalProcess,
   WindowGetter,
   TerminalOperationResult,
-<<<<<<< HEAD
-  TerminalProfileChangeInfo
-=======
   TerminalProfileChangeInfo,
->>>>>>> upstream/develop
 } from './types';
 import * as PtyManager from './pty-manager';
 import * as SessionHandler from './session-handler';
@@ -30,11 +26,8 @@ export class TerminalManager {
   private saveTimer: NodeJS.Timeout | null = null;
   private lastNotifiedRateLimitReset: Map<string, string> = new Map();
   private eventCallbacks: TerminalEventHandler.EventHandlerCallbacks;
-<<<<<<< HEAD
-=======
   /** Server-side storage for YOLO mode flags during profile migration (sessionId → flag) */
   private migratedSessionFlags: Map<string, boolean> = new Map();
->>>>>>> upstream/develop
 
   constructor(getWindow: WindowGetter) {
     this.getWindow = getWindow;
@@ -123,10 +116,7 @@ export class TerminalManager {
    * Kill all terminal processes
    */
   async killAll(): Promise<void> {
-<<<<<<< HEAD
-=======
     this.migratedSessionFlags.clear();
->>>>>>> upstream/develop
     this.saveTimer = await TerminalLifecycle.destroyAllTerminals(
       this.terminals,
       this.saveTimer
@@ -236,15 +226,6 @@ export class TerminalManager {
   /**
    * Resume Claude in a terminal asynchronously (non-blocking)
    */
-<<<<<<< HEAD
-  async resumeClaudeAsync(id: string, sessionId?: string): Promise<void> {
-    const terminal = this.terminals.get(id);
-    if (!terminal) {
-      return;
-    }
-
-    await ClaudeIntegration.resumeClaudeAsync(terminal, sessionId, this.getWindow);
-=======
   async resumeClaudeAsync(id: string, sessionId?: string, options?: { migratedSession?: boolean }): Promise<void> {
     const terminal = this.terminals.get(id);
     if (!terminal) {
@@ -275,7 +256,6 @@ export class TerminalManager {
    */
   storeMigratedSessionFlag(sessionId: string, dangerouslySkipPermissions: boolean): void {
     this.migratedSessionFlags.set(sessionId, dangerouslySkipPermissions);
->>>>>>> upstream/develop
   }
 
   /**
@@ -433,12 +413,8 @@ export class TerminalManager {
         projectPath: terminal.projectPath,
         claudeSessionId: terminal.claudeSessionId,
         claudeProfileId: terminal.claudeProfileId,
-<<<<<<< HEAD
-        isClaudeMode: terminal.isClaudeMode
-=======
         isClaudeMode: terminal.isClaudeMode,
         dangerouslySkipPermissions: terminal.dangerouslySkipPermissions
->>>>>>> upstream/develop
       });
     }
 

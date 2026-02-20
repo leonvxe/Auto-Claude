@@ -16,10 +16,7 @@ import type {
   InsightsSession,
   InsightsSessionSummary,
   InsightsModelConfig,
-<<<<<<< HEAD
-=======
   ImageAttachment,
->>>>>>> upstream/develop
   Task,
   TaskMetadata,
   AppSettings,
@@ -85,11 +82,7 @@ export function registerInsightsHandlers(getMainWindow: () => BrowserWindow | nu
 
   ipcMain.on(
     IPC_CHANNELS.INSIGHTS_SEND_MESSAGE,
-<<<<<<< HEAD
-    async (_, projectId: string, message: string, modelConfig?: InsightsModelConfig) => {
-=======
     async (_, projectId: string, message: string, modelConfig?: InsightsModelConfig, images?: ImageAttachment[]) => {
->>>>>>> upstream/develop
       const project = projectStore.getProject(projectId);
       if (!project) {
         safeSendToRenderer(
@@ -120,11 +113,7 @@ export function registerInsightsHandlers(getMainWindow: () => BrowserWindow | nu
       // the handler returns. This fixes race conditions on Windows where
       // environment setup wouldn't complete before process spawn.
       try {
-<<<<<<< HEAD
-        await insightsService.sendMessage(projectId, project.path, message, configWithSettings);
-=======
         await insightsService.sendMessage(projectId, project.path, message, configWithSettings, images);
->>>>>>> upstream/develop
       } catch (error) {
         // Errors during sendMessage (executor errors) are already emitted via
         // the 'error' event, but we catch here to prevent unhandled rejection
@@ -261,27 +250,17 @@ export function registerInsightsHandlers(getMainWindow: () => BrowserWindow | nu
   // List all sessions for a project
   ipcMain.handle(
     IPC_CHANNELS.INSIGHTS_LIST_SESSIONS,
-<<<<<<< HEAD
-    async (_, projectId: string): Promise<IPCResult<InsightsSessionSummary[]>> => {
-=======
     async (_, projectId: string, includeArchived?: boolean): Promise<IPCResult<InsightsSessionSummary[]>> => {
->>>>>>> upstream/develop
       const project = projectStore.getProject(projectId);
       if (!project) {
         return { success: false, error: "Project not found" };
       }
 
-<<<<<<< HEAD
-      const sessions = insightsService.listSessions(project.path);
-=======
       const sessions = insightsService.listSessions(project.path, includeArchived ?? false);
->>>>>>> upstream/develop
       return { success: true, data: sessions };
     }
   );
 
-<<<<<<< HEAD
-=======
   // Delete multiple sessions
   ipcMain.handle(
     IPC_CHANNELS.INSIGHTS_DELETE_SESSIONS,
@@ -360,7 +339,6 @@ export function registerInsightsHandlers(getMainWindow: () => BrowserWindow | nu
     }
   );
 
->>>>>>> upstream/develop
   // Create a new session
   ipcMain.handle(
     IPC_CHANNELS.INSIGHTS_NEW_SESSION,

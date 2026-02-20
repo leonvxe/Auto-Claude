@@ -1,12 +1,7 @@
-<<<<<<< HEAD
-import { TrendingUp } from 'lucide-react';
-import { Badge } from '../ui/badge';
-=======
 import { Archive, TrendingUp, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
->>>>>>> upstream/develop
 import { Card } from '../ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { PhaseCard } from './PhaseCard';
@@ -30,15 +25,10 @@ export function RoadmapTabs({
   onFeatureSelect,
   onConvertToSpec,
   onGoToTask,
-<<<<<<< HEAD
-  onSave,
-}: RoadmapTabsProps) {
-=======
   onArchive,
   onSave,
 }: RoadmapTabsProps) {
   const { t } = useTranslation('common');
->>>>>>> upstream/develop
   return (
     <Tabs value={activeTab} onValueChange={onTabChange} className="h-full flex flex-col">
       <TabsList className="shrink-0 mx-4 mt-4">
@@ -56,10 +46,7 @@ export function RoadmapTabs({
           onFeatureClick={onFeatureSelect}
           onConvertToSpec={onConvertToSpec}
           onGoToTask={onGoToTask}
-<<<<<<< HEAD
-=======
           onArchive={onArchive}
->>>>>>> upstream/develop
           onSave={onSave}
         />
       </TabsContent>
@@ -76,10 +63,7 @@ export function RoadmapTabs({
               onFeatureSelect={onFeatureSelect}
               onConvertToSpec={onConvertToSpec}
               onGoToTask={onGoToTask}
-<<<<<<< HEAD
-=======
               onArchive={onArchive}
->>>>>>> upstream/develop
             />
           ))}
         </div>
@@ -95,10 +79,7 @@ export function RoadmapTabs({
               onClick={() => onFeatureSelect(feature)}
               onConvertToSpec={onConvertToSpec}
               onGoToTask={onGoToTask}
-<<<<<<< HEAD
-=======
               onArchive={onArchive}
->>>>>>> upstream/develop
               hasCompetitorInsight={hasCompetitorInsight(feature)}
             />
           ))}
@@ -119,37 +100,6 @@ export function RoadmapTabs({
                   <span className="text-sm text-muted-foreground">{features.length} features</span>
                 </div>
                 <div className="space-y-2">
-<<<<<<< HEAD
-                  {features.map((feature: RoadmapFeature) => (
-                    <div
-                      key={feature.id}
-                      className="p-2 rounded-md bg-muted/50 hover:bg-muted cursor-pointer transition-colors"
-                      onClick={() => onFeatureSelect(feature)}
-                    >
-                      <div className="font-medium text-sm">{feature.title}</div>
-                      <div className="flex items-center gap-2 mt-1 flex-wrap">
-                        <Badge
-                          variant="outline"
-                          className={`text-xs ${ROADMAP_COMPLEXITY_COLORS[feature.complexity]}`}
-                        >
-                          {feature.complexity}
-                        </Badge>
-                        <Badge
-                          variant="outline"
-                          className={`text-xs ${ROADMAP_IMPACT_COLORS[feature.impact]}`}
-                        >
-                          {feature.impact} impact
-                        </Badge>
-                        {hasCompetitorInsight(feature) && (
-                          <Badge variant="outline" className="text-xs text-primary border-primary/50">
-                            <TrendingUp className="h-3 w-3 mr-1" />
-                            Insight
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-=======
                   {features.map((feature: RoadmapFeature) => {
                     const isDone = feature.status === 'done';
                     return (
@@ -208,7 +158,6 @@ export function RoadmapTabs({
                       </div>
                     );
                   })}
->>>>>>> upstream/develop
                 </div>
               </Card>
             );

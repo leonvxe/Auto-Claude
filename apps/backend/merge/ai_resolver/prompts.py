@@ -11,17 +11,10 @@ in merging conflicting code changes.
 from __future__ import annotations
 
 # System prompt for the AI
-<<<<<<< HEAD
-SYSTEM_PROMPT = "你是专家级代码合并助手。请简洁精确。"
-
-# Main merge prompt template
-MERGE_PROMPT_TEMPLATE = """你是代码合并助手。你的任务是将多个开发任务的变更合并为一个连贯的结果。
-=======
 SYSTEM_PROMPT = "You are an expert code merge assistant. Be concise and precise."
 
 # Main merge prompt template
 MERGE_PROMPT_TEMPLATE = """You are a code merge assistant. Your task is to merge changes from multiple development tasks into a single coherent result.
->>>>>>> upstream/develop
 
 CONTEXT:
 {context}
@@ -48,11 +41,7 @@ merged code here
 Merge the code now:"""
 
 # Batch merge prompt template for multiple conflicts in the same file
-<<<<<<< HEAD
-BATCH_MERGE_PROMPT_TEMPLATE = """你是代码合并助手。你的任务是将多个开发任务的变更合并。
-=======
 BATCH_MERGE_PROMPT_TEMPLATE = """You are a code merge assistant. Your task is to merge changes from multiple development tasks.
->>>>>>> upstream/develop
 
 There are {num_conflicts} conflict regions in {file_path}. Resolve each one.
 

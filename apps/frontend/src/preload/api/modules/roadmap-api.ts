@@ -4,10 +4,7 @@ import type {
   RoadmapFeatureStatus,
   RoadmapGenerationStatus,
   PersistedRoadmapProgress,
-<<<<<<< HEAD
-=======
   CompetitorAnalysis,
->>>>>>> upstream/develop
   Task,
   IPCResult
 } from '../../../shared/types';
@@ -34,12 +31,9 @@ export interface RoadmapAPI {
     featureId: string
   ) => Promise<IPCResult<Task>>;
 
-<<<<<<< HEAD
-=======
   // Competitor analysis
   saveCompetitorAnalysis: (projectId: string, competitorAnalysis: CompetitorAnalysis) => Promise<IPCResult>;
 
->>>>>>> upstream/develop
   // Progress persistence
   saveRoadmapProgress: (projectId: string, progress: PersistedRoadmapProgress) => Promise<IPCResult>;
   loadRoadmapProgress: (projectId: string) => Promise<IPCResult<PersistedRoadmapProgress | null>>;
@@ -96,13 +90,10 @@ export const createRoadmapAPI = (): RoadmapAPI => ({
   ): Promise<IPCResult<Task>> =>
     invokeIpc(IPC_CHANNELS.ROADMAP_CONVERT_TO_SPEC, projectId, featureId),
 
-<<<<<<< HEAD
-=======
   // Competitor analysis
   saveCompetitorAnalysis: (projectId: string, competitorAnalysis: CompetitorAnalysis): Promise<IPCResult> =>
     invokeIpc(IPC_CHANNELS.COMPETITOR_ANALYSIS_SAVE, projectId, competitorAnalysis),
 
->>>>>>> upstream/develop
   // Progress persistence
   saveRoadmapProgress: (projectId: string, progress: PersistedRoadmapProgress): Promise<IPCResult> =>
     invokeIpc(IPC_CHANNELS.ROADMAP_PROGRESS_SAVE, projectId, progress),

@@ -3,11 +3,7 @@
  * Tests Zustand store for roadmap state management including drag-and-drop actions
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-<<<<<<< HEAD
-import { useRoadmapStore, getFeaturesByPhase, getFeaturesByPriority, getFeatureStats } from '../stores/roadmap-store';
-=======
 import { useRoadmapStore, getFeaturesByPhase, getFeaturesByPriority, getFeatureStats, resetActors } from '../stores/roadmap-store';
->>>>>>> upstream/develop
 import type {
   Roadmap,
   RoadmapFeature,
@@ -90,11 +86,8 @@ describe('Roadmap Store', () => {
 
   afterEach(() => {
     vi.clearAllMocks();
-<<<<<<< HEAD
-=======
     // Reset XState actors to prevent test pollution
     resetActors();
->>>>>>> upstream/develop
   });
 
   describe('setRoadmap', () => {
@@ -632,8 +625,6 @@ describe('Roadmap Store', () => {
     });
   });
 
-<<<<<<< HEAD
-=======
   describe('setGenerationStatus catch-up logic', () => {
     it('should advance from idle to analyzing', () => {
       useRoadmapStore.getState().setGenerationStatus({
@@ -793,7 +784,6 @@ describe('Roadmap Store', () => {
     });
   });
 
->>>>>>> upstream/develop
   describe('clearRoadmap', () => {
     it('should clear roadmap and reset status', () => {
       useRoadmapStore.setState({

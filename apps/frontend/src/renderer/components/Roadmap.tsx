@@ -1,9 +1,6 @@
 import { useState } from 'react';
-<<<<<<< HEAD
-=======
 import { useTranslation } from 'react-i18next';
 import { Archive } from 'lucide-react';
->>>>>>> upstream/develop
 import { RoadmapGenerationProgress } from './RoadmapGenerationProgress';
 import { CompetitorAnalysisDialog } from './CompetitorAnalysisDialog';
 import { ExistingCompetitorAnalysisDialog } from './ExistingCompetitorAnalysisDialog';
@@ -13,8 +10,6 @@ import { RoadmapHeader } from './roadmap/RoadmapHeader';
 import { RoadmapEmptyState } from './roadmap/RoadmapEmptyState';
 import { RoadmapTabs } from './roadmap/RoadmapTabs';
 import { FeatureDetailPanel } from './roadmap/FeatureDetailPanel';
-<<<<<<< HEAD
-=======
 import {
   AlertDialog,
   AlertDialogContent,
@@ -25,27 +20,20 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from './ui/alert-dialog';
->>>>>>> upstream/develop
 import { useRoadmapData, useFeatureActions, useRoadmapGeneration, useRoadmapSave, useFeatureDelete } from './roadmap/hooks';
 import { getCompetitorInsightsForFeature } from './roadmap/utils';
 import type { RoadmapFeature } from '../../shared/types';
 import type { RoadmapProps } from './roadmap/types';
 
 export function Roadmap({ projectId, onGoToTask }: RoadmapProps) {
-<<<<<<< HEAD
-=======
   const { t } = useTranslation('common');
 
->>>>>>> upstream/develop
   // State management
   const [selectedFeature, setSelectedFeature] = useState<RoadmapFeature | null>(null);
   const [activeTab, setActiveTab] = useState('kanban');
   const [showAddFeatureDialog, setShowAddFeatureDialog] = useState(false);
   const [showCompetitorViewer, setShowCompetitorViewer] = useState(false);
-<<<<<<< HEAD
-=======
   const [pendingArchiveFeatureId, setPendingArchiveFeatureId] = useState<string | null>(null);
->>>>>>> upstream/develop
 
   // Custom hooks
   const { roadmap, competitorAnalysis, generationStatus } = useRoadmapData(projectId);
@@ -81,8 +69,6 @@ export function Roadmap({ projectId, onGoToTask }: RoadmapProps) {
     }
   };
 
-<<<<<<< HEAD
-=======
   const handleArchiveFeature = (featureId: string) => {
     setPendingArchiveFeatureId(featureId);
   };
@@ -99,7 +85,6 @@ export function Roadmap({ projectId, onGoToTask }: RoadmapProps) {
     }
   };
 
->>>>>>> upstream/develop
   // Show generation progress
   if (generationStatus.phase !== 'idle' && generationStatus.phase !== 'complete') {
     return (
@@ -124,10 +109,7 @@ export function Roadmap({ projectId, onGoToTask }: RoadmapProps) {
           onOpenChange={setShowCompetitorDialog}
           onAccept={handleCompetitorDialogAccept}
           onDecline={handleCompetitorDialogDecline}
-<<<<<<< HEAD
-=======
           projectId={projectId}
->>>>>>> upstream/develop
         />
         {/* Dialog for projects WITH existing competitor analysis */}
         <ExistingCompetitorAnalysisDialog
@@ -137,10 +119,7 @@ export function Roadmap({ projectId, onGoToTask }: RoadmapProps) {
           onRunNew={handleRunNewAnalysis}
           onSkip={handleSkipAnalysis}
           analysisDate={competitorAnalysisDate}
-<<<<<<< HEAD
-=======
           projectId={projectId}
->>>>>>> upstream/develop
         />
       </>
     );
@@ -168,10 +147,7 @@ export function Roadmap({ projectId, onGoToTask }: RoadmapProps) {
           onConvertToSpec={handleConvertToSpec}
           onGoToTask={handleGoToTask}
           onSave={saveRoadmap}
-<<<<<<< HEAD
-=======
           onArchive={handleArchiveFeature}
->>>>>>> upstream/develop
         />
       </div>
 
@@ -183,10 +159,7 @@ export function Roadmap({ projectId, onGoToTask }: RoadmapProps) {
           onConvertToSpec={handleConvertToSpec}
           onGoToTask={handleGoToTask}
           onDelete={deleteFeature}
-<<<<<<< HEAD
-=======
           onArchive={handleArchiveFeature}
->>>>>>> upstream/develop
           competitorInsights={getCompetitorInsightsForFeature(selectedFeature, competitorAnalysis)}
         />
       )}
@@ -197,10 +170,7 @@ export function Roadmap({ projectId, onGoToTask }: RoadmapProps) {
         onOpenChange={setShowCompetitorDialog}
         onAccept={handleCompetitorDialogAccept}
         onDecline={handleCompetitorDialogDecline}
-<<<<<<< HEAD
-=======
         projectId={projectId}
->>>>>>> upstream/develop
       />
 
       {/* Competitor Analysis Options Dialog (existing analysis) */}
@@ -211,10 +181,7 @@ export function Roadmap({ projectId, onGoToTask }: RoadmapProps) {
         onRunNew={handleRunNewAnalysis}
         onSkip={handleSkipAnalysis}
         analysisDate={competitorAnalysisDate}
-<<<<<<< HEAD
-=======
         projectId={projectId}
->>>>>>> upstream/develop
       />
 
       {/* Competitor Analysis Viewer */}
@@ -222,10 +189,7 @@ export function Roadmap({ projectId, onGoToTask }: RoadmapProps) {
         analysis={competitorAnalysis}
         open={showCompetitorViewer}
         onOpenChange={setShowCompetitorViewer}
-<<<<<<< HEAD
-=======
         projectId={projectId}
->>>>>>> upstream/develop
       />
 
       {/* Add Feature Dialog */}
@@ -234,8 +198,6 @@ export function Roadmap({ projectId, onGoToTask }: RoadmapProps) {
         open={showAddFeatureDialog}
         onOpenChange={setShowAddFeatureDialog}
       />
-<<<<<<< HEAD
-=======
 
       {/* Archive Confirmation Dialog */}
       <AlertDialog
@@ -264,7 +226,6 @@ export function Roadmap({ projectId, onGoToTask }: RoadmapProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
->>>>>>> upstream/develop
     </div>
   );
 }

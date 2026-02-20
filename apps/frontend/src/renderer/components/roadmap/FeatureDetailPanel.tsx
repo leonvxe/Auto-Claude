@@ -11,10 +11,7 @@ import {
   ExternalLink,
   TrendingUp,
   Trash2,
-<<<<<<< HEAD
-=======
   Archive,
->>>>>>> upstream/develop
 } from 'lucide-react';
 import { TaskOutcomeBadge } from './TaskOutcomeBadge';
 import { Badge } from '../ui/badge';
@@ -35,22 +32,16 @@ export function FeatureDetailPanel({
   onConvertToSpec,
   onGoToTask,
   onDelete,
-<<<<<<< HEAD
-=======
   onArchive,
->>>>>>> upstream/develop
   competitorInsights = [],
 }: FeatureDetailPanelProps) {
   const { t } = useTranslation('common');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-<<<<<<< HEAD
-=======
   const handleArchive = () => {
     onArchive?.(feature.id);
   };
 
->>>>>>> upstream/develop
   const handleDelete = () => {
     if (onDelete) {
       onDelete(feature.id);
@@ -230,31 +221,6 @@ export function FeatureDetailPanel({
       </ScrollArea>
 
       {/* Actions */}
-<<<<<<< HEAD
-      {feature.taskOutcome ? (
-        <div className="shrink-0 p-4 border-t border-border">
-          <div className="flex items-center justify-center gap-2 py-2">
-            <TaskOutcomeBadge outcome={feature.taskOutcome} size="lg" />
-          </div>
-        </div>
-      ) : feature.linkedSpecId ? (
-        <div className="shrink-0 p-4 border-t border-border">
-          <Button className="w-full" onClick={() => onGoToTask(feature.linkedSpecId!)}>
-            <ExternalLink className="h-4 w-4 mr-2" />
-            Go to Task
-          </Button>
-        </div>
-      ) : (
-        feature.status !== 'done' && (
-          <div className="shrink-0 p-4 border-t border-border">
-            <Button className="w-full" onClick={() => onConvertToSpec(feature)}>
-              <Zap className="h-4 w-4 mr-2" />
-              Convert to Auto-Build Task
-            </Button>
-          </div>
-        )
-      )}
-=======
       {(() => {
         const archiveButton = feature.status === 'done' && (
           <Button
@@ -302,7 +268,6 @@ export function FeatureDetailPanel({
           </div>
         );
       })()}
->>>>>>> upstream/develop
 
       {/* Delete Confirmation */}
       {showDeleteConfirm && (

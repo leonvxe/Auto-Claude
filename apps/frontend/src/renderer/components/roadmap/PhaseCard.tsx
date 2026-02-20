@@ -1,9 +1,5 @@
 import { useState } from 'react';
-<<<<<<< HEAD
-import { CheckCircle2, ChevronDown, ChevronUp, Circle, ExternalLink, Play, TrendingUp } from 'lucide-react';
-=======
 import { Archive, CheckCircle2, ChevronDown, ChevronUp, Circle, ExternalLink, Play, TrendingUp } from 'lucide-react';
->>>>>>> upstream/develop
 import { useTranslation } from 'react-i18next';
 import { TaskOutcomeBadge } from './TaskOutcomeBadge';
 import { Badge } from '../ui/badge';
@@ -22,10 +18,7 @@ export function PhaseCard({
   onFeatureSelect,
   onConvertToSpec,
   onGoToTask,
-<<<<<<< HEAD
-=======
   onArchive,
->>>>>>> upstream/develop
 }: PhaseCardProps) {
   const { t } = useTranslation('common');
   const [isExpanded, setIsExpanded] = useState(false);
@@ -104,9 +97,6 @@ export function PhaseCard({
       <div>
         <h4 className="text-sm font-medium mb-2">Features ({features.length})</h4>
         <div className="grid gap-2">
-<<<<<<< HEAD
-          {visibleFeatures.map((feature) => (
-=======
           {visibleFeatures.map((feature) => {
             const isDone = feature.status === 'done';
             const archiveButton = isDone && onArchive && (
@@ -125,7 +115,6 @@ export function PhaseCard({
               </Button>
             );
             return (
->>>>>>> upstream/develop
             <div
               key={feature.id}
               className="flex items-center justify-between p-2 rounded-md bg-muted/50 hover:bg-muted transition-colors"
@@ -147,13 +136,6 @@ export function PhaseCard({
                 )}
               </button>
               {feature.taskOutcome ? (
-<<<<<<< HEAD
-                <span className="flex-shrink-0">
-                  <TaskOutcomeBadge outcome={feature.taskOutcome} size="lg" showLabel={false} />
-                </span>
-              ) : feature.status === 'done' ? (
-                <CheckCircle2 className="h-4 w-4 text-success flex-shrink-0" />
-=======
                 <span className="flex items-center gap-1 flex-shrink-0">
                   <TaskOutcomeBadge outcome={feature.taskOutcome} size="lg" showLabel={false} />
                   {archiveButton}
@@ -163,7 +145,6 @@ export function PhaseCard({
                   <CheckCircle2 className="h-4 w-4 text-success" />
                   {archiveButton}
                 </span>
->>>>>>> upstream/develop
               ) : feature.linkedSpecId ? (
                 <Button
                   variant="ghost"
@@ -175,11 +156,7 @@ export function PhaseCard({
                   }}
                 >
                   <ExternalLink className="h-3 w-3 mr-1" />
-<<<<<<< HEAD
-                  View Task
-=======
                   {t('roadmap.viewTask')}
->>>>>>> upstream/develop
                 </Button>
               ) : (
                 <Button
@@ -192,20 +169,12 @@ export function PhaseCard({
                   }}
                 >
                   <Play className="h-3 w-3 mr-1" />
-<<<<<<< HEAD
-                  Build
-                </Button>
-              )}
-            </div>
-          ))}
-=======
                   {t('roadmap.build')}
                 </Button>
               )}
             </div>
             );
           })}
->>>>>>> upstream/develop
           {hasMoreFeatures && (
             <Button
               type="button"

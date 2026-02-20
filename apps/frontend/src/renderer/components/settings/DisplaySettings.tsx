@@ -6,11 +6,7 @@ import { Label } from '../ui/label';
 import { SettingsSection } from './SettingsSection';
 import { useSettingsStore } from '../../stores/settings-store';
 import { UI_SCALE_MIN, UI_SCALE_MAX, UI_SCALE_DEFAULT, UI_SCALE_STEP } from '../../../shared/constants';
-<<<<<<< HEAD
-import type { AppSettings } from '../../../shared/types';
-=======
 import type { AppSettings, GpuAcceleration } from '../../../shared/types';
->>>>>>> upstream/develop
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 interface DisplaySettingsProps {
@@ -278,8 +274,6 @@ export function DisplaySettings({ settings, onSettingsChange }: DisplaySettingsP
             </Select>
           </div>
         </div>
-<<<<<<< HEAD
-=======
 
         {/* GPU Acceleration Setting */}
         <div className="space-y-3">
@@ -319,7 +313,6 @@ export function DisplaySettings({ settings, onSettingsChange }: DisplaySettingsP
             {t('gpuAcceleration.helperText')}
           </p>
         </div>
->>>>>>> upstream/develop
       </div>
     </SettingsSection>
   );

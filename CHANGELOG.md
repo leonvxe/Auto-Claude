@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 ## 2.7.6 - Stability & Feature Enhancements
 
 ### ✨ New Features
@@ -231,7 +229,6 @@
 
 @AndyMik90, @Andy, @Burak, @StillKnotKnown, @VDT-91, @kaigler, @Michael Ludlow, @JoshuaRileyDev, @Quentin Veys, @bu5hm4nn
 
->>>>>>> upstream/develop
 ## 2.7.5 - Security & Platform Improvements
 
 ### ✨ New Features

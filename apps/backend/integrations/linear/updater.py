@@ -132,11 +132,7 @@ def _create_linear_client() -> ClaudeSDKClient:
     return ClaudeSDKClient(
         options=ClaudeAgentOptions(
             model=resolve_model_id("haiku"),  # Resolves via API Profile if configured
-<<<<<<< HEAD
-            system_prompt="你是 Linear API 助手。精确执行请求的 Linear 操作。",
-=======
             system_prompt="You are a Linear API assistant. Execute the requested Linear operation precisely.",
->>>>>>> upstream/develop
             allowed_tools=LINEAR_TOOLS,
             mcp_servers={
                 "linear": {

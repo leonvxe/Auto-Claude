@@ -159,11 +159,7 @@ Respond with JSON only:
             client = create_simple_client(
                 agent_type="batch_analysis",
                 model=model,
-<<<<<<< HEAD
-                system_prompt="你是分析 GitHub issues 并分组相关 issue 的专家。仅以有效的 JSON 格式响应。不要使用任何工具。",
-=======
                 system_prompt="You are an expert at analyzing GitHub issues and grouping related ones. Respond ONLY with valid JSON. Do NOT use any tools.",
->>>>>>> upstream/develop
                 cwd=self.project_dir,
             )
 

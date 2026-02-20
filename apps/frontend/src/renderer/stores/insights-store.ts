@@ -8,12 +8,8 @@ import type {
   InsightsToolUsage,
   InsightsModelConfig,
   TaskMetadata,
-<<<<<<< HEAD
-  Task
-=======
   Task,
   ImageAttachment
->>>>>>> upstream/develop
 } from '../../shared/types';
 
 interface ToolUsage {
@@ -32,11 +28,8 @@ interface InsightsState {
   currentTool: ToolUsage | null; // Currently executing tool
   toolsUsed: InsightsToolUsage[]; // Tools used during current response
   isLoadingSessions: boolean;
-<<<<<<< HEAD
-=======
   showArchived: boolean; // Whether to include archived sessions in listings
   pendingImages: ImageAttachment[]; // Images pending attachment to next message
->>>>>>> upstream/develop
 
   // Actions
   setSession: (session: InsightsSession | null) => void;
@@ -54,11 +47,8 @@ interface InsightsState {
   finalizeStreamingMessage: () => void;
   clearSession: () => void;
   setLoadingSessions: (loading: boolean) => void;
-<<<<<<< HEAD
-=======
   setShowArchived: (showArchived: boolean) => void;
   setPendingImages: (images: ImageAttachment[]) => void;
->>>>>>> upstream/develop
 }
 
 const initialStatus: InsightsChatStatus = {
@@ -77,11 +67,8 @@ export const useInsightsStore = create<InsightsState>((set, _get) => ({
   currentTool: null,
   toolsUsed: [],
   isLoadingSessions: false,
-<<<<<<< HEAD
-=======
   showArchived: false,
   pendingImages: [],
->>>>>>> upstream/develop
 
   // Actions
   setSession: (session) => set({ session }),
@@ -92,11 +79,8 @@ export const useInsightsStore = create<InsightsState>((set, _get) => ({
 
   setLoadingSessions: (loading) => set({ isLoadingSessions: loading }),
 
-<<<<<<< HEAD
-=======
   setShowArchived: (showArchived) => set({ showArchived }),
 
->>>>>>> upstream/develop
   setPendingMessage: (message) => set({ pendingMessage: message }),
 
   addMessage: (message) =>
@@ -226,28 +210,15 @@ export const useInsightsStore = create<InsightsState>((set, _get) => ({
       streamingContent: '',
       streamingTasks: [],
       currentTool: null,
-<<<<<<< HEAD
-      toolsUsed: []
-    })
-=======
       toolsUsed: [],
       pendingImages: []
     }),
 
   setPendingImages: (images) => set({ pendingImages: images })
->>>>>>> upstream/develop
 }));
 
 // Helper functions
 
-<<<<<<< HEAD
-export async function loadInsightsSessions(projectId: string): Promise<void> {
-  const store = useInsightsStore.getState();
-  store.setLoadingSessions(true);
-
-  try {
-    const result = await window.electronAPI.listInsightsSessions(projectId);
-=======
 export async function loadInsightsSessions(projectId: string, includeArchived?: boolean): Promise<void> {
   const store = useInsightsStore.getState();
   store.setLoadingSessions(true);
@@ -257,7 +228,6 @@ export async function loadInsightsSessions(projectId: string, includeArchived?: 
 
   try {
     const result = await window.electronAPI.listInsightsSessions(projectId, archived);
->>>>>>> upstream/develop
     if (result.success && result.data) {
       store.setSessions(result.data);
     } else {
@@ -268,11 +238,7 @@ export async function loadInsightsSessions(projectId: string, includeArchived?: 
   }
 }
 
-<<<<<<< HEAD
-export async function loadInsightsSession(projectId: string): Promise<void> {
-=======
 export async function loadInsightsSession(projectId: string, includeArchived?: boolean): Promise<void> {
->>>>>>> upstream/develop
   const result = await window.electronAPI.getInsightsSession(projectId);
   if (result.success && result.data) {
     useInsightsStore.getState().setSession(result.data);
@@ -280,16 +246,6 @@ export async function loadInsightsSession(projectId: string, includeArchived?: b
     useInsightsStore.getState().setSession(null);
   }
   // Also load the sessions list
-<<<<<<< HEAD
-  await loadInsightsSessions(projectId);
-}
-
-export function sendMessage(projectId: string, message: string, modelConfig?: InsightsModelConfig): void {
-  const store = useInsightsStore.getState();
-  const session = store.session;
-
-  // Add user message to session
-=======
   await loadInsightsSessions(projectId, includeArchived);
 }
 
@@ -302,26 +258,18 @@ export function sendMessage(projectId: string, message: string, modelConfig?: In
     ...img,
     data: undefined // Strip base64 data, keep thumbnails for display
   }));
->>>>>>> upstream/develop
   const userMessage: InsightsChatMessage = {
     id: `msg-${Date.now()}`,
     role: 'user',
     content: message,
-<<<<<<< HEAD
-    timestamp: new Date()
-=======
     timestamp: new Date(),
     ...(displayImages && displayImages.length > 0 ? { images: displayImages } : {})
->>>>>>> upstream/develop
   };
   store.addMessage(userMessage);
 
   // Clear pending and set status
   store.setPendingMessage('');
-<<<<<<< HEAD
-=======
   store.setPendingImages([]);
->>>>>>> upstream/develop
   store.clearStreamingContent();
   store.clearToolsUsed(); // Clear tools from previous response
   store.setStatus({
@@ -333,26 +281,15 @@ export function sendMessage(projectId: string, message: string, modelConfig?: In
   const configToUse = modelConfig || session?.modelConfig;
 
   // Send to main process
-<<<<<<< HEAD
-  window.electronAPI.sendInsightsMessage(projectId, message, configToUse);
-}
-
-export async function clearSession(projectId: string): Promise<void> {
-=======
   window.electronAPI.sendInsightsMessage(projectId, message, configToUse, images);
 }
 
 export async function clearSession(projectId: string, includeArchived?: boolean): Promise<void> {
->>>>>>> upstream/develop
   const result = await window.electronAPI.clearInsightsSession(projectId);
   if (result.success) {
     useInsightsStore.getState().clearSession();
     // Reload sessions list and current session
-<<<<<<< HEAD
-    await loadInsightsSession(projectId);
-=======
     await loadInsightsSession(projectId, includeArchived);
->>>>>>> upstream/develop
   }
 }
 
@@ -377,19 +314,11 @@ export async function switchSession(projectId: string, sessionId: string): Promi
   }
 }
 
-<<<<<<< HEAD
-export async function deleteSession(projectId: string, sessionId: string): Promise<boolean> {
-  const result = await window.electronAPI.deleteInsightsSession(projectId, sessionId);
-  if (result.success) {
-    // Reload sessions list and current session
-    await loadInsightsSession(projectId);
-=======
 export async function deleteSession(projectId: string, sessionId: string, includeArchived?: boolean): Promise<boolean> {
   const result = await window.electronAPI.deleteInsightsSession(projectId, sessionId);
   if (result.success) {
     // Reload sessions list and current session
     await loadInsightsSession(projectId, includeArchived);
->>>>>>> upstream/develop
     return true;
   }
   return false;
@@ -405,8 +334,6 @@ export async function renameSession(projectId: string, sessionId: string, newTit
   return false;
 }
 
-<<<<<<< HEAD
-=======
 export async function deleteSessions(projectId: string, sessionIds: string[]): Promise<{ success: boolean; failedIds?: string[] }> {
   const result = await window.electronAPI.deleteInsightsSessions(projectId, sessionIds);
   if (result.success) {
@@ -433,7 +360,6 @@ export async function unarchiveSession(projectId: string, sessionId: string): Pr
   return result.success;
 }
 
->>>>>>> upstream/develop
 export async function updateModelConfig(projectId: string, sessionId: string, modelConfig: InsightsModelConfig): Promise<boolean> {
   const result = await window.electronAPI.updateInsightsModelConfig(projectId, sessionId, modelConfig);
   if (result.success) {

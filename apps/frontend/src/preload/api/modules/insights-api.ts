@@ -5,10 +5,7 @@ import type {
   InsightsChatStatus,
   InsightsStreamChunk,
   InsightsModelConfig,
-<<<<<<< HEAD
-=======
   ImageAttachment,
->>>>>>> upstream/develop
   Task,
   TaskMetadata,
   IPCResult
@@ -21,11 +18,7 @@ import { createIpcListener, invokeIpc, sendIpc, IpcListenerCleanup } from './ipc
 export interface InsightsAPI {
   // Operations
   getInsightsSession: (projectId: string) => Promise<IPCResult<InsightsSession | null>>;
-<<<<<<< HEAD
-  sendInsightsMessage: (projectId: string, message: string, modelConfig?: InsightsModelConfig) => void;
-=======
   sendInsightsMessage: (projectId: string, message: string, modelConfig?: InsightsModelConfig, images?: ImageAttachment[]) => void;
->>>>>>> upstream/develop
   clearInsightsSession: (projectId: string) => Promise<IPCResult>;
   createTaskFromInsights: (
     projectId: string,
@@ -33,12 +26,6 @@ export interface InsightsAPI {
     description: string,
     metadata?: TaskMetadata
   ) => Promise<IPCResult<Task>>;
-<<<<<<< HEAD
-  listInsightsSessions: (projectId: string) => Promise<IPCResult<InsightsSessionSummary[]>>;
-  newInsightsSession: (projectId: string) => Promise<IPCResult<InsightsSession>>;
-  switchInsightsSession: (projectId: string, sessionId: string) => Promise<IPCResult<InsightsSession | null>>;
-  deleteInsightsSession: (projectId: string, sessionId: string) => Promise<IPCResult>;
-=======
   listInsightsSessions: (projectId: string, includeArchived?: boolean) => Promise<IPCResult<InsightsSessionSummary[]>>;
   newInsightsSession: (projectId: string) => Promise<IPCResult<InsightsSession>>;
   switchInsightsSession: (projectId: string, sessionId: string) => Promise<IPCResult<InsightsSession | null>>;
@@ -47,7 +34,6 @@ export interface InsightsAPI {
   archiveInsightsSession: (projectId: string, sessionId: string) => Promise<IPCResult>;
   archiveInsightsSessions: (projectId: string, sessionIds: string[]) => Promise<IPCResult<{ archivedIds: string[]; failedIds: string[] }>>;
   unarchiveInsightsSession: (projectId: string, sessionId: string) => Promise<IPCResult>;
->>>>>>> upstream/develop
   renameInsightsSession: (projectId: string, sessionId: string, newTitle: string) => Promise<IPCResult>;
   updateInsightsModelConfig: (projectId: string, sessionId: string, modelConfig: InsightsModelConfig) => Promise<IPCResult>;
 
@@ -74,13 +60,8 @@ export const createInsightsAPI = (): InsightsAPI => ({
   getInsightsSession: (projectId: string): Promise<IPCResult<InsightsSession | null>> =>
     invokeIpc(IPC_CHANNELS.INSIGHTS_GET_SESSION, projectId),
 
-<<<<<<< HEAD
-  sendInsightsMessage: (projectId: string, message: string, modelConfig?: InsightsModelConfig): void =>
-    sendIpc(IPC_CHANNELS.INSIGHTS_SEND_MESSAGE, projectId, message, modelConfig),
-=======
   sendInsightsMessage: (projectId: string, message: string, modelConfig?: InsightsModelConfig, images?: ImageAttachment[]): void =>
     sendIpc(IPC_CHANNELS.INSIGHTS_SEND_MESSAGE, projectId, message, modelConfig, images),
->>>>>>> upstream/develop
 
   clearInsightsSession: (projectId: string): Promise<IPCResult> =>
     invokeIpc(IPC_CHANNELS.INSIGHTS_CLEAR_SESSION, projectId),
@@ -93,13 +74,8 @@ export const createInsightsAPI = (): InsightsAPI => ({
   ): Promise<IPCResult<Task>> =>
     invokeIpc(IPC_CHANNELS.INSIGHTS_CREATE_TASK, projectId, title, description, metadata),
 
-<<<<<<< HEAD
-  listInsightsSessions: (projectId: string): Promise<IPCResult<InsightsSessionSummary[]>> =>
-    invokeIpc(IPC_CHANNELS.INSIGHTS_LIST_SESSIONS, projectId),
-=======
   listInsightsSessions: (projectId: string, includeArchived?: boolean): Promise<IPCResult<InsightsSessionSummary[]>> =>
     invokeIpc(IPC_CHANNELS.INSIGHTS_LIST_SESSIONS, projectId, includeArchived),
->>>>>>> upstream/develop
 
   newInsightsSession: (projectId: string): Promise<IPCResult<InsightsSession>> =>
     invokeIpc(IPC_CHANNELS.INSIGHTS_NEW_SESSION, projectId),
@@ -110,8 +86,6 @@ export const createInsightsAPI = (): InsightsAPI => ({
   deleteInsightsSession: (projectId: string, sessionId: string): Promise<IPCResult> =>
     invokeIpc(IPC_CHANNELS.INSIGHTS_DELETE_SESSION, projectId, sessionId),
 
-<<<<<<< HEAD
-=======
   deleteInsightsSessions: (projectId: string, sessionIds: string[]): Promise<IPCResult<{ deletedIds: string[]; failedIds: string[] }>> =>
     invokeIpc(IPC_CHANNELS.INSIGHTS_DELETE_SESSIONS, projectId, sessionIds),
 
@@ -124,7 +98,6 @@ export const createInsightsAPI = (): InsightsAPI => ({
   unarchiveInsightsSession: (projectId: string, sessionId: string): Promise<IPCResult> =>
     invokeIpc(IPC_CHANNELS.INSIGHTS_UNARCHIVE_SESSION, projectId, sessionId),
 
->>>>>>> upstream/develop
   renameInsightsSession: (projectId: string, sessionId: string, newTitle: string): Promise<IPCResult> =>
     invokeIpc(IPC_CHANNELS.INSIGHTS_RENAME_SESSION, projectId, sessionId, newTitle),
 

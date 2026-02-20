@@ -111,15 +111,9 @@ class MRReviewEngine:
 
     def _get_review_prompt(self) -> str:
         """Get the MR review prompt."""
-<<<<<<< HEAD
-        return """你是审查 GitLab 合并请求的高级代码审查员。
-
-你的任务是审查代码变更并提供可操作的反馈。
-=======
         return """You are a senior code reviewer analyzing a GitLab Merge Request.
 
 Your task is to review the code changes and provide actionable feedback.
->>>>>>> upstream/develop
 
 ## Review Guidelines
 

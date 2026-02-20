@@ -14,13 +14,9 @@ import {
   FileText,
   FolderSearch,
   PanelLeftClose,
-<<<<<<< HEAD
-  PanelLeft
-=======
   PanelLeft,
   Camera,
   X
->>>>>>> upstream/develop
 } from 'lucide-react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -29,10 +25,7 @@ import { Textarea } from './ui/textarea';
 import { ScrollArea } from './ui/scroll-area';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
-<<<<<<< HEAD
-=======
 import { ScreenshotCapture } from './ScreenshotCapture';
->>>>>>> upstream/develop
 import { cn } from '../lib/utils';
 import {
   useInsightsStore,
@@ -41,17 +34,6 @@ import {
   newSession,
   switchSession,
   deleteSession,
-<<<<<<< HEAD
-  renameSession,
-  updateModelConfig,
-  createTaskFromSuggestion,
-  setupInsightsListeners
-} from '../stores/insights-store';
-import { loadTasks } from '../stores/task-store';
-import { ChatHistorySidebar } from './ChatHistorySidebar';
-import { InsightsModelSelector } from './InsightsModelSelector';
-import type { InsightsChatMessage, InsightsModelConfig, TaskMetadata } from '../../shared/types';
-=======
   deleteSessions,
   renameSession,
   archiveSession,
@@ -68,18 +50,13 @@ import { loadTasks } from '../stores/task-store';
 import { ChatHistorySidebar } from './ChatHistorySidebar';
 import { InsightsModelSelector } from './InsightsModelSelector';
 import type { InsightsChatMessage, InsightsModelConfig, TaskMetadata, ImageAttachment } from '../../shared/types';
->>>>>>> upstream/develop
 import {
   TASK_CATEGORY_LABELS,
   TASK_CATEGORY_COLORS,
   TASK_COMPLEXITY_LABELS,
-<<<<<<< HEAD
-  TASK_COMPLEXITY_COLORS
-=======
   TASK_COMPLEXITY_COLORS,
   MAX_IMAGE_SIZE,
   MAX_IMAGES_PER_TASK
->>>>>>> upstream/develop
 } from '../../shared/constants';
 
 // createSafeLink - factory function that creates a SafeLink component with i18n support
@@ -140,13 +117,6 @@ export function Insights({ projectId }: InsightsProps) {
   const [creatingTask, setCreatingTask] = useState<Set<string>>(new Set());
   const [taskCreated, setTaskCreated] = useState<Set<string>>(new Set());
   const [showSidebar, setShowSidebar] = useState(true);
-<<<<<<< HEAD
-  const [isUserAtBottom, setIsUserAtBottom] = useState(true);
-  const [viewportEl, setViewportEl] = useState<HTMLElement | null>(null);
-
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-
-=======
   const showArchived = useInsightsStore((state) => state.showArchived);
   const [isUserAtBottom, setIsUserAtBottom] = useState(true);
   const [viewportEl, setViewportEl] = useState<HTMLElement | null>(null);
@@ -182,7 +152,6 @@ export function Insights({ projectId }: InsightsProps) {
     }
   });
 
->>>>>>> upstream/develop
   // Scroll threshold in pixels - user is considered "at bottom" if within this distance
   const SCROLL_BOTTOM_THRESHOLD = 100;
 
@@ -211,13 +180,6 @@ export function Insights({ projectId }: InsightsProps) {
 
   // Load session and set up listeners on mount
   useEffect(() => {
-<<<<<<< HEAD
-    loadInsightsSession(projectId);
-    const cleanup = setupInsightsListeners();
-    return cleanup;
-  }, [projectId]);
-
-=======
     loadInsightsSession(projectId, showArchived);
     const cleanup = setupInsightsListeners();
     return cleanup;
@@ -235,7 +197,6 @@ export function Insights({ projectId }: InsightsProps) {
     loadInsightsSessions(projectId, showArchived);
   }, [showArchived]);
 
->>>>>>> upstream/develop
   // Smart auto-scroll: only scroll if user is already at bottom
   // This allows users to scroll up to read previous messages without being
   // yanked back down during streaming responses
@@ -251,10 +212,7 @@ export function Insights({ projectId }: InsightsProps) {
   }, []);
 
   // Reset task creation state when switching sessions
-<<<<<<< HEAD
-=======
   // biome-ignore lint/correctness/useExhaustiveDependencies: session?.id is intentionally used as a trigger
->>>>>>> upstream/develop
   useEffect(() => {
     setTaskCreated(new Set());
     setCreatingTask(new Set());
@@ -262,15 +220,6 @@ export function Insights({ projectId }: InsightsProps) {
 
   const handleSend = () => {
     const message = inputValue.trim();
-<<<<<<< HEAD
-    if (!message || status.phase === 'thinking' || status.phase === 'streaming') return;
-
-    setInputValue('');
-    sendMessage(projectId, message);
-    setIsUserAtBottom(true); // Resume auto-scroll when user sends a message
-  };
-
-=======
     const hasImages = pendingImages.length > 0;
     if ((!message && !hasImages) || isLoading) return;
 
@@ -311,7 +260,6 @@ export function Insights({ projectId }: InsightsProps) {
     setImageError(null);
   }, [pendingImages, setPendingImages, setImageError, t]);
 
->>>>>>> upstream/develop
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -332,19 +280,13 @@ export function Insights({ projectId }: InsightsProps) {
   };
 
   const handleDeleteSession = async (sessionId: string): Promise<boolean> => {
-<<<<<<< HEAD
-    return await deleteSession(projectId, sessionId);
-=======
     return await deleteSession(projectId, sessionId, showArchived);
->>>>>>> upstream/develop
   };
 
   const handleRenameSession = async (sessionId: string, newTitle: string): Promise<boolean> => {
     return await renameSession(projectId, sessionId, newTitle);
   };
 
-<<<<<<< HEAD
-=======
   const handleArchiveSession = async (sessionId: string) => {
     try {
       await archiveSession(projectId, sessionId);
@@ -403,7 +345,6 @@ export function Insights({ projectId }: InsightsProps) {
     useInsightsStore.getState().setShowArchived(!showArchived);
   };
 
->>>>>>> upstream/develop
   const handleCreateTask = async (
     messageId: string,
     taskIndex: number,
@@ -440,10 +381,6 @@ export function Insights({ projectId }: InsightsProps) {
     }
   };
 
-<<<<<<< HEAD
-  const isLoading = status.phase === 'thinking' || status.phase === 'streaming';
-=======
->>>>>>> upstream/develop
   const messages = session?.messages || [];
 
   return (
@@ -458,15 +395,12 @@ export function Insights({ projectId }: InsightsProps) {
           onSelectSession={handleSelectSession}
           onDeleteSession={handleDeleteSession}
           onRenameSession={handleRenameSession}
-<<<<<<< HEAD
-=======
           onArchiveSession={handleArchiveSession}
           onUnarchiveSession={handleUnarchiveSession}
           onDeleteSessions={handleDeleteSessions}
           onArchiveSessions={handleArchiveSessions}
           showArchived={showArchived}
           onToggleShowArchived={handleToggleShowArchived}
->>>>>>> upstream/develop
         />
       )}
 
@@ -619,34 +553,6 @@ export function Insights({ projectId }: InsightsProps) {
 
       {/* Input */}
       <div className="flex-shrink-0 border-t border-border p-4">
-<<<<<<< HEAD
-        <div className="flex gap-2">
-          <Textarea
-            ref={textareaRef}
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Ask about your codebase..."
-            className="min-h-[80px] resize-none"
-            disabled={isLoading}
-          />
-          <Button
-            onClick={handleSend}
-            disabled={!inputValue.trim() || isLoading}
-            className="self-end"
-          >
-            {isLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Send className="h-4 w-4" />
-            )}
-          </Button>
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Press Enter to send, Shift+Enter for new line
-        </p>
-      </div>
-=======
         <div className="relative flex gap-2">
           <div className="relative flex-1">
             <Textarea
@@ -753,7 +659,6 @@ export function Insights({ projectId }: InsightsProps) {
         onOpenChange={setScreenshotOpen}
         onCapture={handleScreenshotCapture}
       />
->>>>>>> upstream/develop
       </div>
     </div>
   );
@@ -795,13 +700,6 @@ function MessageBubble({
         <div className="text-sm font-medium text-foreground">
           {isUser ? 'You' : 'Assistant'}
         </div>
-<<<<<<< HEAD
-        <div className="prose prose-sm dark:prose-invert max-w-none">
-          <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-            {message.content}
-          </ReactMarkdown>
-        </div>
-=======
         {message.content && (
           <div className="prose prose-sm dark:prose-invert max-w-none">
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
@@ -828,7 +726,6 @@ function MessageBubble({
             <p className="text-xs text-muted-foreground italic">{t('insights.images.notAnalyzed')}</p>
           </div>
         )}
->>>>>>> upstream/develop
 
         {/* Tool usage history for assistant messages */}
         {!isUser && message.toolsUsed && message.toolsUsed.length > 0 && (
@@ -968,10 +865,7 @@ function ToolUsageHistory({ tools }: ToolUsageHistoryProps) {
   return (
     <div className="mt-2">
       <button
-<<<<<<< HEAD
-=======
         type="button"
->>>>>>> upstream/develop
         onClick={() => setExpanded(!expanded)}
         className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
       >

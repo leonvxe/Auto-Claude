@@ -38,8 +38,6 @@ log.transports.file.fileName = 'main.log';
 // Console transport - always show warnings and errors, debug only in dev mode
 log.transports.console.level = process.env.NODE_ENV === 'development' ? 'debug' : 'warn';
 log.transports.console.format = '[{h}:{i}:{s}] [{level}] {text}';
-<<<<<<< HEAD
-=======
 // Guard console transport writes so broken stdio streams do not crash the app.
 {
   const originalConsoleWriteFn = log.transports.console.writeFn as (...args: unknown[]) => void;
@@ -52,7 +50,6 @@ log.transports.console.format = '[{h}:{i}:{s}] [{level}] {text}';
     }
   };
 }
->>>>>>> upstream/develop
 
 // Determine if this is a beta version
 function isBetaVersion(): boolean {
@@ -219,16 +216,6 @@ export const appLog = {
   log: (...args: unknown[]) => log.info(...args),
 };
 
-<<<<<<< HEAD
-// Log unhandled errors
-export function setupErrorLogging(): void {
-  process.on('uncaughtException', (error) => {
-    log.error('Uncaught exception:', error);
-  });
-
-  process.on('unhandledRejection', (reason) => {
-    log.error('Unhandled rejection:', reason);
-=======
 /**
  * Best-effort stderr fallback used when electron-log itself throws (e.g. EIO).
  * Must never throw, especially inside uncaught exception handlers.
@@ -267,7 +254,6 @@ export function setupErrorLogging(): void {
 
   process.on('unhandledRejection', (reason) => {
     safeLogUnhandled('Unhandled rejection:', reason);
->>>>>>> upstream/develop
   });
 
   log.info('Error logging initialized');

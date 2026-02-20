@@ -136,11 +136,7 @@ Examples:
   python spec_runner.py --task "Update text" --complexity simple
 
   # Complex integration (auto-detected)
-<<<<<<< HEAD
-  python spec_runner.py --task "Add Graphiti memory integration with FalkorDB"
-=======
   python spec_runner.py --task "Add Graphiti memory integration with LadybugDB"
->>>>>>> upstream/develop
 
   # Interactive mode
   python spec_runner.py --interactive

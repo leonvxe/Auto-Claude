@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-import { create } from 'zustand';
-import type {
-  CompetitorAnalysis,
-=======
 /// <reference types="vite/client" />
 import { create } from 'zustand';
 import { createActor } from 'xstate';
@@ -11,7 +6,6 @@ import type {
   Competitor,
   CompetitorAnalysis,
   ManualCompetitorInput,
->>>>>>> upstream/develop
   Roadmap,
   RoadmapFeature,
   RoadmapFeatureStatus,
@@ -19,8 +13,6 @@ import type {
   TaskOutcome,
   FeatureSource
 } from '../../shared/types';
-<<<<<<< HEAD
-=======
 import {
   roadmapGenerationMachine,
   roadmapFeatureMachine,
@@ -133,7 +125,6 @@ function getOrCreateFeatureActor(
   }
   return actor;
 }
->>>>>>> upstream/develop
 
 /**
  * Migrate roadmap data to latest schema
@@ -194,10 +185,7 @@ interface RoadmapState {
   reorderFeatures: (phaseId: string, featureIds: string[]) => void;
   updateFeaturePhase: (featureId: string, newPhaseId: string) => void;
   addFeature: (feature: Omit<RoadmapFeature, 'id'>) => string;
-<<<<<<< HEAD
-=======
   addCompetitor: (input: ManualCompetitorInput) => string;
->>>>>>> upstream/develop
 }
 
 const initialGenerationStatus: RoadmapGenerationStatus = {
@@ -206,8 +194,6 @@ const initialGenerationStatus: RoadmapGenerationStatus = {
   message: ''
 };
 
-<<<<<<< HEAD
-=======
 /**
  * Derive RoadmapGenerationStatus from the generation actor's current snapshot.
  */
@@ -225,7 +211,6 @@ function deriveGenerationStatus(actor: Actor<typeof roadmapGenerationMachine>): 
   };
 }
 
->>>>>>> upstream/develop
 export const useRoadmapStore = create<RoadmapState>((set) => ({
   // Initial state
   roadmap: null,
@@ -234,95 +219,6 @@ export const useRoadmapStore = create<RoadmapState>((set) => ({
   currentProjectId: null,
 
   // Actions
-<<<<<<< HEAD
-  setRoadmap: (roadmap) => set({ roadmap }),
-
-  setCompetitorAnalysis: (analysis) => set({ competitorAnalysis: analysis }),
-
-  setGenerationStatus: (status) =>
-    set((state) => {
-      const now = new Date();
-      const isStartingGeneration =
-        state.generationStatus.phase === 'idle' && status.phase !== 'idle';
-      const isStoppingGeneration = status.phase === 'idle' || status.phase === 'complete' || status.phase === 'error';
-
-      return {
-        generationStatus: {
-          ...status,
-          // Set startedAt when transitioning from idle to active, but preserve passed timestamp if provided (for restoring persisted state)
-          startedAt: isStartingGeneration
-            ? (status.startedAt ?? now)
-            : isStoppingGeneration
-              ? undefined
-              : status.startedAt ?? state.generationStatus.startedAt,
-          // Update lastActivityAt on any status change, but preserve passed timestamp if provided (for restoring persisted state)
-          lastActivityAt: isStoppingGeneration ? undefined : (status.lastActivityAt ?? now)
-        }
-      };
-    }),
-
-  setCurrentProjectId: (projectId) => set({ currentProjectId: projectId }),
-
-  updateFeatureStatus: (featureId, status) =>
-    set((state) => {
-      if (!state.roadmap) return state;
-
-      const updatedFeatures = state.roadmap.features.map((feature) =>
-        feature.id === featureId
-          ? { ...feature, status, ...(status !== 'done' ? { taskOutcome: undefined, previousStatus: undefined } : {}) }
-          : feature
-      );
-
-      return {
-        roadmap: {
-          ...state.roadmap,
-          features: updatedFeatures,
-          updatedAt: new Date()
-        }
-      };
-    }),
-
-  // Mark feature as done when its linked task completes
-  markFeatureDoneBySpecId: (specId: string, taskOutcome: TaskOutcome = 'completed') =>
-    set((state) => {
-      if (!state.roadmap) return state;
-
-      const updatedFeatures = state.roadmap.features.map((feature) =>
-        feature.linkedSpecId === specId
-          ? { ...feature, status: 'done' as RoadmapFeatureStatus, taskOutcome, previousStatus: feature.status !== 'done' ? feature.status : feature.previousStatus }
-          : feature
-      );
-
-      return {
-        roadmap: {
-          ...state.roadmap,
-          features: updatedFeatures,
-          updatedAt: new Date()
-        }
-      };
-    }),
-
-  updateFeatureLinkedSpec: (featureId, specId) =>
-    set((state) => {
-      if (!state.roadmap) return state;
-
-      const updatedFeatures = state.roadmap.features.map((feature) =>
-        feature.id === featureId
-          ? { ...feature, linkedSpecId: specId, status: 'in_progress' as RoadmapFeatureStatus }
-          : feature
-      );
-
-      return {
-        roadmap: {
-          ...state.roadmap,
-          features: updatedFeatures,
-          updatedAt: new Date()
-        }
-      };
-    }),
-
-  deleteFeature: (featureId) =>
-=======
   setRoadmap: (roadmap) => {
     // Prune stale actors: stop and remove actors for features not in the new roadmap
     if (roadmap) {
@@ -601,7 +497,6 @@ export const useRoadmapStore = create<RoadmapState>((set) => ({
       featureActors.delete(featureId);
     }
 
->>>>>>> upstream/develop
     set((state) => {
       if (!state.roadmap) return state;
 
@@ -616,12 +511,6 @@ export const useRoadmapStore = create<RoadmapState>((set) => ({
           updatedAt: new Date()
         }
       };
-<<<<<<< HEAD
-    }),
-
-  clearRoadmap: () =>
-    set({
-=======
     });
   },
 
@@ -637,17 +526,12 @@ export const useRoadmapStore = create<RoadmapState>((set) => ({
     featureActors.clear();
 
     return set({
->>>>>>> upstream/develop
       roadmap: null,
       competitorAnalysis: null,
       generationStatus: initialGenerationStatus,
       currentProjectId: null
-<<<<<<< HEAD
-    }),
-=======
     });
   },
->>>>>>> upstream/develop
 
   // Reorder features within a phase
   reorderFeatures: (phaseId, featureIds) =>
@@ -696,11 +580,7 @@ export const useRoadmapStore = create<RoadmapState>((set) => ({
 
   // Add a new feature to the roadmap
   addFeature: (featureData) => {
-<<<<<<< HEAD
-    const newId = `feature-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-=======
     const newId = `feature-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
->>>>>>> upstream/develop
     const newFeature: RoadmapFeature = {
       ...featureData,
       id: newId
@@ -719,9 +599,6 @@ export const useRoadmapStore = create<RoadmapState>((set) => ({
     });
 
     return newId;
-<<<<<<< HEAD
-  }
-=======
   },
 
   // Add a manual competitor to the competitor analysis
@@ -778,7 +655,6 @@ export const useRoadmapStore = create<RoadmapState>((set) => ({
     return newId;
   },
 
->>>>>>> upstream/develop
 }));
 
 /**
@@ -808,44 +684,28 @@ async function reconcileLinkedFeatures(projectId: string, roadmap: Roadmap): Pro
   let hasChanges = false;
 
   for (const feature of featuresNeedingReconciliation) {
-<<<<<<< HEAD
-    const task = taskMap.get(feature.linkedSpecId!);
-=======
     // Safe: linkedSpecId is guaranteed to exist by the filter above
     const linkedSpecId = feature.linkedSpecId;
     if (!linkedSpecId) continue;
 
     const task = taskMap.get(linkedSpecId);
->>>>>>> upstream/develop
 
     if (!task) {
       // Task no longer exists → mark as done with deleted outcome
       if (feature.status !== 'done' || feature.taskOutcome !== 'deleted') {
-<<<<<<< HEAD
-        store.markFeatureDoneBySpecId(feature.linkedSpecId!, 'deleted');
-=======
         store.markFeatureDoneBySpecId(linkedSpecId, 'deleted');
->>>>>>> upstream/develop
         hasChanges = true;
       }
     } else if (task.status === 'done' || task.status === 'pr_created') {
       // Task is completed → mark feature as done
       if (feature.status !== 'done' || !feature.taskOutcome) {
-<<<<<<< HEAD
-        store.markFeatureDoneBySpecId(feature.linkedSpecId!, 'completed');
-=======
         store.markFeatureDoneBySpecId(linkedSpecId, 'completed');
->>>>>>> upstream/develop
         hasChanges = true;
       }
     } else if (task.metadata?.archivedAt) {
       // Task is archived → mark feature as done with archived outcome
       if (feature.status !== 'done' || feature.taskOutcome !== 'archived') {
-<<<<<<< HEAD
-        store.markFeatureDoneBySpecId(feature.linkedSpecId!, 'archived');
-=======
         store.markFeatureDoneBySpecId(linkedSpecId, 'archived');
->>>>>>> upstream/develop
         hasChanges = true;
       }
     }
@@ -1057,8 +917,6 @@ export function getFeatureStats(roadmap: Roadmap | null): {
     byComplexity
   };
 }
-<<<<<<< HEAD
-=======
 
 // HMR cleanup: reset actors on hot module replacement
 if (import.meta.hot) {
@@ -1066,4 +924,3 @@ if (import.meta.hot) {
     resetActors();
   });
 }
->>>>>>> upstream/develop

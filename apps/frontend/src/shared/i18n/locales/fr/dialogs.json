@@ -166,8 +166,6 @@
     "readOnlyVolumeTitle": "Impossible d'installer depuis une image disque",
     "readOnlyVolumeDescription": "Veuillez déplacer Auto Claude dans votre dossier Applications avant de mettre à jour."
   },
-<<<<<<< HEAD
-=======
   "addCompetitor": {
     "title": "Ajouter un concurrent",
     "description": "Ajoutez un concurrent connu à votre analyse...",
@@ -222,7 +220,6 @@
     "skipDescription": "Générer la feuille de route sans informations concurrentielles.",
     "cancel": "Annuler"
   },
->>>>>>> upstream/develop
   "versionWarning": {
     "title": "Action requise",
     "subtitle": "Mise à jour version 2.7.5",
