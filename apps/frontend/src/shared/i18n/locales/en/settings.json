@@ -192,17 +192,6 @@
     "chronological": "Chronological (oldest first)",
     "reverseChronological": "Reverse-chronological (newest first)"
   },
-<<<<<<< HEAD
-=======
-  "gpuAcceleration": {
-    "label": "GPU Acceleration",
-    "description": "Use WebGL for terminal rendering (experimental, faster with many terminals)",
-    "auto": "Auto (use WebGL when supported)",
-    "on": "Always on",
-    "off": "Off (default)",
-    "helperText": "Changes apply to new terminals only"
-  },
->>>>>>> upstream/develop
   "general": {
     "otherAgentSettings": "Other Agent Settings",
     "otherAgentSettingsDescription": "Additional agent configuration options",

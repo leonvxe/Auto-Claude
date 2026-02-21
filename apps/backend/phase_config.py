@@ -485,7 +485,9 @@ def get_fast_mode(spec_dir: Path) -> bool:
     if metadata:
         enabled = bool(metadata.get("fastMode", False))
         if enabled:
-            logger.info("[Fast Mode] ENABLED — read fastMode=true from task_metadata.json")
+            logger.info(
+                "[Fast Mode] ENABLED — read fastMode=true from task_metadata.json"
+            )
         else:
             logger.info("[Fast Mode] disabled — fastMode not set in task_metadata.json")
         return enabled

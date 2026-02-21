@@ -285,12 +285,6 @@ export interface GitHubAPI {
   getPRReview: (projectId: string, prNumber: number) => Promise<PRReviewResult | null>;
   getPRReviewsBatch: (projectId: string, prNumbers: number[]) => Promise<Record<number, PRReviewResult | null>>;
 
-<<<<<<< HEAD
-=======
-  // External review notification (renderer tells main process about external review completion/timeout)
-  notifyExternalReviewComplete: (projectId: string, prNumber: number, result: PRReviewResult | null) => Promise<void>;
-
->>>>>>> upstream/develop
   // Follow-up review operations
   checkNewCommits: (projectId: string, prNumber: number) => Promise<NewCommitsCheck>;
   checkMergeReadiness: (projectId: string, prNumber: number) => Promise<MergeReadiness>;
@@ -314,12 +308,6 @@ export interface GitHubAPI {
   onPRReviewError: (
     callback: (projectId: string, error: { prNumber: number; error: string }) => void
   ) => IpcListenerCleanup;
-<<<<<<< HEAD
-=======
-  onPRReviewStateChange: (
-    callback: (key: string, state: PRReviewStatePayload) => void
-  ) => IpcListenerCleanup;
->>>>>>> upstream/develop
   onPRLogsUpdated: (
     callback: (projectId: string, data: { prNumber: number; entryCount: number }) => void
   ) => IpcListenerCleanup;
@@ -469,26 +457,6 @@ export interface PRReviewProgress {
 }
 
 /**
-<<<<<<< HEAD
-=======
- * PR review state payload (emitted on state machine transitions)
- */
-export interface PRReviewStatePayload {
-  state: string;
-  prNumber: number;
-  projectId: string;
-  isReviewing: boolean;
-  startedAt: string | null;
-  progress: PRReviewProgress | null;
-  result: PRReviewResult | null;
-  previousResult: PRReviewResult | null;
-  error: string | null;
-  isExternalReview: boolean;
-  isFollowup: boolean;
-}
-
-/**
->>>>>>> upstream/develop
  * PR review log entry type
  */
 export type PRLogEntryType = 'text' | 'tool_start' | 'tool_end' | 'phase_start' | 'phase_end' | 'error' | 'success' | 'info';
@@ -772,13 +740,6 @@ export const createGitHubAPI = (): GitHubAPI => ({
   getPRReviewsBatch: (projectId: string, prNumbers: number[]): Promise<Record<number, PRReviewResult | null>> =>
     invokeIpc(IPC_CHANNELS.GITHUB_PR_GET_REVIEWS_BATCH, projectId, prNumbers),
 
-<<<<<<< HEAD
-=======
-  // External review notification
-  notifyExternalReviewComplete: (projectId: string, prNumber: number, result: PRReviewResult | null): Promise<void> =>
-    invokeIpc(IPC_CHANNELS.GITHUB_PR_NOTIFY_EXTERNAL_REVIEW_COMPLETE, projectId, prNumber, result),
-
->>>>>>> upstream/develop
   // Follow-up review operations
   checkNewCommits: (projectId: string, prNumber: number): Promise<NewCommitsCheck> =>
     invokeIpc(IPC_CHANNELS.GITHUB_PR_CHECK_NEW_COMMITS, projectId, prNumber),
@@ -819,14 +780,6 @@ export const createGitHubAPI = (): GitHubAPI => ({
   ): IpcListenerCleanup =>
     createIpcListener(IPC_CHANNELS.GITHUB_PR_REVIEW_ERROR, callback),
 
-<<<<<<< HEAD
-=======
-  onPRReviewStateChange: (
-    callback: (key: string, state: PRReviewStatePayload) => void
-  ): IpcListenerCleanup =>
-    createIpcListener(IPC_CHANNELS.GITHUB_PR_REVIEW_STATE_CHANGE, callback),
-
->>>>>>> upstream/develop
   onPRLogsUpdated: (
     callback: (projectId: string, data: { prNumber: number; entryCount: number }) => void
   ): IpcListenerCleanup =>

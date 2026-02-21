@@ -100,9 +100,13 @@ async def run_followup_planner(
     # Respects task_metadata.json configuration when no CLI override
     planning_model = get_phase_model(spec_dir, "planning", model)
     planning_betas = get_phase_model_betas(spec_dir, "planning", model)
-    thinking_kwargs = get_phase_client_thinking_kwargs(spec_dir, "planning", planning_model)
+    thinking_kwargs = get_phase_client_thinking_kwargs(
+        spec_dir, "planning", planning_model
+    )
     fast_mode = get_fast_mode(spec_dir)
-    logger.info(f"[Planner] [Fast Mode] {'ENABLED' if fast_mode else 'disabled'} for follow-up planning")
+    logger.info(
+        f"[Planner] [Fast Mode] {'ENABLED' if fast_mode else 'disabled'} for follow-up planning"
+    )
     client = create_client(
         project_dir,
         spec_dir,
@@ -170,14 +174,18 @@ async def run_followup_planner(
                 return True
             else:
                 print()
-                print_status("Warning: No pending subtasks found after planning", "warning")
+                print_status(
+                    "Warning: No pending subtasks found after planning", "warning"
+                )
                 print(muted("The planner may not have added new subtasks."))
                 print(muted("Check implementation_plan.json manually."))
                 status_manager.update(state=BuildState.PAUSED)
                 return False
         else:
             print()
-            print_status("Error: implementation_plan.json not found after planning", "error")
+            print_status(
+                "Error: implementation_plan.json not found after planning", "error"
+            )
             status_manager.update(state=BuildState.ERROR)
             return False
 

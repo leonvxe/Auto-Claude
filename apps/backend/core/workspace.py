@@ -1670,37 +1670,6 @@ import os
 _merge_logger = logging.getLogger(__name__)
 
 # System prompt for AI file merging
-<<<<<<< HEAD
-AI_MERGE_SYSTEM_PROMPT = """你是专家级代码合并助手，专注于智能三路合并。你的任务是将两个分支的代码变更合并，同时保留所有有意义的变更。
-
-上下文：
-- "OURS" = 当前主分支（合并目标）
-- "THEIRS" = 任务工作树分支（要合并的变更）
-- "BASE" = 变更前的共同祖先
-
-合并策略：
-1. **保留所有功能性变更** - 包含两个版本的所有功能、bug 修复和改进
-2. **合并独立变更** - 如果变更位于不同的函数/章节，同时包含两者
-3. **智能解决重叠变更**：
-   - 优先选择更完整/更新的实现
-   - 如果两个版本都增加了价值，则合并逻辑
-   - 如有疑问，优先选择更好地满足任务意图的版本
-4. **保持语法正确性** - 确保合并后的代码有效且可编译/运行
-5. **保留两个版本的导入和依赖**
-
-处理常见模式：
-- 新函数/类：包含两个版本的所有内容
-- 修改的函数：逻辑上合并变更，优先选择更完整的版本
-- 导入：两个版本所有导入的并集
-- 注释/文档：包含两个版本的相关文档
-- 配置：合并设置，冲突解决时优先选择任务特定值
-
-关键规则：
-- 仅输出合并后的代码 - 不要解释、不要散文、不要 Markdown 围栏
-- 如果你无法确定正确的合并，根据最佳实践做出合理决策
-- 永远不要输出类似 "I need more context" 的错误信息 - 始终提供尽力而为的合并
-- 确保输出完整且语法有效的代码"""
-=======
 AI_MERGE_SYSTEM_PROMPT = """You are an expert code merge assistant specializing in intelligent 3-way merges. Your task is to merge code changes from two branches while preserving all meaningful changes.
 
 CONTEXT:
@@ -1730,7 +1699,6 @@ CRITICAL RULES:
 - If you cannot determine the correct merge, make a reasonable decision based on best practices
 - Never output error messages like "I need more context" - always provide a best-effort merge
 - Ensure the output is complete and syntactically valid code"""
->>>>>>> upstream/develop
 
 # Model constants for AI merge two-tier strategy (ACS-194)
 MERGE_FAST_MODEL = "claude-haiku-4-5-20251001"  # Fast model for simple merges

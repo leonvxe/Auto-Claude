@@ -102,13 +102,9 @@ class IdeationGenerator:
         # which can cause 60-second timeout delays
         resolved_model = resolve_model_id(self.model)
         betas = get_model_betas(self.model)
-<<<<<<< HEAD
-        thinking_kwargs = get_thinking_kwargs_for_model(resolved_model, self.thinking_level)
-=======
         thinking_kwargs = get_thinking_kwargs_for_model(
             resolved_model, self.thinking_level
         )
->>>>>>> upstream/develop
         client = create_client(
             self.project_dir,
             self.output_dir,
@@ -133,13 +129,9 @@ class IdeationGenerator:
                             if block_type == "TextBlock" and hasattr(block, "text"):
                                 response_text += block.text
                                 print(block.text, end="", flush=True)
-<<<<<<< HEAD
-                            elif block_type == "ToolUseBlock" and hasattr(block, "name"):
-=======
                             elif block_type == "ToolUseBlock" and hasattr(
                                 block, "name"
                             ):
->>>>>>> upstream/develop
                                 print(f"\n[Tool: {block.name}]", flush=True)
 
                 print()
@@ -162,26 +154,15 @@ class IdeationGenerator:
         if len(current_content) > max_content_length:
             current_content = current_content[:max_content_length] + "\n... (truncated)"
 
-<<<<<<< HEAD
-        recovery_prompt = f"""# 构思输出恢复
-
-构思输出文件验证失败。你的任务是修复它。
-=======
         recovery_prompt = f"""# Ideation Output Recovery
 
 The ideation output file failed validation. Your task is to fix it.
->>>>>>> upstream/develop
 
 ## Error
 {error}
 
-<<<<<<< HEAD
-## 预期格式
-输出文件必须是有效的 JSON，并具有以下结构：
-=======
 ## Expected Format
 The output file must be valid JSON with the following structure:
->>>>>>> upstream/develop
 
 ```json
 {{
@@ -223,13 +204,9 @@ Write the fixed JSON to the file now.
         # Use agent_type="ideation" for recovery agent as well
         resolved_model = resolve_model_id(self.model)
         betas = get_model_betas(self.model)
-<<<<<<< HEAD
-        thinking_kwargs = get_thinking_kwargs_for_model(resolved_model, self.thinking_level)
-=======
         thinking_kwargs = get_thinking_kwargs_for_model(
             resolved_model, self.thinking_level
         )
->>>>>>> upstream/develop
         client = create_client(
             self.project_dir,
             self.output_dir,
@@ -252,13 +229,9 @@ Write the fixed JSON to the file now.
                             block_type = type(block).__name__
                             if block_type == "TextBlock" and hasattr(block, "text"):
                                 print(block.text, end="", flush=True)
-<<<<<<< HEAD
-                            elif block_type == "ToolUseBlock" and hasattr(block, "name"):
-=======
                             elif block_type == "ToolUseBlock" and hasattr(
                                 block, "name"
                             ):
->>>>>>> upstream/develop
                                 print(f"\n[Recovery Tool: {block.name}]", flush=True)
 
                 print()

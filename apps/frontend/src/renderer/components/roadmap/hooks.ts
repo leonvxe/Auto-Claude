@@ -114,10 +114,6 @@ export function useFeatureDelete(projectId: string) {
   return { deleteFeature: handleDeleteFeature };
 }
 
-<<<<<<< HEAD
-=======
-
->>>>>>> upstream/develop
 /**
  * Hook to manage roadmap generation actions
  *

@@ -294,18 +294,8 @@ export interface AppSettings {
   seenVersionWarnings?: string[];
   // Sidebar collapsed state (icons only when true)
   sidebarCollapsed?: boolean;
-<<<<<<< HEAD
 }
 
-=======
-  // GPU acceleration for terminal rendering (WebGL)
-  gpuAcceleration?: GpuAcceleration;
-}
-
-// GPU acceleration mode for terminal WebGL rendering
-export type GpuAcceleration = 'auto' | 'on' | 'off';
-
->>>>>>> upstream/develop
 // Auto-Claude Source Environment Configuration (for auto-claude repo .env)
 export interface SourceEnvConfig {
   // Claude Authentication (required for ideation, roadmap generation, etc.)

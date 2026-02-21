@@ -62,13 +62,6 @@ const browserMockAPI: ElectronAPI = {
     success: true
   }),
 
-<<<<<<< HEAD
-=======
-  saveCompetitorAnalysis: async () => ({
-    success: true
-  }),
-
->>>>>>> upstream/develop
   generateRoadmap: (_projectId: string, _enableCompetitorAnalysis?: boolean, _refreshCompetitorAnalysis?: boolean) => {
     console.warn('[Browser Mock] generateRoadmap called');
   },
@@ -221,10 +214,6 @@ const browserMockAPI: ElectronAPI = {
     markReviewPosted: async () => true,
     getPRReview: async () => null,
     getPRReviewsBatch: async () => ({}),
-<<<<<<< HEAD
-=======
-    notifyExternalReviewComplete: async () => {},
->>>>>>> upstream/develop
     deletePRReview: async () => true,
     checkNewCommits: async () => ({ hasNewCommits: false, newCommitCount: 0 }),
     checkMergeReadiness: async () => ({ isDraft: false, mergeable: 'UNKNOWN' as const, isBehind: false, ciStatus: 'none' as const, blockers: [] }),
@@ -236,10 +225,6 @@ const browserMockAPI: ElectronAPI = {
     onPRReviewProgress: () => () => {},
     onPRReviewComplete: () => () => {},
     onPRReviewError: () => () => {},
-<<<<<<< HEAD
-=======
-    onPRReviewStateChange: () => () => {},
->>>>>>> upstream/develop
     onPRLogsUpdated: () => () => {},
     batchAutoFix: () => {},
     getBatches: async () => [],

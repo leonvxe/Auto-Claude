@@ -30,18 +30,6 @@ vi.mock('../../utils', () => ({
   getGitHubTokenForSubprocess: () => mockGetGitHubTokenForSubprocess(),
 }));
 
-<<<<<<< HEAD
-=======
-vi.mock('../../../../cli-tool-manager', () => ({
-  getToolInfo: () => ({ found: false, path: undefined, source: undefined }),
-}));
-
-vi.mock('../../../../sentry', () => ({
-  getSentryEnvForSubprocess: () => ({}),
-  safeBreadcrumb: () => {},
-}));
-
->>>>>>> upstream/develop
 import { getRunnerEnv } from '../runner-env';
 
 describe('getRunnerEnv', () => {

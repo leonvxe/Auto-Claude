@@ -1,9 +1,4 @@
 import { useEffect, useCallback, useRef } from 'react';
-<<<<<<< HEAD
-=======
-import { useTranslation } from 'react-i18next';
-import { toast } from './use-toast';
->>>>>>> upstream/develop
 import { useTerminalStore } from '../stores/terminal-store';
 import { terminalBufferManager } from '../lib/terminal-buffer-manager';
 import type { TerminalProfileChangedEvent } from '../../shared/types';
@@ -13,28 +8,16 @@ import { debugLog, debugError } from '../../shared/utils/debug-logger';
  * Hook to handle terminal profile change events.
  * When a Claude profile switches, all terminals need to be recreated with the new profile's
  * environment variables. Terminals with active Claude sessions will have their sessions
-<<<<<<< HEAD
  * migrated and can be resumed with --resume {sessionId}.
  */
 export function useTerminalProfileChange(): void {
-=======
- * migrated and automatically resumed with --continue.
- */
-export function useTerminalProfileChange(): void {
-  const { t } = useTranslation(['terminal']);
->>>>>>> upstream/develop
   // Track terminals being recreated to prevent duplicate processing
   const recreatingTerminals = useRef<Set<string>>(new Set());
 
   const recreateTerminal = useCallback(async (
     terminalId: string,
     sessionId?: string,
-<<<<<<< HEAD
     sessionMigrated?: boolean
-=======
-    sessionMigrated?: boolean,
-    isClaudeMode?: boolean
->>>>>>> upstream/develop
   ) => {
     // Prevent duplicate recreation
     if (recreatingTerminals.current.has(terminalId)) {
@@ -118,7 +101,6 @@ export function useTerminalProfileChange(): void {
         newId: newTerminal.id
       });
 
-<<<<<<< HEAD
       // If there was an active Claude session that was migrated, show a message
       // and set up for potential resume
       if (sessionId && sessionMigrated) {
@@ -132,45 +114,12 @@ export function useTerminalProfileChange(): void {
           newTerminal.id,
           `# Profile switched. Previous Claude session available.\n# Run: claude --resume ${sessionId}\n`
         );
-=======
-      // If there was an active Claude session that was migrated, auto-resume it
-      if (sessionId && sessionMigrated) {
-        debugLog('[useTerminalProfileChange] Session migrated, auto-resuming:', sessionId);
-        // Store the session ID for tracking
-        store.setClaudeSessionId(newTerminal.id, sessionId);
-
-        // Auto-resume the Claude session with --continue
-        // YOLO mode (dangerouslySkipPermissions) is preserved server-side by the
-        // main process during migration (storeMigratedSessionFlag), so resumeClaudeAsync
-        // will restore it automatically when migratedSession is true
-        // Note: resumeClaudeInTerminal uses fire-and-forget IPC (ipcRenderer.send).
-        // If resume fails in the main process, the error is logged but no failure event
-        // is emitted back to the renderer. The terminal will show an empty shell prompt.
-        window.electronAPI.resumeClaudeInTerminal(
-          newTerminal.id,
-          sessionId,
-          { migratedSession: true }
-        );
-        debugLog('[useTerminalProfileChange] Resume initiated for terminal:', newTerminal.id);
-      } else if (isClaudeMode && sessionId && !sessionMigrated) {
-        // Session had an active Claude session but migration failed
-        // Notify user that their Claude session was lost
-        debugError('[useTerminalProfileChange] Session migration failed for terminal:', terminalId);
-        toast({
-          title: t('terminal:swap.migrationFailed'),
-          variant: 'destructive',
-        });
->>>>>>> upstream/develop
       }
 
     } finally {
       recreatingTerminals.current.delete(terminalId);
     }
-<<<<<<< HEAD
   }, []);
-=======
-  }, [t]);
->>>>>>> upstream/develop
 
   useEffect(() => {
     const cleanup = window.electronAPI.onTerminalProfileChanged(async (event: TerminalProfileChangedEvent) => {
@@ -185,12 +134,7 @@ export function useTerminalProfileChange(): void {
         await recreateTerminal(
           terminalInfo.id,
           terminalInfo.sessionId,
-<<<<<<< HEAD
           terminalInfo.sessionMigrated
-=======
-          terminalInfo.sessionMigrated,
-          terminalInfo.isClaudeMode
->>>>>>> upstream/develop
         );
       }
 

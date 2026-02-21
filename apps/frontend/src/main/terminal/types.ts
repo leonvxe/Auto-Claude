@@ -28,11 +28,6 @@ export interface TerminalProcess {
   shellType?: WindowsShellType;
   /** Whether this terminal is waiting for Claude onboarding to complete (login flow) */
   awaitingOnboardingComplete?: boolean;
-<<<<<<< HEAD
-=======
-  /** Whether PTY has emitted exit; used to avoid writes/resizes on dead PTYs */
-  hasExited?: boolean;
->>>>>>> upstream/develop
 }
 
 /**
@@ -104,8 +99,4 @@ export interface TerminalProfileChangeInfo {
   claudeSessionId?: string;
   claudeProfileId?: string;
   isClaudeMode: boolean;
-<<<<<<< HEAD
-=======
-  dangerouslySkipPermissions?: boolean;
->>>>>>> upstream/develop
 }

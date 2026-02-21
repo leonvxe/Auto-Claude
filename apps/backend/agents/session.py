@@ -14,7 +14,6 @@ from core.error_utils import (
     is_authentication_error,
     is_rate_limit_error,
     is_tool_concurrency_error,
-    safe_receive_messages,
 )
 from core.file_utils import write_json_atomic
 from debug import debug, debug_detailed, debug_error, debug_section, debug_success
@@ -224,7 +223,9 @@ async def post_session_processing(
                 if storage_type == "graphiti":
                     print_status("Session saved to Graphiti memory", "success")
                 else:
-                    print_status("Session saved to file-based memory (fallback)", "info")
+                    print_status(
+                        "Session saved to file-based memory (fallback)", "info"
+                    )
             else:
                 print_status("Failed to save session memory", "warning")
         except Exception as e:
@@ -246,7 +247,9 @@ async def post_session_processing(
         )
 
         # Check if this was a concurrency error - if so, reset subtask to pending for retry
-        is_concurrency_error = error_info and error_info.get("type") == "tool_concurrency"
+        is_concurrency_error = (
+            error_info and error_info.get("type") == "tool_concurrency"
+        )
 
         if is_concurrency_error:
             print_status(
@@ -279,9 +282,13 @@ async def post_session_processing(
                     try:
                         plan_path = spec_dir / "implementation_plan.json"
                         write_json_atomic(plan_path, plan, indent=2)
-                        print_status(f"Subtask {subtask_id} reset to pending status", "success")
+                        print_status(
+                            f"Subtask {subtask_id} reset to pending status", "success"
+                        )
                     except Exception as e:
-                        logger.error(f"Failed to save implementation plan after reset: {e}")
+                        logger.error(
+                            f"Failed to save implementation plan after reset: {e}"
+                        )
                         print_status("Failed to save plan after reset", "error")
                 else:
                     print_status(
@@ -289,7 +296,9 @@ async def post_session_processing(
                         "warning",
                     )
             else:
-                print_status("Warning: Could not load implementation plan for reset", "warning")
+                print_status(
+                    "Warning: Could not load implementation plan for reset", "warning"
+                )
         else:
             # Non-rate-limit error - use automatic recovery flow
             error_message = (
@@ -304,12 +313,16 @@ async def post_session_processing(
                 subtask_id=subtask_id,
                 error=error_message,
             )
-            _execute_recovery_action(recovery_action, recovery_manager, spec_dir, project_dir, subtask_id)
+            _execute_recovery_action(
+                recovery_action, recovery_manager, spec_dir, project_dir, subtask_id
+            )
 
         # Still record commit if one was made (partial progress)
         if commit_after and commit_after != commit_before:
             recovery_manager.record_good_commit(commit_after, subtask_id)
-            print_status(f"Recorded partial progress commit: {commit_after[:8]}", "info")
+            print_status(
+                f"Recorded partial progress commit: {commit_after[:8]}", "info"
+            )
 
         # Record Linear session result (if enabled)
         if linear_enabled:
@@ -355,7 +368,9 @@ async def post_session_processing(
 
     else:
         # Subtask still pending or failed
-        print_status(f"Subtask {subtask_id} not completed (status: {subtask_status})", "error")
+        print_status(
+            f"Subtask {subtask_id} not completed (status: {subtask_status})", "error"
+        )
 
         recovery_manager.record_attempt(
             subtask_id=subtask_id,
@@ -376,7 +391,9 @@ async def post_session_processing(
             subtask_id=subtask_id,
             error=error_message,
         )
-        _execute_recovery_action(recovery_action, recovery_manager, spec_dir, project_dir, subtask_id)
+        _execute_recovery_action(
+            recovery_action, recovery_manager, spec_dir, project_dir, subtask_id
+        )
 
         # Record Linear session result (if enabled)
         if linear_enabled:
@@ -473,7 +490,7 @@ async def run_agent_session(
         # Collect response text and show tool use
         response_text = ""
         debug("session", "Starting to receive response stream...")
-        async for msg in safe_receive_messages(client, caller="session"):
+        async for msg in client.receive_response():
             msg_type = type(msg).__name__
             message_count += 1
             debug_detailed(
@@ -618,7 +635,9 @@ async def run_agent_session(
                                 ):
                                     result_str = str(result_content)
                                     # Only store if not too large (detail truncation happens in logger)
-                                    if len(result_str) < 50000:  # 50KB max before truncation
+                                    if (
+                                        len(result_str) < 50000
+                                    ):  # 50KB max before truncation
                                         detail_content = result_str
                                 task_logger.tool_end(
                                     current_tool,

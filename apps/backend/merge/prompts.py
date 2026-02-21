@@ -103,13 +103,9 @@ def _build_main_evolution_section(context: MergeContext) -> str:
 No changes have been made to main branch since this task started.
 """
 
-<<<<<<< HEAD
-    lines = [f"MAIN BRANCH EVOLUTION ({len(context.main_evolution)} commits since task branched)"]
-=======
     lines = [
         f"MAIN BRANCH EVOLUTION ({len(context.main_evolution)} commits since task branched)"
     ]
->>>>>>> upstream/develop
     lines.append("─" * 79)
     lines.append("")
 
@@ -118,13 +114,9 @@ No changes have been made to main branch since this task started.
         if event.source == "merged_task" and event.merged_from_task:
             source_label = f"MERGED FROM {event.merged_from_task}"
 
-<<<<<<< HEAD
-        lines.append(f'COMMIT {event.commit_hash[:12]} [{source_label}]: "{event.commit_message}"')
-=======
         lines.append(
             f'COMMIT {event.commit_hash[:12]} [{source_label}]: "{event.commit_message}"'
         )
->>>>>>> upstream/develop
         lines.append(f"Timestamp: {event.timestamp}")
 
         if event.diff_summary:
@@ -156,13 +148,9 @@ No other tasks are pending for this file.
         branch_point = task.get("branch_point", "unknown")[:12]
         commits_behind = task.get("commits_behind", 0)
 
-<<<<<<< HEAD
-        lines.append(f"• {task_id} (branched at {branch_point}, {commits_behind} commits behind)")
-=======
         lines.append(
             f"• {task_id} (branched at {branch_point}, {commits_behind} commits behind)"
         )
->>>>>>> upstream/develop
         lines.append(f'  Intent: "{intent}"')
         lines.append("")
 
@@ -174,13 +162,9 @@ def _build_compatibility_instructions(context: MergeContext) -> str:
     if not context.other_pending_tasks:
         return "- No other tasks pending for this file"
 
-<<<<<<< HEAD
-    lines = [f"- {len(context.other_pending_tasks)} other task(s) will merge after this"]
-=======
     lines = [
         f"- {len(context.other_pending_tasks)} other task(s) will merge after this"
     ]
->>>>>>> upstream/develop
     lines.append("   - Structure your merge to accommodate their upcoming changes:")
 
     for task in context.other_pending_tasks:
@@ -218,16 +202,6 @@ Description: {task_intent.get("description", "No description")}
         if task_intent.get("spec_summary"):
             intent_section += f"Summary: {task_intent['spec_summary']}\n"
 
-<<<<<<< HEAD
-    base_section = base_content if base_content else "(File did not exist in common ancestor)"
-
-    prompt = f"""你是代码合并专家。合并文件的以下冲突版本。
-
-FILE: {file_path}
-
-该文件在主分支和"{spec_name}"功能分支中均被修改。
-你的任务是生成一个合并版本，整合两个分支的所有变更。
-=======
     base_section = (
         base_content if base_content else "(File did not exist in common ancestor)"
     )
@@ -238,7 +212,6 @@ FILE: {file_path}
 
 The file was modified in both the main branch and in the "{spec_name}" feature branch.
 Your task is to produce a merged version that incorporates ALL changes from both branches.
->>>>>>> upstream/develop
 {intent_section}
 === COMMON ANCESTOR (base) ===
 {base_section}
@@ -326,11 +299,7 @@ FEATURE BRANCH VERSION ({spec_name}):
 
     all_conflicts = "\n".join(conflict_sections)
 
-<<<<<<< HEAD
-    prompt = f"""你是代码合并专家。解决 {file_path} 中的以下 {len(conflicts)} 个冲突。
-=======
     prompt = f"""You are a code merge expert. Resolve the following {len(conflicts)} conflict(s) in {file_path}.
->>>>>>> upstream/develop
 {intent_section}
 FILE: {file_path}
 LANGUAGE: {language}
@@ -401,15 +370,11 @@ def parse_conflict_markers(content: str) -> tuple[list[dict], list[str]]:
 
         # Extract context (last 3 lines before conflict)
         before_lines = clean_before.rstrip().split("\n")
-<<<<<<< HEAD
-        context_before = "\n".join(before_lines[-3:]) if len(before_lines) >= 3 else clean_before.rstrip()
-=======
         context_before = (
             "\n".join(before_lines[-3:])
             if len(before_lines) >= 3
             else clean_before.rstrip()
         )
->>>>>>> upstream/develop
 
         # Extract the conflict content
         main_lines = match.group(1).rstrip("\n")
@@ -484,13 +449,9 @@ def reassemble_with_resolutions(
     return "".join(result_parts)
 
 
-<<<<<<< HEAD
-def extract_conflict_resolutions(response: str, conflicts: list[dict], language: str) -> dict[str, str]:
-=======
 def extract_conflict_resolutions(
     response: str, conflicts: list[dict], language: str
 ) -> dict[str, str]:
->>>>>>> upstream/develop
     """
     Extract resolved code for each conflict from AI response.
 
@@ -581,17 +542,12 @@ def optimize_prompt_for_length(
             )
         return content
 
-<<<<<<< HEAD
-    context.task_branch_point.content = _trim_content(context.task_branch_point.content, "branch point")
-    context.task_worktree_content = _trim_content(context.task_worktree_content, "worktree")
-=======
     context.task_branch_point.content = _trim_content(
         context.task_branch_point.content, "branch point"
     )
     context.task_worktree_content = _trim_content(
         context.task_worktree_content, "worktree"
     )
->>>>>>> upstream/develop
     context.current_main_content = _trim_content(context.current_main_content, "main")
 
     return context

@@ -44,11 +44,7 @@ export interface TaskAPI {
   updateTaskStatus: (
     taskId: string,
     status: TaskStatus,
-<<<<<<< HEAD
     options?: { forceCleanup?: boolean }
-=======
-    options?: { forceCleanup?: boolean; keepWorktree?: boolean }
->>>>>>> upstream/develop
   ) => Promise<IPCResult & { worktreeExists?: boolean; worktreePath?: string }>;
   recoverStuckTask: (
     taskId: string,
@@ -139,11 +135,7 @@ export const createTaskAPI = (): TaskAPI => ({
   updateTaskStatus: (
     taskId: string,
     status: TaskStatus,
-<<<<<<< HEAD
     options?: { forceCleanup?: boolean }
-=======
-    options?: { forceCleanup?: boolean; keepWorktree?: boolean }
->>>>>>> upstream/develop
   ): Promise<IPCResult & { worktreeExists?: boolean; worktreePath?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.TASK_UPDATE_STATUS, taskId, status, options),
 

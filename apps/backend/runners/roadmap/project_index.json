@@ -2,15 +2,11 @@
   "project_root": "/Users/andremikalsen/Documents/Coding/autonomous-coding",
   "project_type": "single",
   "services": {},
-<<<<<<< HEAD
   "infrastructure": {
     "docker_compose": "docker-compose.yml",
     "docker_services": [
       "falkordb"
     ]
   },
-=======
-  "infrastructure": {},
->>>>>>> upstream/develop
   "conventions": {}
 }

@@ -321,11 +321,7 @@ class ParallelOrchestratorReviewer:
                     "callers, and tests as needed."
                 ),
                 prompt=with_working_dir(
-<<<<<<< HEAD
-                    security_prompt, "你是安全专家。发现漏洞。"
-=======
                     security_prompt, "You are a security expert. Find vulnerabilities."
->>>>>>> upstream/develop
                 ),
                 tools=["Read", "Grep", "Glob"],
                 model="inherit",
@@ -339,11 +335,7 @@ class ParallelOrchestratorReviewer:
                 ),
                 prompt=with_working_dir(
                     quality_prompt,
-<<<<<<< HEAD
-                    "你是代码质量专家。发现质量问题。",
-=======
                     "You are a code quality expert. Find quality issues.",
->>>>>>> upstream/develop
                 ),
                 tools=["Read", "Grep", "Glob"],
                 model="inherit",
@@ -356,11 +348,7 @@ class ParallelOrchestratorReviewer:
                     "Use Grep to find callers and dependents that may be affected by logic changes."
                 ),
                 prompt=with_working_dir(
-<<<<<<< HEAD
-                    logic_prompt, "你是逻辑专家。发现正确性问题。"
-=======
                     logic_prompt, "You are a logic expert. Find correctness issues."
->>>>>>> upstream/develop
                 ),
                 tools=["Read", "Grep", "Glob"],
                 model="inherit",
@@ -374,11 +362,7 @@ class ParallelOrchestratorReviewer:
                 ),
                 prompt=with_working_dir(
                     codebase_fit_prompt,
-<<<<<<< HEAD
-                    "你是代码库专家。检查一致性。",
-=======
                     "You are a codebase expert. Check for consistency.",
->>>>>>> upstream/develop
                 ),
                 tools=["Read", "Grep", "Glob"],
                 model="inherit",
@@ -391,11 +375,7 @@ class ParallelOrchestratorReviewer:
                 ),
                 prompt=with_working_dir(
                     ai_triage_prompt,
-<<<<<<< HEAD
-                    "你是 AI 分类专家。验证 AI 评论。",
-=======
                     "You are an AI triage expert. Validate AI comments.",
->>>>>>> upstream/develop
                 ),
                 tools=["Read", "Grep", "Glob"],
                 model="inherit",
@@ -410,11 +390,7 @@ class ParallelOrchestratorReviewer:
                     "Use Read, Grep, and Glob to check for mitigations the original agent missed."
                 ),
                 prompt=with_working_dir(
-<<<<<<< HEAD
-                    validator_prompt, "你验证发现是否属实。"
-=======
                     validator_prompt, "You validate whether findings are real issues."
->>>>>>> upstream/develop
                 ),
                 tools=["Read", "Grep", "Glob"],
                 model="inherit",
@@ -447,21 +423,13 @@ class ParallelOrchestratorReviewer:
         # Load base prompt from file
         base_prompt = self._load_prompt(config.prompt_file)
         if not base_prompt:
-<<<<<<< HEAD
-            base_prompt = f"你是 {config.name} PR 审查专家。"
-=======
             base_prompt = f"You are a {config.name} specialist for PR review."
->>>>>>> upstream/develop
 
         # Inject working directory using the existing helper
         with_working_dir = create_working_dir_injector(project_root)
         prompt_with_cwd = with_working_dir(
             base_prompt,
-<<<<<<< HEAD
-            f"你是 {config.name} 专家。发现 {config.description}。",
-=======
             f"You are a {config.name} specialist. Find {config.description}.",
->>>>>>> upstream/develop
         )
 
         # Build file list
@@ -803,11 +771,7 @@ Report findings with specific file paths, line numbers, and code evidence.
         # Load orchestrator prompt
         base_prompt = self._load_prompt("pr_parallel_orchestrator.md")
         if not base_prompt:
-<<<<<<< HEAD
-            base_prompt = "你是 PR 审查员。分析并委派给专家。"
-=======
             base_prompt = "You are a PR reviewer. Analyze and delegate to specialists."
->>>>>>> upstream/develop
 
         # Build file list
         files_list = []
@@ -1830,11 +1794,7 @@ The SDK will run invoked agents in parallel automatically.
         prompt = f"""
 ## Findings to Validate
 
-<<<<<<< HEAD
-The following findings were reported by specialist agents. 你的任务是 validate each one.
-=======
 The following findings were reported by specialist agents. Your job is to validate each one.
->>>>>>> upstream/develop
 
 **Changed files in this PR:** {changed_files_str}
 

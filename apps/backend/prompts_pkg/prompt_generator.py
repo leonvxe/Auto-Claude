@@ -1,18 +1,4 @@
 """
-<<<<<<< HEAD
-提示词生成器
-================
-
-为每个子任务生成精简、目标明确的提示词。
-不再使用长达900行的巨型提示词，而是为每个子任务生成定制化的约100行提示词，
-仅包含该子任务所需的上下文信息。
-
-该方案的优势：
-- 令牌消耗减少约80%
-- 确保智能体仅聚焦于**单个**任务
-- 将繁琐的记录管理工作转移至Python编排层处理
-
-=======
 Prompt Generator
 ================
 
@@ -24,7 +10,6 @@ This approach:
 - Reduces token usage by ~80%
 - Keeps the agent focused on ONE task
 - Moves bookkeeping to Python orchestration
->>>>>>> upstream/develop
 """
 
 import json
@@ -89,32 +74,6 @@ def generate_worktree_isolation_warning(
     Returns:
         Markdown string with isolation warning
     """
-<<<<<<< HEAD
-    return f"""## ⛔ ISOLATED WORKTREE - 关键
-
-你处于 **ISOLATED GIT WORKTREE** 中 - 这是项目的完整副本，用于安全开发。
-
-**你的位置:** `{project_dir}`
-**禁止路径:** `{parent_project_path}`
-
-### 规则：
-1. **严禁**使用 `cd {parent_project_path}` 或任何以 `{parent_project_path}` 开头的路径
-2. **严禁**使用引用父项目的绝对路径
-3. **所有**项目文件都通过相对路径存在于**此处**
-
-### 为什么这很重要：
-- 在父项目中进行的 Git 提交会进入**错误的分支**
-- 在父项目中的文件变更会**逃离隔离**
-- 这违背了安全隔离开发的全部目的
-
-### 正确用法：
-```bash
-# ✅ 正确 - 从你的工作树使用相对路径
-./prod/src/file.ts
-./apps/frontend/src/component.tsx
-
-# ❌ 错误 - 这些会逃离隔离！
-=======
     return f"""## ⛔ ISOLATED WORKTREE - CRITICAL
 
 You are in an **ISOLATED GIT WORKTREE** - a complete copy of the project for safe development.
@@ -139,18 +98,12 @@ You are in an **ISOLATED GIT WORKTREE** - a complete copy of the project for saf
 ./apps/frontend/src/component.tsx
 
 # ❌ WRONG - These escape isolation!
->>>>>>> upstream/develop
 cd {parent_project_path}
 {parent_project_path}/prod/src/file.ts
 ```
 
-<<<<<<< HEAD
-如果你在 spec.md 或 context.json 中看到引用 `{parent_project_path}` 的绝对路径，
-请将它们转换为相对于**你当前位置**的相对路径。
-=======
 If you see absolute paths in spec.md or context.json that reference `{parent_project_path}`,
 convert them to relative paths from YOUR current location.
->>>>>>> upstream/develop
 
 ---
 
@@ -206,22 +159,6 @@ def generate_environment_context(project_dir: Path, spec_dir: Path) -> str:
             generate_worktree_isolation_warning(project_dir, parent_project_path)
         )
 
-<<<<<<< HEAD
-    sections.append(f"""## 你的环境
-
-**工作目录:** `{project_dir}`
-**Spec 位置:** `{relative_spec}/`
-{"**隔离模式:** WORKTREE (变更与主项目隔离)" if is_worktree else ""}
-
-你的文件系统被限制在工作目录内。所有文件路径应该
-相对于此位置。不要使用绝对路径。
-
-**⚠️ 关键:** 在执行任何 git 命令或文件操作前，运行 `pwd` 验证当前
-目录。如果你使用 `cd` 切换了目录，必须使用相对于新位置的路径，
-而不是工作目录。详细信息请参阅 coder 提示中的 PATH CONFUSION PREVENTION 章节。
-
-**重要文件:**
-=======
     sections.append(f"""## YOUR ENVIRONMENT
 
 **Working Directory:** `{project_dir}`
@@ -237,7 +174,6 @@ NEW location, not the working directory. See the PATH CONFUSION PREVENTION secti
 coder prompt for detailed examples.
 
 **Important Files:**
->>>>>>> upstream/develop
 - Spec: `{relative_spec}/spec.md`
 - Plan: `{relative_spec}/implementation_plan.json`
 - Progress: `{relative_spec}/build-progress.txt`
@@ -290,15 +226,6 @@ def generate_subtask_prompt(
     sections.append(generate_environment_context(project_dir, spec_dir))
 
     # Header
-<<<<<<< HEAD
-    sections.append(f"""# 子任务执行任务
-
-**子任务 ID:** `{subtask_id}`
-**阶段:** {phase.get("name", phase.get("id", "Unknown"))}
-**服务:** {service}
-
-## 描述
-=======
     sections.append(f"""# Subtask Implementation Task
 
 **Subtask ID:** `{subtask_id}`
@@ -306,7 +233,6 @@ def generate_subtask_prompt(
 **Service:** {service}
 
 ## Description
->>>>>>> upstream/develop
 
 {description}
 """)
@@ -314,15 +240,6 @@ def generate_subtask_prompt(
     # Recovery context if this is a retry
     if attempt_count > 0:
         sections.append(f"""
-<<<<<<< HEAD
-## ⚠️ 重试尝试 ({attempt_count + 1})
-
-此子任务之前已尝试 {attempt_count} 次但未成功。
-你必须使用与之前尝试不同的方法。
-""")
-        if recovery_hints:
-            sections.append("**之前尝试的洞察:**")
-=======
 ## ⚠️ RETRY ATTEMPT ({attempt_count + 1})
 
 This subtask has been attempted {attempt_count} time(s) before without success.
@@ -330,59 +247,32 @@ You MUST use a DIFFERENT approach than previous attempts.
 """)
         if recovery_hints:
             sections.append("**Previous attempt insights:**")
->>>>>>> upstream/develop
             for hint in recovery_hints:
                 sections.append(f"- {hint}")
             sections.append("")
 
     # Files section
-<<<<<<< HEAD
-    sections.append("## 文件\n")
-
-    if files_to_modify:
-        sections.append("**要修改的文件:**")
-=======
     sections.append("## Files\n")
 
     if files_to_modify:
         sections.append("**Files to Modify:**")
->>>>>>> upstream/develop
         for f in files_to_modify:
             sections.append(f"- `{f}`")
         sections.append("")
 
     if files_to_create:
-<<<<<<< HEAD
-        sections.append("**要创建的文件:**")
-=======
         sections.append("**Files to Create:**")
->>>>>>> upstream/develop
         for f in files_to_create:
             sections.append(f"- `{f}`")
         sections.append("")
 
     if patterns_from:
-<<<<<<< HEAD
-        sections.append("**参考文件 (首先学习这些):**")
-=======
         sections.append("**Pattern Files (study these first):**")
->>>>>>> upstream/develop
         for f in patterns_from:
             sections.append(f"- `{f}`")
         sections.append("")
 
     # Verification
-<<<<<<< HEAD
-    sections.append("## 验证\n")
-    v_type = verification.get("type", "manual")
-
-    if v_type == "command":
-        sections.append(f"""运行此命令验证:
-```bash
-{verification.get("command", 'echo "No command specified"')}
-```
-预期结果: {verification.get("expected", "Success")}
-=======
     sections.append("## Verification\n")
     v_type = verification.get("type", "manual")
 
@@ -392,66 +282,35 @@ You MUST use a DIFFERENT approach than previous attempts.
 {verification.get("command", 'echo "No command specified"')}
 ```
 Expected: {verification.get("expected", "Success")}
->>>>>>> upstream/develop
 """)
     elif v_type == "api":
         method = verification.get("method", "GET")
         url = verification.get("url", "http://localhost")
         body = verification.get("body", {})
         expected_status = verification.get("expected_status", 200)
-<<<<<<< HEAD
-        sections.append(f"""测试 API 端点:
-```bash
-curl -X {method} {url} -H "Content-Type: application/json" {f"-d '{json.dumps(body)}'" if body else ""}
-```
-预期状态码: {expected_status}
-=======
         sections.append(f"""Test the API endpoint:
 ```bash
 curl -X {method} {url} -H "Content-Type: application/json" {f"-d '{json.dumps(body)}'" if body else ""}
 ```
 Expected status: {expected_status}
->>>>>>> upstream/develop
 """)
     elif v_type == "browser":
         url = verification.get("url", "http://localhost:3000")
         checks = verification.get("checks", [])
-<<<<<<< HEAD
-        sections.append(f"""在浏览器中打开: {url}
-
-验证:""")
-=======
         sections.append(f"""Open in browser: {url}
 
 Verify:""")
->>>>>>> upstream/develop
         for check in checks:
             sections.append(f"- [ ] {check}")
         sections.append("")
     elif v_type == "e2e":
         steps = verification.get("steps", [])
-<<<<<<< HEAD
-        sections.append("端到端验证步骤:")
-=======
         sections.append("End-to-end verification steps:")
->>>>>>> upstream/develop
         for i, step in enumerate(steps, 1):
             sections.append(f"{i}. {step}")
         sections.append("")
     else:
         instructions = verification.get("instructions", "Manual verification required")
-<<<<<<< HEAD
-        sections.append(f"**手动验证:**\n{instructions}\n")
-
-    # Instructions
-    sections.append(f"""## 指令
-
-1. **阅读参考文件** 以理解代码风格和约定
-2. **阅读要修改的文件** (如果有) 以了解当前实现
-3. **执行子任务** 严格遵循参考模式
-4. **运行验证** 并修复任何问题
-5. **提交变更:**
-=======
         sections.append(f"**Manual Verification:**\n{instructions}\n")
 
     # Instructions
@@ -462,29 +321,10 @@ Verify:""")
 3. **Implement the subtask** following the patterns exactly
 4. **Run verification** and fix any issues
 5. **Commit your changes:**
->>>>>>> upstream/develop
    ```bash
    git add .
    git commit -m "auto-claude: {subtask_id} - {description[:50]}"
    ```
-<<<<<<< HEAD
-6. **更新计划** - 在 implementation_plan.json 中将此子任务状态设为 "completed"
-
-## 质量检查清单
-
-在标记完成前，验证:
-- [ ] 遵循参考文件的模式
-- [ ] 没有 console.log/print 调试语句
-- [ ] 错误处理已到位
-- [ ] 验证通过
-- [ ] 提交信息清晰描述变更
-
-## 重要
-
-- 仅关注此子任务 - 不要修改无关代码
-- 如果验证失败，在提交前修复它
-- 如果遇到阻碍，在 build-progress.txt 中记录
-=======
 6. **Update the plan** - set this subtask's status to "completed" in implementation_plan.json
 
 ## Quality Checklist
@@ -501,7 +341,6 @@ Before marking complete, verify:
 - Focus ONLY on this subtask - don't modify unrelated code
 - If verification fails, FIX IT before committing
 - If you encounter a blocker, document it in build-progress.txt
->>>>>>> upstream/develop
 """)
 
     # Note: Linear updates are now handled by Python orchestrator via linear_updater.py
@@ -555,19 +394,6 @@ def generate_planner_prompt(spec_dir: Path, project_dir: Path | None = None) -> 
     header = generate_environment_context(project_dir, spec_dir)
 
     # Add spec-specific instructions
-<<<<<<< HEAD
-    header += f"""## SPEC 位置
-
-你的 spec 文件位于: `{relative_spec}/spec.md`
-
-在此 spec 目录中存储所有构建产物:
-- `{relative_spec}/implementation_plan.json` - 基于子任务的实现计划
-- `{relative_spec}/build-progress.txt` - 进度记录
-- `{relative_spec}/init.sh` - 环境设置脚本
-
-项目根目录是你的当前工作目录。在项目根目录中实现代码，
-而不是在 spec 目录中。
-=======
     header += f"""## SPEC LOCATION
 
 Your spec file is located at: `{relative_spec}/spec.md`
@@ -579,7 +405,6 @@ Store all build artifacts in this spec directory:
 
 The project root is your current working directory. Implement code in the project root,
 not in the spec directory.
->>>>>>> upstream/develop
 
 ---
 
@@ -623,21 +448,13 @@ def load_subtask_context(
                 if len(lines) > max_file_lines:
                     content = "\n".join(lines[:max_file_lines])
                     content += (
-<<<<<<< HEAD
-                        f"\n\n... (已截断, 还有 {len(lines) - max_file_lines} 行)"
-=======
                         f"\n\n... (truncated, {len(lines) - max_file_lines} more lines)"
->>>>>>> upstream/develop
                     )
                 else:
                     content = "\n".join(lines)
                 context["patterns"][pattern_path] = content
             except Exception:
-<<<<<<< HEAD
-                context["patterns"][pattern_path] = "(无法读取文件)"
-=======
                 context["patterns"][pattern_path] = "(Could not read file)"
->>>>>>> upstream/develop
 
     # Load files to modify (truncated)
     for file_path in subtask.get("files_to_modify", []):
@@ -648,21 +465,13 @@ def load_subtask_context(
                 if len(lines) > max_file_lines:
                     content = "\n".join(lines[:max_file_lines])
                     content += (
-<<<<<<< HEAD
-                        f"\n\n... (已截断, 还有 {len(lines) - max_file_lines} 行)"
-=======
                         f"\n\n... (truncated, {len(lines) - max_file_lines} more lines)"
->>>>>>> upstream/develop
                     )
                 else:
                     content = "\n".join(lines)
                 context["files_to_modify"][file_path] = content
             except Exception:
-<<<<<<< HEAD
-                context["files_to_modify"][file_path] = "(无法读取文件)"
-=======
                 context["files_to_modify"][file_path] = "(Could not read file)"
->>>>>>> upstream/develop
 
     return context
 
@@ -680,20 +489,12 @@ def format_context_for_prompt(context: dict) -> str:
     sections = []
 
     if context.get("patterns"):
-<<<<<<< HEAD
-        sections.append("## 参考文件 (要遵循的模式)\n")
-=======
         sections.append("## Reference Files (Patterns to Follow)\n")
->>>>>>> upstream/develop
         for path, content in context["patterns"].items():
             sections.append(f"### `{path}`\n```\n{content}\n```\n")
 
     if context.get("files_to_modify"):
-<<<<<<< HEAD
-        sections.append("## 当前文件内容 (要修改的)\n")
-=======
         sections.append("## Current File Contents (To Modify)\n")
->>>>>>> upstream/develop
         for path, content in context["files_to_modify"].items():
             sections.append(f"### `{path}`\n```\n{content}\n```\n")
 

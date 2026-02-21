@@ -36,10 +36,6 @@ interface RoadmapKanbanViewProps {
   onConvertToSpec?: (feature: RoadmapFeature) => void;
   onGoToTask?: (specId: string) => void;
   onSave?: () => void;
-<<<<<<< HEAD
-=======
-  onArchive?: (featureId: string) => void;
->>>>>>> upstream/develop
 }
 
 interface DroppableStatusColumnProps {
@@ -49,10 +45,6 @@ interface DroppableStatusColumnProps {
   onFeatureClick: (feature: RoadmapFeature) => void;
   onConvertToSpec?: (feature: RoadmapFeature) => void;
   onGoToTask?: (specId: string) => void;
-<<<<<<< HEAD
-=======
-  onArchive?: (featureId: string) => void;
->>>>>>> upstream/develop
   isOver: boolean;
 }
 
@@ -79,10 +71,6 @@ function DroppableStatusColumn({
   onFeatureClick,
   onConvertToSpec,
   onGoToTask,
-<<<<<<< HEAD
-=======
-  onArchive,
->>>>>>> upstream/develop
   isOver
 }: DroppableStatusColumnProps) {
   const { setNodeRef } = useDroppable({
@@ -170,10 +158,6 @@ function DroppableStatusColumn({
                     onClick={() => onFeatureClick(feature)}
                     onConvertToSpec={onConvertToSpec}
                     onGoToTask={onGoToTask}
-<<<<<<< HEAD
-=======
-                    onArchive={onArchive}
->>>>>>> upstream/develop
                   />
                 ))
               )}
@@ -190,12 +174,7 @@ export function RoadmapKanbanView({
   onFeatureClick,
   onConvertToSpec,
   onGoToTask,
-<<<<<<< HEAD
   onSave
-=======
-  onSave,
-  onArchive
->>>>>>> upstream/develop
 }: RoadmapKanbanViewProps) {
   const [activeFeature, setActiveFeature] = useState<RoadmapFeature | null>(null);
   const [overColumnId, setOverColumnId] = useState<string | null>(null);
@@ -321,10 +300,6 @@ export function RoadmapKanbanView({
               onFeatureClick={onFeatureClick}
               onConvertToSpec={onConvertToSpec}
               onGoToTask={onGoToTask}
-<<<<<<< HEAD
-=======
-              onArchive={onArchive}
->>>>>>> upstream/develop
               isOver={overColumnId === column.id}
             />
           ))}

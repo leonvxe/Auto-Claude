@@ -718,11 +718,7 @@ Analyze this follow-up review context and provide your structured response.
                 prompt=user_message,
                 options=ClaudeAgentOptions(
                     model=model,
-<<<<<<< HEAD
-                    system_prompt="你是代码审查助手。分析提供的上下文并提供结构化反馈。"
-=======
                     system_prompt="You are a code review assistant. Analyze the provided context and provide structured feedback.",
->>>>>>> upstream/develop
                     allowed_tools=[],
                     max_turns=2,  # Need 2 turns for structured output tool call
                     max_thinking_tokens=thinking_budget,

@@ -285,11 +285,7 @@ async def spawn_deep_analysis(
 **Focus Files:**
 {", ".join(files)}
 
-<<<<<<< HEAD
-你的任务是 perform a deep analysis to answer this question. Review the provided code changes carefully and provide specific findings if issues are discovered.
-=======
 Your task is to perform a deep analysis to answer this question. Review the provided code changes carefully and provide specific findings if issues are discovered.
->>>>>>> upstream/develop
 
 Output findings in JSON format:
 ```json

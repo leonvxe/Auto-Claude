@@ -1,10 +1,6 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from 'fs';
 import path from 'path';
-<<<<<<< HEAD
 import type { InsightsSession, InsightsSessionSummary } from '../../shared/types';
-=======
-import type { InsightsSession, InsightsSessionSummary, ImageAttachment } from '../../shared/types';
->>>>>>> upstream/develop
 import { InsightsPaths } from './paths';
 
 /**
@@ -31,28 +27,15 @@ export class SessionStorage {
    * Load a specific session from disk
    */
   loadSessionById(projectPath: string, sessionId: string): InsightsSession | null {
-<<<<<<< HEAD
     const sessionPath = this.paths.getSessionPath(projectPath, sessionId);
     if (!existsSync(sessionPath)) return null;
 
     try {
-=======
-    try {
-      const sessionPath = this.paths.getSessionPath(projectPath, sessionId);
-      if (!existsSync(sessionPath)) return null;
-
->>>>>>> upstream/develop
       const content = readFileSync(sessionPath, 'utf-8');
       const session = JSON.parse(content) as InsightsSession;
       // Convert date strings back to Date objects
       session.createdAt = new Date(session.createdAt);
       session.updatedAt = new Date(session.updatedAt);
-<<<<<<< HEAD
-=======
-      if (session.archivedAt) {
-        session.archivedAt = new Date(session.archivedAt);
-      }
->>>>>>> upstream/develop
       session.messages = session.messages.map(m => ({
         ...m,
         timestamp: new Date(m.timestamp),
@@ -72,7 +55,6 @@ export class SessionStorage {
    * Save session to disk
    */
   saveSession(projectPath: string, session: InsightsSession): void {
-<<<<<<< HEAD
     const sessionsDir = this.paths.getSessionsDir(projectPath);
     if (!existsSync(sessionsDir)) {
       mkdirSync(sessionsDir, { recursive: true });
@@ -80,107 +62,16 @@ export class SessionStorage {
 
     const sessionPath = this.paths.getSessionPath(projectPath, session.id);
     writeFileSync(sessionPath, JSON.stringify(session, null, 2), 'utf-8');
-=======
-    try {
-      const sessionsDir = this.paths.getSessionsDir(projectPath);
-      if (!existsSync(sessionsDir)) {
-        mkdirSync(sessionsDir, { recursive: true });
-      }
-
-      const sessionPath = this.paths.getSessionPath(projectPath, session.id);
-      writeFileSync(sessionPath, JSON.stringify(session, null, 2), 'utf-8');
-    } catch (error) {
-      console.error(`[SessionStorage] Failed to save session ${session.id}:`, error);
-      throw error;
-    }
-  }
-
-  /**
-   * Archive a session
-   */
-  archiveSession(projectPath: string, sessionId: string): boolean {
-    const session = this.loadSessionById(projectPath, sessionId);
-    if (!session) return false;
-
-    try {
-      session.archivedAt = new Date();
-      this.saveSession(projectPath, session);
-      return true;
-    } catch (error) {
-      console.error(`[SessionStorage] Failed to archive session ${sessionId}:`, error);
-      return false;
-    }
-  }
-
-  /**
-   * Unarchive a session
-   */
-  unarchiveSession(projectPath: string, sessionId: string): boolean {
-    const session = this.loadSessionById(projectPath, sessionId);
-    if (!session) return false;
-
-    try {
-      delete session.archivedAt;
-      this.saveSession(projectPath, session);
-      return true;
-    } catch (error) {
-      console.error(`[SessionStorage] Failed to unarchive session ${sessionId}:`, error);
-      return false;
-    }
-  }
-
-  /**
-   * Delete multiple sessions
-   */
-  deleteSessions(projectPath: string, sessionIds: string[]): { deletedIds: string[]; failedIds: string[] } {
-    const deletedIds: string[] = [];
-    const failedIds: string[] = [];
-
-    for (const sessionId of sessionIds) {
-      if (this.deleteSession(projectPath, sessionId)) {
-        deletedIds.push(sessionId);
-      } else {
-        failedIds.push(sessionId);
-      }
-    }
-
-    return { deletedIds, failedIds };
-  }
-
-  /**
-   * Archive multiple sessions
-   */
-  archiveSessions(projectPath: string, sessionIds: string[]): { archivedIds: string[]; failedIds: string[] } {
-    const archivedIds: string[] = [];
-    const failedIds: string[] = [];
-
-    for (const sessionId of sessionIds) {
-      if (this.archiveSession(projectPath, sessionId)) {
-        archivedIds.push(sessionId);
-      } else {
-        failedIds.push(sessionId);
-      }
-    }
-
-    return { archivedIds, failedIds };
->>>>>>> upstream/develop
   }
 
   /**
    * Delete a session from disk
    */
   deleteSession(projectPath: string, sessionId: string): boolean {
-<<<<<<< HEAD
     const sessionPath = this.paths.getSessionPath(projectPath, sessionId);
     if (!existsSync(sessionPath)) return false;
 
     try {
-=======
-    try {
-      const sessionPath = this.paths.getSessionPath(projectPath, sessionId);
-      if (!existsSync(sessionPath)) return false;
-
->>>>>>> upstream/develop
       unlinkSync(sessionPath);
       return true;
     } catch {
@@ -191,11 +82,7 @@ export class SessionStorage {
   /**
    * List all sessions for a project
    */
-<<<<<<< HEAD
   listSessions(projectPath: string): InsightsSessionSummary[] {
-=======
-  listSessions(projectPath: string, includeArchived = false): InsightsSessionSummary[] {
->>>>>>> upstream/develop
     const sessionsDir = this.paths.getSessionsDir(projectPath);
     if (!existsSync(sessionsDir)) return [];
 
@@ -217,28 +104,13 @@ export class SessionStorage {
               : 'Untitled Conversation';
           }
 
-<<<<<<< HEAD
-=======
-          // Skip archived sessions unless explicitly included
-          if (!includeArchived && session.archivedAt) {
-            continue;
-          }
-
->>>>>>> upstream/develop
           sessions.push({
             id: session.id,
             projectId: session.projectId,
             title: title || 'New Conversation',
             messageCount: session.messages.length,
-<<<<<<< HEAD
             createdAt: new Date(session.createdAt),
             updatedAt: new Date(session.updatedAt)
-=======
-            modelConfig: session.modelConfig,
-            createdAt: new Date(session.createdAt),
-            updatedAt: new Date(session.updatedAt),
-            ...(session.archivedAt ? { archivedAt: new Date(session.archivedAt) } : {})
->>>>>>> upstream/develop
           });
         } catch {
           // Skip invalid session files
@@ -294,26 +166,6 @@ export class SessionStorage {
   }
 
   /**
-<<<<<<< HEAD
-=======
-   * Strip full-resolution image data from a session for persistence.
-   * Keeps only thumbnail, id, filename, mimeType, and size to prevent bloated JSON files.
-   */
-  private stripImageDataForPersistence(session: InsightsSession): InsightsSession {
-    return {
-      ...session,
-      messages: session.messages.map(m => {
-        if (!m.images || m.images.length === 0) return m;
-        return {
-          ...m,
-          images: m.images.map(({ data, path: _path, ...rest }: ImageAttachment) => rest)
-        };
-      })
-    };
-  }
-
-  /**
->>>>>>> upstream/develop
    * Migrate old session format to new multi-session format
    */
   migrateOldSession(projectPath: string): void {

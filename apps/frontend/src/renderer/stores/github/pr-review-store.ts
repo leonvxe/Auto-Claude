@@ -2,12 +2,7 @@ import { create } from 'zustand';
 import type {
   PRReviewProgress,
   PRReviewResult,
-<<<<<<< HEAD
   NewCommitsCheck
-=======
-  NewCommitsCheck,
-  PRReviewStatePayload
->>>>>>> upstream/develop
 } from '../../../preload/api/modules/github-api';
 import type {
   ChecksStatus,
@@ -49,7 +44,6 @@ interface PRReviewStoreState {
   // Key: `${projectId}:${prNumber}`
   prReviews: Record<string, PRReviewState>;
 
-<<<<<<< HEAD
   // Actions
   startPRReview: (projectId: string, prNumber: number) => void;
   startFollowupReview: (projectId: string, prNumber: number) => void;
@@ -58,15 +52,6 @@ interface PRReviewStoreState {
   setPRReviewError: (projectId: string, prNumber: number, error: string) => void;
   setNewCommitsCheck: (projectId: string, prNumber: number, check: NewCommitsCheck) => void;
   clearPRReview: (projectId: string, prNumber: number) => void;
-=======
-  // XState state change handler
-  handlePRReviewStateChange: (key: string, payload: PRReviewStatePayload) => void;
-
-  // Kept actions (not managed by XState)
-  /** Load a review result from disk into the store (not triggered by XState) */
-  setLoadedReviewResult: (projectId: string, result: PRReviewResult, options?: { preserveNewCommitsCheck?: boolean }) => void;
-  setNewCommitsCheck: (projectId: string, prNumber: number, check: NewCommitsCheck) => void;
->>>>>>> upstream/develop
   /** Update PR status from polling (CI checks, reviews, mergeability) */
   setPRStatus: (projectId: string, prNumber: number, status: {
     checksStatus: ChecksStatus;
@@ -76,11 +61,8 @@ interface PRReviewStoreState {
   }) => void;
   /** Clear PR status fields for a specific PR */
   clearPRStatus: (projectId: string, prNumber: number) => void;
-<<<<<<< HEAD
   /** Start an external review (from PR list) - sets isReviewing and isExternalReview */
   setExternalReviewInProgress: (projectId: string, prNumber: number, inProgressSince?: string) => void;
-=======
->>>>>>> upstream/develop
 
   // Selectors
   getPRReviewState: (projectId: string, prNumber: number) => PRReviewState | null;
@@ -98,7 +80,6 @@ export const usePRReviewStore = create<PRReviewStoreState>((set, get) => ({
   // Initial state
   prReviews: {},
 
-<<<<<<< HEAD
   // Actions
   startPRReview: (projectId: string, prNumber: number) => set((state) => {
     const key = `${projectId}:${prNumber}`;
@@ -190,59 +171,6 @@ export const usePRReviewStore = create<PRReviewStoreState>((set, get) => ({
   setPRReviewResult: (projectId: string, result: PRReviewResult, options?: { preserveNewCommitsCheck?: boolean }) => set((state) => {
     const key = `${projectId}:${result.prNumber}`;
     const existing = state.prReviews[key];
-=======
-  // XState state change handler — maps XState state/context back to PRReviewState shape
-  handlePRReviewStateChange: (key: string, payload: PRReviewStatePayload) => {
-    const isCompleted = payload.state === 'completed';
-
-    set((state) => {
-      const existing = state.prReviews[key];
-
-      const updated: PRReviewState = {
-        prNumber: payload.prNumber,
-        projectId: payload.projectId,
-        isReviewing: payload.state === 'reviewing' || payload.state === 'externalReview',
-        startedAt: payload.startedAt,
-        progress: payload.progress,
-        result: payload.result,
-        previousResult: payload.previousResult,
-        error: payload.error,
-        isExternalReview: payload.isExternalReview,
-        // Preserve polling data — not managed by XState
-        checksStatus: existing?.checksStatus ?? null,
-        reviewsStatus: existing?.reviewsStatus ?? null,
-        mergeableState: existing?.mergeableState ?? null,
-        lastPolled: existing?.lastPolled ?? null,
-        // Preserve newCommitsCheck unless review completed (it was just reviewed)
-        newCommitsCheck: isCompleted ? null : (existing?.newCommitsCheck ?? null),
-      };
-
-      return {
-        prReviews: {
-          ...state.prReviews,
-          [key]: updated,
-        },
-      };
-    });
-
-    // Trigger registered refresh callbacks when review completes
-    if (isCompleted) {
-      refreshCallbacks.forEach(callback => {
-        Promise.resolve(callback()).catch(error => {
-          console.error('[PRReviewStore] Error in refresh callback:', error);
-        });
-      });
-    }
-  },
-
-  setLoadedReviewResult: (projectId: string, result: PRReviewResult, options?: { preserveNewCommitsCheck?: boolean }) => set((state) => {
-    const key = `${projectId}:${result.prNumber}`;
-    const existing = state.prReviews[key];
-    // Don't overwrite active review state from XState
-    if (existing?.isReviewing) {
-      return state;
-    }
->>>>>>> upstream/develop
     return {
       prReviews: {
         ...state.prReviews,
@@ -250,7 +178,6 @@ export const usePRReviewStore = create<PRReviewStoreState>((set, get) => ({
           prNumber: result.prNumber,
           projectId,
           isReviewing: false,
-<<<<<<< HEAD
           startedAt: existing?.startedAt ?? null,
           progress: null,
           result,
@@ -258,19 +185,11 @@ export const usePRReviewStore = create<PRReviewStoreState>((set, get) => ({
           error: result.error ?? null,
           // Clear new commits check when review completes (it was just reviewed)
           // BUT preserve it during preload/refresh to avoid race condition
-=======
-          startedAt: null,
-          progress: null,
-          result,
-          previousResult: existing?.previousResult ?? null,
-          error: null,
->>>>>>> upstream/develop
           newCommitsCheck: options?.preserveNewCommitsCheck ? (existing?.newCommitsCheck ?? null) : null,
           checksStatus: existing?.checksStatus ?? null,
           reviewsStatus: existing?.reviewsStatus ?? null,
           mergeableState: existing?.mergeableState ?? null,
           lastPolled: existing?.lastPolled ?? null,
-<<<<<<< HEAD
           isExternalReview: existing?.isExternalReview ?? false
         }
       }
@@ -300,11 +219,6 @@ export const usePRReviewStore = create<PRReviewStoreState>((set, get) => ({
           isExternalReview: existing?.isExternalReview ?? false
         }
       }
-=======
-          isExternalReview: false,
-        },
-      },
->>>>>>> upstream/develop
     };
   }),
 
@@ -346,14 +260,11 @@ export const usePRReviewStore = create<PRReviewStoreState>((set, get) => ({
     };
   }),
 
-<<<<<<< HEAD
   clearPRReview: (projectId: string, prNumber: number) => set((state) => {
     const key = `${projectId}:${prNumber}`;
     const { [key]: _, ...rest } = state.prReviews;
     return { prReviews: rest };
   }),
-=======
->>>>>>> upstream/develop
 
   setPRStatus: (projectId: string, prNumber: number, status: {
     checksStatus: ChecksStatus;
@@ -421,7 +332,6 @@ export const usePRReviewStore = create<PRReviewStoreState>((set, get) => ({
     };
   }),
 
-<<<<<<< HEAD
   setExternalReviewInProgress: (projectId: string, prNumber: number, inProgressSince?: string) => set((state) => {
     const key = `${projectId}:${prNumber}`;
     const existing = state.prReviews[key];
@@ -448,8 +358,6 @@ export const usePRReviewStore = create<PRReviewStoreState>((set, get) => ({
     };
   }),
 
-=======
->>>>>>> upstream/develop
   // Selectors
   getPRReviewState: (projectId: string, prNumber: number) => {
     const { prReviews } = get();
@@ -490,16 +398,11 @@ export function initializePRReviewListeners(): void {
   const store = usePRReviewStore.getState();
 
   // Check if GitHub PR Review API is available
-<<<<<<< HEAD
   if (!window.electronAPI?.github?.onPRReviewProgress) {
-=======
-  if (!window.electronAPI?.github?.onPRReviewStateChange) {
->>>>>>> upstream/develop
     console.warn('[GitHub PR Store] GitHub PR Review API not available, skipping listener setup');
     return;
   }
 
-<<<<<<< HEAD
   // Listen for PR review progress events
   // Each on* method returns a cleanup function — capture them for proper teardown
   const cleanupProgress = window.electronAPI.github.onPRReviewProgress(
@@ -539,15 +442,6 @@ export function initializePRReviewListeners(): void {
     }
   );
   cleanupFunctions.push(cleanupError);
-=======
-  // Listen for XState state changes — single handler replaces progress/complete/error listeners
-  const cleanupStateChange = window.electronAPI.github.onPRReviewStateChange(
-    (key: string, payload: PRReviewStatePayload) => {
-      store.handlePRReviewStateChange(key, payload);
-    }
-  );
-  cleanupFunctions.push(cleanupStateChange);
->>>>>>> upstream/develop
 
   // Listen for GitHub auth changes - clear all PR review state when account changes
   const cleanupAuthChanged = window.electronAPI.github.onGitHubAuthChanged(
@@ -563,11 +457,7 @@ export function initializePRReviewListeners(): void {
   cleanupFunctions.push(cleanupAuthChanged);
 
   // Listen for PR status polling updates (CI checks, reviews, mergeability)
-<<<<<<< HEAD
   window.electronAPI.github.onPRStatusUpdate(
-=======
-  const cleanupStatusUpdate = window.electronAPI.github.onPRStatusUpdate(
->>>>>>> upstream/develop
     (update: PRStatusUpdate) => {
       const { projectId, statuses } = update;
       for (const status of statuses) {
@@ -580,10 +470,6 @@ export function initializePRReviewListeners(): void {
       }
     }
   );
-<<<<<<< HEAD
-=======
-  cleanupFunctions.push(cleanupStatusUpdate);
->>>>>>> upstream/develop
 
   prReviewListenersInitialized = true;
 }
@@ -604,7 +490,6 @@ export function cleanupPRReviewListeners(): void {
   refreshCallbacks.clear();
   prReviewListenersInitialized = false;
 }
-<<<<<<< HEAD
 
 /**
  * Start a PR review and track it in the store
@@ -624,5 +509,3 @@ export function startFollowupReview(projectId: string, prNumber: number): void {
   store.startFollowupReview(projectId, prNumber);
   window.electronAPI.github.runFollowupReview(projectId, prNumber);
 }
-=======
->>>>>>> upstream/develop

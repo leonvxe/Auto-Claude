@@ -14,15 +14,7 @@ export const AVAILABLE_MODELS = [
   { value: 'opus-1m', label: 'Claude Opus 4.6 (1M)' },
   { value: 'opus-4.5', label: 'Claude Opus 4.5' },
   { value: 'sonnet', label: 'Claude Sonnet 4.5' },
-<<<<<<< HEAD
-  { value: 'haiku', label: 'Claude Haiku 4.5' },
-  { value: 'glm-5', label: 'GLM-5' },
-  { value: 'kimi-2.5', label: 'Kimi 2.5' },
-  { value: 'doubao-seed-2.0-code', label: 'Doubao Seed 2.0 Code' },
-  { value: 'deepseek-v4', label: 'DeepSeek V4' }
-=======
   { value: 'haiku', label: 'Claude Haiku 4.5' }
->>>>>>> upstream/develop
 ] as const;
 
 // Maps model shorthand to actual Claude model IDs
@@ -32,15 +24,7 @@ export const MODEL_ID_MAP: Record<string, string> = {
   'opus-1m': 'claude-opus-4-6',
   'opus-4.5': 'claude-opus-4-5-20251101',
   sonnet: 'claude-sonnet-4-5-20250929',
-<<<<<<< HEAD
-  haiku: 'claude-haiku-4-5-20251001',
-  'glm-5': 'glm-5',
-  'kimi-2.5': 'kimi-2.5',
-  'doubao-seed-2.0-code': 'doubao-seed-2.0-code',
-  'deepseek-v4': 'deepseek-v4'
-=======
   haiku: 'claude-haiku-4-5-20251001'
->>>>>>> upstream/develop
 } as const;
 
 // Maps thinking levels to budget tokens
