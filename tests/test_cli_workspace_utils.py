@@ -838,8 +838,14 @@ class TestFallbackDebugFunctionsSubprocess:
         code = """
 import sys
 import os
+from unittest.mock import MagicMock
 os.chdir(sys.argv[1])
 sys.path.insert(0, sys.argv[1])
+
+# Pre-mock SDK modules not installed in test environment
+for _mod in ('claude_agent_sdk', 'claude_agent_sdk.types', 'claude_code_sdk', 'claude_code_sdk.types', 'dotenv'):
+    if _mod not in sys.modules:
+        sys.modules[_mod] = MagicMock()
 
 # Block debug module import
 class DebugBlocker:

@@ -53,36 +53,26 @@ class ProjectIndexPhase:
 
         # Check if we can copy existing index
         if self.auto_build_index.exists() and not self.project_index.exists():
-            debug(
-                "roadmap_phase", "Copying existing project_index.json from auto-claude"
-            )
+            debug("roadmap_phase", "Copying existing project_index.json from auto-claude")
             shutil.copy(self.auto_build_index, self.project_index)
             print_status("Copied existing project_index.json", "success")
             debug_success("roadmap_phase", "Project index copied successfully")
-            return RoadmapPhaseResult(
-                "project_index", True, [str(self.project_index)], [], 0
-            )
+            return RoadmapPhaseResult("project_index", True, [str(self.project_index)], [], 0)
 
         if self.project_index.exists() and not self.refresh:
             debug("roadmap_phase", "project_index.json already exists, skipping")
             print_status("project_index.json already exists", "success")
-            return RoadmapPhaseResult(
-                "project_index", True, [str(self.project_index)], [], 0
-            )
+            return RoadmapPhaseResult("project_index", True, [str(self.project_index)], [], 0)
 
         # Run analyzer
         debug("roadmap_phase", "Running project analyzer to create index")
         print_status("Running project analyzer...", "progress")
-        success, output = self.script_executor.run_script(
-            "analyzer.py", ["--output", str(self.project_index)]
-        )
+        success, output = self.script_executor.run_script("analyzer.py", ["--output", str(self.project_index)])
 
         if success and self.project_index.exists():
             debug_success("roadmap_phase", "Created project_index.json")
             print_status("Created project_index.json", "success")
-            return RoadmapPhaseResult(
-                "project_index", True, [str(self.project_index)], [], 0
-            )
+            return RoadmapPhaseResult("project_index", True, [str(self.project_index)], [], 0)
 
         debug_error(
             "roadmap_phase",
@@ -114,9 +104,7 @@ class DiscoveryPhase:
         if self.discovery_file.exists() and not self.refresh:
             debug("roadmap_phase", "roadmap_discovery.json already exists, skipping")
             print_status("roadmap_discovery.json already exists", "success")
-            return RoadmapPhaseResult(
-                "discovery", True, [str(self.discovery_file)], [], 0
-            )
+            return RoadmapPhaseResult("discovery", True, [str(self.discovery_file)], [], 0)
 
         # Provide intermediate progress status
         print_status("Analyzing project...", "progress")
@@ -124,9 +112,7 @@ class DiscoveryPhase:
         errors = []
         for attempt in range(MAX_RETRIES):
             debug("roadmap_phase", f"Discovery attempt {attempt + 1}/{MAX_RETRIES}")
-            print_status(
-                f"Running discovery agent (attempt {attempt + 1})...", "progress"
-            )
+            print_status(f"Running discovery agent (attempt {attempt + 1})...", "progress")
 
             context = self._build_context()
             success, output = await self.agent_executor.run_agent(
@@ -144,30 +130,26 @@ class DiscoveryPhase:
                     "roadmap_phase",
                     f"Discovery attempt {attempt + 1} failed - file not created",
                 )
-                errors.append(
-                    f"Attempt {attempt + 1}: Agent did not create discovery file"
-                )
+                errors.append(f"Attempt {attempt + 1}: Agent did not create discovery file")
 
-        debug_error(
-            "roadmap_phase", "Discovery phase failed after all retries", errors=errors
-        )
+        debug_error("roadmap_phase", "Discovery phase failed after all retries", errors=errors)
         return RoadmapPhaseResult("discovery", False, [], errors, MAX_RETRIES)
 
     def _build_context(self) -> str:
         """Build context string for the discovery agent."""
         return f"""
-**Project Index**: {self.project_index_file}
-**Output Directory**: {self.output_dir}
-**Output File**: {self.discovery_file}
+**项目索引文件**: {self.project_index_file}
+**输出目录**: {self.output_dir}
+**输出文件**: {self.discovery_file}
 
-IMPORTANT: This runs NON-INTERACTIVELY. Do NOT ask questions or wait for user input.
+重要：此阶段为非交互运行。不要提问，也不要等待用户输入。
 
-Your task:
-1. Analyze the project (read README, code structure, git history)
-2. Infer target audience, vision, and constraints from your analysis
-3. IMMEDIATELY create {self.discovery_file} with your findings
+你的任务：
+1. 分析项目（阅读 README、代码结构、git 历史）
+2. 基于分析推断目标用户、产品愿景与约束
+3. 立即创建 {self.discovery_file} 并写入你的结论
 
-Do NOT ask questions. Make educated inferences and create the file.
+不要提问。做出合理推断并创建文件。
 """
 
     def _validate_discovery(self, attempt: int) -> RoadmapPhaseResult | None:
@@ -189,9 +171,7 @@ Do NOT ask questions. Make educated inferences and create the file.
                     attempt=attempt + 1,
                 )
                 print_status("Created valid roadmap_discovery.json", "success")
-                return RoadmapPhaseResult(
-                    "discovery", True, [str(self.discovery_file)], [], attempt
-                )
+                return RoadmapPhaseResult("discovery", True, [str(self.discovery_file)], [], attempt)
             else:
                 debug_warning("roadmap_phase", f"Missing required fields: {missing}")
                 return None
@@ -247,9 +227,7 @@ class FeaturesPhase:
                 status = feature.get("status")
                 has_linked_spec = bool(feature.get("linked_spec_id"))
                 source = feature.get("source", {})
-                is_internal = (
-                    isinstance(source, dict) and source.get("provider") == "internal"
-                )
+                is_internal = isinstance(source, dict) and source.get("provider") == "internal"
 
                 if status in ("planned", "in_progress", "done"):
                     preserved.append(feature)
@@ -295,9 +273,7 @@ class FeaturesPhase:
             )
             return []
 
-    def _merge_features(
-        self, new_features: list[dict], preserved: list[dict]
-    ) -> list[dict]:
+    def _merge_features(self, new_features: list[dict], preserved: list[dict]) -> list[dict]:
         """Merge new AI-generated features with preserved features.
 
         Preserved features take priority - if a new feature has the same ID
@@ -317,9 +293,7 @@ class FeaturesPhase:
 
         preserved_ids = {f.get("id") for f in preserved if f.get("id")}
         # Build normalized title set for fallback deduplication
-        preserved_titles = {
-            f.get("title", "").strip().lower() for f in preserved if f.get("title")
-        }
+        preserved_titles = {f.get("title", "").strip().lower() for f in preserved if f.get("title")}
 
         # Start with all preserved features
         merged = list(preserved)
@@ -367,9 +341,7 @@ class FeaturesPhase:
                 "Discovery file not found - cannot generate features",
                 discovery_file=str(self.discovery_file),
             )
-            return RoadmapPhaseResult(
-                "features", False, [], ["Discovery file not found"], 0
-            )
+            return RoadmapPhaseResult("features", False, [], ["Discovery file not found"], 0)
 
         if self.roadmap_file.exists() and not self.refresh:
             debug("roadmap_phase", "roadmap.json already exists, skipping")
@@ -409,13 +381,9 @@ class FeaturesPhase:
                     "roadmap_phase",
                     f"Features attempt {attempt + 1} failed - file not created",
                 )
-                errors.append(
-                    f"Attempt {attempt + 1}: Agent did not create roadmap file"
-                )
+                errors.append(f"Attempt {attempt + 1}: Agent did not create roadmap file")
 
-        debug_error(
-            "roadmap_phase", "Features phase failed after all retries", errors=errors
-        )
+        debug_error("roadmap_phase", "Features phase failed after all retries", errors=errors)
         return RoadmapPhaseResult("features", False, [], errors, MAX_RETRIES)
 
     def _build_context(self) -> str:
@@ -433,35 +401,30 @@ class FeaturesPhase:
         preserved_section = ""
         if self._preserved_features:
             preserved_ids = [f.get("id", "unknown") for f in self._preserved_features]
-            preserved_titles = [
-                f.get("title", "Untitled") for f in self._preserved_features
-            ]
-            preserved_info = "\n".join(
-                f"  - {fid}: {title}"
-                for fid, title in zip(preserved_ids, preserved_titles)
-            )
+            preserved_titles = [f.get("title", "Untitled") for f in self._preserved_features]
+            preserved_info = "\n".join(f"  - {fid}: {title}" for fid, title in zip(preserved_ids, preserved_titles))
             preserved_section = f"""
-**EXISTING FEATURES TO PRESERVE** (DO NOT regenerate these):
-The following {len(self._preserved_features)} features already exist and will be preserved.
-Generate NEW features that complement these, do not duplicate them:
+**需要保留的既有功能**（不要重新生成这些）：
+下列 {len(self._preserved_features)} 个功能已存在并将被保留。
+请生成与之互补的“新功能”，不要重复它们：
 {preserved_info}
 
 """
 
         return f"""
-**Discovery File**: {self.discovery_file}
-**Project Index**: {self.project_index_file}
-**Output File**: {self.roadmap_file}
+**Discovery 文件**: {self.discovery_file}
+**项目索引文件**: {self.project_index_file}
+**输出文件**: {self.roadmap_file}
 {preserved_section}
-Based on the discovery data:
-1. Generate features that address user pain points
-2. Prioritize using MoSCoW framework
-3. Organize into phases
-4. Create milestones
-5. Map dependencies
-{"6. Do NOT generate features with the same IDs as preserved features listed above" if self._preserved_features else ""}
+基于 discovery 数据：
+1. 生成能解决用户痛点的功能
+2. 使用 MoSCoW 框架排序优先级
+3. 将功能组织到多个阶段
+4. 创建阶段内里程碑
+5. 梳理依赖关系
+{"6. 不要生成与上述保留功能相同的 ID" if self._preserved_features else ""}
 
-Output the complete roadmap to roadmap.json.
+将完整路线图写入 roadmap.json。
 """
 
     def _validate_features(self, attempt: int) -> RoadmapPhaseResult | None:
@@ -503,9 +466,7 @@ Output the complete roadmap to roadmap.json.
                 # Use the pre-loaded preserved features (loaded before agent ran)
                 if self._preserved_features:
                     new_features = data.get("features", [])
-                    merged_features = self._merge_features(
-                        new_features, self._preserved_features
-                    )
+                    merged_features = self._merge_features(new_features, self._preserved_features)
                     data["features"] = merged_features
 
                     # Write back the merged roadmap
@@ -543,14 +504,10 @@ Output the complete roadmap to roadmap.json.
                     feature_count=len(data.get("features", [])),
                 )
                 print_status("Created valid roadmap.json", "success")
-                return RoadmapPhaseResult(
-                    "features", True, [str(self.roadmap_file)], [], attempt
-                )
+                return RoadmapPhaseResult("features", True, [str(self.roadmap_file)], [], attempt)
             else:
                 if missing:
-                    debug_warning(
-                        "roadmap_phase", f"Missing required fields: {missing}"
-                    )
+                    debug_warning("roadmap_phase", f"Missing required fields: {missing}")
                 else:
                     debug_warning(
                         "roadmap_phase",

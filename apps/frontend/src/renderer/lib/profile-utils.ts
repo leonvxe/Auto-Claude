@@ -45,5 +45,5 @@ export function isValidApiKey(key: string): boolean {
     return false;
   }
 
-  return /^[a-zA-Z0-9\-_+.]+$/.test(trimmed);
+  return /^[a-zA-Z0-9\-_+.:]+$/.test(trimmed);
 }

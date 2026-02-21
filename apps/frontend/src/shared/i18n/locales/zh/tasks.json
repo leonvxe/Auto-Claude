@@ -349,5 +349,35 @@
   "referenceImages": {
     "title": "参考图片（可选）",
     "description": "添加视觉参考，如截图或设计，以帮助 AI 理解您的需求。"
+  },
+  "detail": {
+    "tabs": {
+      "overview": "概览",
+      "subtasks": "子任务 ({{count}})",
+      "logs": "日志"
+    },
+    "buttons": {
+      "recoverTask": "恢复任务",
+      "recovering": "恢复中...",
+      "resumeTask": "继续任务",
+      "loadingPlan": "加载计划中...",
+      "startTask": "开始任务",
+      "stopTask": "停止任务"
+    },
+    "badges": {
+      "stuck": "卡住",
+      "incomplete": "未完成"
+    },
+    "subtaskProgress": "{{completed}}/{{total}} 个子任务",
+    "close": "关闭",
+    "errors": {
+      "cannotResume": "无法继续任务",
+      "cannotResumeDescription": "加载实施计划失败。请重试或检查任务文件。",
+      "failedToDelete": "删除任务失败",
+      "failedToMerge": "合并更改失败",
+      "failedToDiscard": "丢弃更改失败",
+      "stagedFallback": "更改已暂存到主项目",
+      "unknownMergeError": "合并时发生未知错误"
+    }
   }
 }

@@ -44,52 +44,52 @@ from runners.roadmap import RoadmapOrchestrator
 
 
 def main():
-    """CLI entry point."""
+    """CLI 入口点。"""
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="AI-powered roadmap generation",
+        description="AI 驱动的路线图生成",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "--project",
         type=Path,
         default=Path.cwd(),
-        help="Project directory (default: current directory)",
+        help="项目目录（默认：当前目录）",
     )
     parser.add_argument(
         "--output",
         type=Path,
-        help="Output directory for roadmap files (default: project/auto-claude/roadmap)",
+        help="路线图文件的输出目录（默认：project/auto-claude/roadmap）",
     )
     parser.add_argument(
         "--model",
         type=str,
         default="sonnet",  # Changed from "opus" (fix #433)
-        help="Model to use (haiku, sonnet, opus, or full model ID)",
+        help="使用的模型（haiku, sonnet, opus 或完整模型 ID）",
     )
     parser.add_argument(
         "--thinking-level",
         type=str,
         default="medium",
-        help="Thinking level for extended reasoning (low, medium, high)",
+        help="扩展推理的思考级别（low, medium, high）",
     )
     parser.add_argument(
         "--refresh",
         action="store_true",
-        help="Force regeneration even if roadmap exists",
+        help="强制重新生成，即使路线图已存在",
     )
     parser.add_argument(
         "--competitor-analysis",
         action="store_true",
         dest="enable_competitor_analysis",
-        help="Enable competitor analysis phase",
+        help="启用竞品分析阶段",
     )
     parser.add_argument(
         "--refresh-competitor-analysis",
         action="store_true",
         dest="refresh_competitor_analysis",
-        help="Force refresh competitor analysis even if it exists (requires --competitor-analysis)",
+        help="强制刷新竞品分析，即使已存在（需要 --competitor-analysis）",
     )
 
     args = parser.parse_args()

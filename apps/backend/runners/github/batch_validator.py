@@ -49,50 +49,50 @@ class BatchValidationResult:
         }
 
 
-VALIDATION_PROMPT = """You are reviewing a batch of GitHub issues that were grouped together by semantic similarity.
-Your job is to validate whether these issues truly belong together for a SINGLE combined fix/PR.
+VALIDATION_PROMPT = """你正在审查一批通过语义相似性分组的 GitHub 问题。
+你的工作是验证这些问题是否真正属于一起，可以进行单一的合并修复/PR。
 
-Issues should be batched together ONLY if:
-1. They describe the SAME root cause or closely related symptoms
-2. They can realistically be fixed together in ONE pull request
-3. Fixing one would naturally address the others
-4. They affect the same component/area of the codebase
+问题应该仅在以下情况下一起批处理：
+1. 它们描述相同的根本原因或密切相关的症状
+2. 它们可以在一个拉取请求中一起修复
+3. 修复一个自然会解决其他问题
+4. 它们影响代码库的同一组件/区域
 
-Issues should NOT be batched together if:
-1. They are merely topically similar but have different root causes
-2. They require separate, unrelated fixes
-3. One is a feature request and another is a bug fix
-4. They affect completely different parts of the codebase
+问题不应该一起批处理，如果：
+1. 它们只是主题相似但有不同的根本原因
+2. 它们需要单独的、不相关的修复
+3. 一个是功能请求，另一个是错误修复
+4. 它们影响代码库完全不同的部分
 
-## Batch to Validate
+## 要验证的批次
 
-Batch ID: {batch_id}
-Primary Issue: #{primary_issue}
-Detected Themes: {themes}
+批次 ID：{batch_id}
+主要问题：#{primary_issue}
+检测到的主题：{themes}
 
-### Issues in this batch:
+### 此批次中的问题：
 
 {issues_formatted}
 
-## Your Task
+## 你的任务
 
-Analyze whether these issues truly belong together. Consider:
-- Do they share a common root cause?
-- Could a single PR reasonably fix all of them?
-- Are there any outliers that don't fit?
+分析这些问题是否真正属于一起。考虑：
+- 它们是否共享一个共同的根本原因？
+- 单个 PR 是否可以合理地修复所有这些问题？
+- 是否有任何不合适的异常值？
 
-Respond with a JSON object:
+以 JSON 对象响应：
 ```json
 {{
   "is_valid": true/false,
   "confidence": 0.0-1.0,
-  "reasoning": "Brief explanation of your decision",
+  "reasoning": "对你决定的简要解释",
   "suggested_splits": null or [[issue_numbers], [issue_numbers]] if invalid,
-  "common_theme": "Refined description of what ties valid issues together"
+  "common_theme": "对有效问题联系的精炼描述"
 }}
 ```
 
-Only output the JSON, no other text."""
+仅输出 JSON，不要其他文本。"""
 
 
 class BatchValidator:
@@ -154,19 +154,19 @@ class BatchValidator:
             return model
 
     def _format_issues(self, issues: list[dict[str, Any]]) -> str:
-        """Format issues for the prompt."""
+        """格式化问题用于提示词。"""
         formatted = []
         for issue in issues:
-            labels = ", ".join(issue.get("labels", [])) or "none"
-            body = issue.get("body", "")[:500]  # Truncate long bodies
+            labels = ", ".join(issue.get("labels", [])) or "无"
+            body = issue.get("body", "")[:500]  # 截断长内容
             if len(issue.get("body", "")) > 500:
                 body += "..."
 
             formatted.append(f"""
-**Issue #{issue["issue_number"]}**: {issue["title"]}
-- Labels: {labels}
-- Similarity to primary: {issue.get("similarity_to_primary", 1.0):.0%}
-- Body: {body}
+**问题 #{issue["issue_number"]}**：{issue["title"]}
+- 标签：{labels}
+- 与主要问题的相似度：{issue.get("similarity_to_primary", 1.0):.0%}
+- 内容：{body}
 """)
         return "\n---\n".join(formatted)
 
@@ -240,7 +240,7 @@ class BatchValidator:
                 client = create_simple_client(
                     agent_type="batch_validation",
                     model=self.model,
-                    system_prompt="You are an expert at analyzing GitHub issues and determining if they should be grouped together for a combined fix.",
+                    system_prompt="你是一位 GitHub 问题分析专家，擅长判断是否应该将问题组合在一起进行统一修复。",
                     cwd=self.project_dir,
                     max_thinking_tokens=self.thinking_budget,  # Extended thinking
                 )

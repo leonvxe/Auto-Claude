@@ -283,8 +283,8 @@ def _build_extraction_prompt(inputs: dict) -> str:
         base_prompt = prompt_file.read_text(encoding="utf-8")
     else:
         # Fallback if prompt file missing
-        base_prompt = """Extract structured insights from this coding session.
-Output ONLY valid JSON with: file_insights, patterns_discovered, gotchas_discovered, approach_outcome, recommendations"""
+        base_prompt = """从此编码会话中提取结构化的洞察。
+仅输出有效的 JSON，包含：file_insights、patterns_discovered、gotchas_discovered、approach_outcome、recommendations"""
 
     # Build session context
     session_context = f"""
@@ -314,7 +314,7 @@ Output ONLY valid JSON with: file_insights, patterns_discovered, gotchas_discove
 
 ---
 
-Now analyze this session and output ONLY the JSON object.
+现在分析此会话并仅输出 JSON 对象。
 """
 
     return base_prompt + session_context
@@ -377,8 +377,8 @@ async def run_insight_extraction(
             agent_type="insights",
             model=model,
             system_prompt=(
-                "You are an expert code analyst. You extract structured insights from coding sessions. "
-                "Always respond with valid JSON only, no markdown formatting or explanations."
+                "你是一位专家级代码分析师。你从编码会话中提取结构化的洞察。"
+                "始终仅以有效的 JSON 响应，不要 markdown 格式或解释。"
             ),
             cwd=Path(cwd) if cwd else None,
         )

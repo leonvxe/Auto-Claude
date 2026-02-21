@@ -10,9 +10,9 @@ interface LoadingMessageProps {
 }
 
 /**
- * Displays a loading indicator while workspace info is being fetched
+ * 显示加载指示器，正在获取工作区信息
  */
-export function LoadingMessage({ message = 'Loading workspace info...' }: LoadingMessageProps) {
+export function LoadingMessage({ message = '正在加载工作区信息...' }: LoadingMessageProps) {
   return (
     <div className="rounded-xl border border-border bg-secondary/30 p-4">
       <div className="flex items-center gap-2 text-muted-foreground">
@@ -29,7 +29,7 @@ interface NoWorkspaceMessageProps {
 }
 
 /**
- * Displays message when no workspace is found for the task
+ * 当任务没有找到工作区时显示消息
  */
 export function NoWorkspaceMessage({ task, onClose }: NoWorkspaceMessageProps) {
   const { t } = useTranslation(['tasks']);
@@ -82,12 +82,12 @@ export function NoWorkspaceMessage({ task, onClose }: NoWorkspaceMessageProps) {
     <div className="rounded-xl border border-border bg-secondary/30 p-4">
       <h3 className="font-medium text-sm text-foreground mb-2 flex items-center gap-2">
         <AlertCircle className="h-4 w-4 text-muted-foreground" />
-        {isPlanReview ? 'Human Review Required' : 'No Workspace Found'}
+        {isPlanReview ? '需要人工审核' : '未找到工作区'}
       </h3>
       <p className="text-sm text-muted-foreground mb-3">
         {isPlanReview
-          ? 'Human review required prior to coding. Review your spec.md for any necessary changes.'
-          : 'No isolated workspace was found for this task. The changes may have been made directly in your project.'}
+          ? '编码前需要人工审核。请查看你的 spec.md 进行必要的更改。'
+          : '未找到此任务的隔离工作区。更改可能已直接在你的项目中完成。'}
       </p>
 
       {/* Allow marking as done */}
@@ -102,12 +102,12 @@ export function NoWorkspaceMessage({ task, onClose }: NoWorkspaceMessageProps) {
           {isProceeding ? (
             <>
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Updating...
+              更新中...
             </>
           ) : (
             <>
               <Play className="h-4 w-4 mr-2" />
-              Proceed to Coding
+              开始编码
             </>
           )}
         </Button>
@@ -122,12 +122,12 @@ export function NoWorkspaceMessage({ task, onClose }: NoWorkspaceMessageProps) {
           {isMarkingDone ? (
             <>
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Updating...
+              更新中...
             </>
           ) : (
             <>
               <Check className="h-4 w-4 mr-2" />
-              Mark as Done
+              标记为完成
             </>
           )}
         </Button>
@@ -152,7 +152,7 @@ interface StagedInProjectMessageProps {
 }
 
 /**
- * Displays message when changes have already been staged in the main project
+ * 当更改已在主项目暂存时显示消息
  */
 export function StagedInProjectMessage({ task, projectPath, hasWorktree = false, onClose, onReviewAgain }: StagedInProjectMessageProps) {
   const [isDeleting, setIsDeleting] = useState(false);
@@ -171,7 +171,7 @@ export function StagedInProjectMessage({ task, projectPath, hasWorktree = false,
       const result = await window.electronAPI.discardWorktree(task.id, true);
 
       if (!result.success) {
-        setError(result.error || 'Failed to delete worktree');
+        setError(result.error || '删除工作区失败');
         return;
       }
 
@@ -179,7 +179,7 @@ export function StagedInProjectMessage({ task, projectPath, hasWorktree = false,
       const statusResult = await persistTaskStatus(task.id, 'done');
       if (!statusResult.success) {
         // Worktree is already deleted but status update failed - inform user of inconsistent state
-        setError('Worktree deleted but failed to update task status: ' + (statusResult.error || 'Unknown error'));
+        setError('工作区已删除但任务状态更新失败：' + (statusResult.error || '未知错误'));
         return;
       }
 
@@ -187,7 +187,7 @@ export function StagedInProjectMessage({ task, projectPath, hasWorktree = false,
       onClose?.();
     } catch (err) {
       console.error('Error deleting worktree:', err);
-      setError(err instanceof Error ? err.message : 'Failed to delete worktree');
+      setError(err instanceof Error ? err.message : '删除工作区失败');
     } finally {
       setIsDeleting(false);
     }
@@ -198,11 +198,15 @@ export function StagedInProjectMessage({ task, projectPath, hasWorktree = false,
     setError(null);
 
     try {
-      await persistTaskStatus(task.id, 'done');
+      const result = await persistTaskStatus(task.id, 'done', { keepWorktree: true });
+      if (!result.success) {
+        setError(result.error || '标记为完成失败');
+        return;
+      }
       onClose?.();
     } catch (err) {
       console.error('Error marking task as done:', err);
-      setError(err instanceof Error ? err.message : 'Failed to mark as done');
+      setError(err instanceof Error ? err.message : '标记为完成失败');
     } finally {
       setIsMarkingDone(false);
     }
@@ -219,7 +223,7 @@ export function StagedInProjectMessage({ task, projectPath, hasWorktree = false,
       const result = await window.electronAPI.clearStagedState(task.id);
 
       if (!result.success) {
-        setError(result.error || 'Failed to reset staged state');
+        setError(result.error || '重置暂存状态失败');
         return;
       }
 
@@ -227,7 +231,7 @@ export function StagedInProjectMessage({ task, projectPath, hasWorktree = false,
       onReviewAgain();
     } catch (err) {
       console.error('Error resetting staged state:', err);
-      setError(err instanceof Error ? err.message : 'Failed to reset staged state');
+      setError(err instanceof Error ? err.message : '重置暂存状态失败');
     } finally {
       setIsResetting(false);
     }
@@ -237,17 +241,17 @@ export function StagedInProjectMessage({ task, projectPath, hasWorktree = false,
     <div className="rounded-xl border border-success/30 bg-success/10 p-4">
       <h3 className="font-medium text-sm text-foreground mb-2 flex items-center gap-2">
         <GitMerge className="h-4 w-4 text-success" />
-        Changes Staged in Project
+        更改已在项目中暂存
       </h3>
       <p className="text-sm text-muted-foreground mb-3">
-        This task's changes have been staged in your main project{task.stagedAt ? ` on ${new Date(task.stagedAt).toLocaleDateString()}` : ''}.
+        此任务的更改已在你的主项目中暂存{task.stagedAt ? `，时间：${new Date(task.stagedAt).toLocaleDateString()}` : ''}。
       </p>
       <div className="bg-background/50 rounded-lg p-3 mb-3">
-        <p className="text-xs text-muted-foreground mb-2">Next steps:</p>
+        <p className="text-xs text-muted-foreground mb-2">后续步骤：</p>
         <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
-          <li>Review staged changes with <code className="bg-background px-1 rounded">git status</code> and <code className="bg-background px-1 rounded">git diff --staged</code></li>
-          <li>Commit when ready: <code className="bg-background px-1 rounded">git commit -m "your message"</code></li>
-          <li>Push to remote when satisfied</li>
+          <li>使用 <code className="bg-background px-1 rounded">git status</code> 和 <code className="bg-background px-1 rounded">git diff --staged</code> 查看暂存的更改</li>
+          <li>准备好后提交：<code className="bg-background px-1 rounded">git commit -m "你的提交信息"</code></li>
+          <li>满意后推送到远程仓库</li>
         </ol>
       </div>
 
@@ -266,12 +270,12 @@ export function StagedInProjectMessage({ task, projectPath, hasWorktree = false,
               {isDeleting ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Cleaning up...
+                  清理中...
                 </>
               ) : (
                 <>
                   <Check className="h-4 w-4 mr-2" />
-                  Delete Worktree & Mark Done
+                  删除工作区并标记完成
                 </>
               )}
             </Button>
@@ -286,12 +290,12 @@ export function StagedInProjectMessage({ task, projectPath, hasWorktree = false,
               {isMarkingDone ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Marking done...
+                  标记中...
                 </>
               ) : (
                 <>
                   <Check className="h-4 w-4 mr-2" />
-                  Mark as Done
+                  标记为完成
                 </>
               )}
             </Button>
@@ -312,12 +316,12 @@ export function StagedInProjectMessage({ task, projectPath, hasWorktree = false,
               {isMarkingDone ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Marking done...
+                  标记中...
                 </>
               ) : (
                 <>
                   <Check className="h-4 w-4 mr-2" />
-                  Mark Done Only
+                  仅标记完成
                 </>
               )}
             </Button>
@@ -335,12 +339,12 @@ export function StagedInProjectMessage({ task, projectPath, hasWorktree = false,
               {isResetting ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Resetting...
+                  重置中...
                 </>
               ) : (
                 <>
                   <RotateCcw className="h-4 w-4 mr-2" />
-                  Review Again
+                  重新审核
                 </>
               )}
             </Button>
@@ -353,7 +357,7 @@ export function StagedInProjectMessage({ task, projectPath, hasWorktree = false,
 
         {hasWorktree && (
           <p className="text-xs text-muted-foreground">
-            "Delete Worktree & Mark Done" cleans up the isolated workspace. "Mark Done Only" keeps it for reference.
+            "删除工作区并标记完成"会清理隔离的工作区。"仅标记完成"会保留它供参考。
           </p>
         )}
       </div>

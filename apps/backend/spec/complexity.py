@@ -314,9 +314,9 @@ class ComplexityAnalyzer:
             and signals["complex_keywords"] == 0
         ):
             reasons.append(
-                f"Single service, {estimated_files} file(s), no integrations"
+                f"单一服务，预计修改 {estimated_files} 个文件，无外部集成"
             )
-            return Complexity.SIMPLE, 0.9, "; ".join(reasons)
+            return Complexity.SIMPLE, 0.9, "；".join(reasons)
 
         # Strong indicators for COMPLEX
         if (
@@ -327,18 +327,18 @@ class ComplexityAnalyzer:
             or signals["complex_keywords"] >= 3
         ):
             reasons.append(
-                f"{len(integrations)} integrations, {estimated_services} services, {estimated_files} files"
+                f"{len(integrations)} 个外部集成，{estimated_services} 个服务，预计 {estimated_files} 个文件"
             )
             if infra_changes:
-                reasons.append("infrastructure changes detected")
-            return Complexity.COMPLEX, 0.85, "; ".join(reasons)
+                reasons.append("检测到基础设施变更")
+            return Complexity.COMPLEX, 0.85, "；".join(reasons)
 
         # Default to STANDARD
-        reasons.append(f"{estimated_files} files, {estimated_services} service(s)")
+        reasons.append(f"预计 {estimated_files} 个文件，{estimated_services} 个服务")
         if len(integrations) > 0:
-            reasons.append(f"{len(integrations)} integration(s)")
+            reasons.append(f"{len(integrations)} 个外部集成")
 
-        return Complexity.STANDARD, 0.75, "; ".join(reasons)
+        return Complexity.STANDARD, 0.75, "；".join(reasons)
 
 
 async def run_ai_complexity_assessment(
@@ -357,8 +357,8 @@ async def run_ai_complexity_assessment(
 
     # Prepare context for the AI
     context = f"""
-**Project Directory**: {spec_dir.parent.parent}
-**Spec Directory**: {spec_dir}
+**项目目录**: {spec_dir.parent.parent}
+**规格目录**: {spec_dir}
 """
 
     # Load requirements if available
@@ -367,28 +367,28 @@ async def run_ai_complexity_assessment(
         with open(requirements_file, encoding="utf-8") as f:
             req = json.load(f)
             context += f"""
-## Requirements (from user)
-**Task Description**: {req.get("task_description", "Not provided")}
-**Workflow Type**: {req.get("workflow_type", "Not specified")}
-**Services Involved**: {", ".join(req.get("services_involved", []))}
-**User Requirements**:
+## 需求（来自用户）
+**任务描述**: {req.get("task_description", "未提供")}
+**工作流类型**: {req.get("workflow_type", "未指定")}
+**涉及服务**: {", ".join(req.get("services_involved", []))}
+**用户需求**:
 {chr(10).join(f"- {r}" for r in req.get("user_requirements", []))}
-**Acceptance Criteria**:
+**验收标准**:
 {chr(10).join(f"- {c}" for c in req.get("acceptance_criteria", []))}
-**Constraints**:
+**约束条件**:
 {chr(10).join(f"- {c}" for c in req.get("constraints", []))}
 """
     else:
-        context += f"\n**Task Description**: {task_description or 'Not provided'}\n"
+        context += f"\n**任务描述**: {task_description or '未提供'}\n"
 
     # Add project index if available
     auto_build_index = spec_dir.parent.parent / "project_index.json"
     if auto_build_index.exists():
-        context += f"\n**Project Index**: Available at {auto_build_index}\n"
+        context += f"\n**项目索引**: 位于 {auto_build_index}\n"
 
     # Point to requirements file for detailed reading
     if requirements_file.exists():
-        context += f"\n**Requirements File**: {requirements_file} (read this for full details)\n"
+        context += f"\n**需求文件**: {requirements_file}（读取此文件获取完整详情）\n"
 
     try:
         success, output = await run_agent_fn(
@@ -410,7 +410,7 @@ async def run_ai_complexity_assessment(
             return ComplexityAssessment(
                 complexity=complexity,
                 confidence=data.get("confidence", 0.75),
-                reasoning=data.get("reasoning", "AI assessment"),
+                reasoning=data.get("reasoning", "AI 评估"),
                 signals=data.get("analysis", {}),
                 estimated_files=data.get("analysis", {})
                 .get("scope", {})

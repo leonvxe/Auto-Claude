@@ -1,0 +1,2978 @@
+{
+  "model": "claude-sonnet-4-5-20250929",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "<system-reminder>\nThe following skills are availab... <Truncated in logs> ...das/numpy data processing, etc.\n</system-reminder>"
+        },
+        {
+          "type": "text",
+          "text": "<system-reminder>\nAs you answer the user's questio... <Truncated in logs> ... highly relevant to your task.\n</system-reminder>\n"
+        },
+        {
+          "type": "text",
+          "text": "Previous conversation:\n\nUser: 12\n\nAssistant: API E... <Truncated in logs> ...lease try a shorter query.\n\n\nCurrent question: 123",
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        }
+      ]
+    }
+  ],
+  "system": [
+    {
+      "type": "text",
+      "text": "x-anthropic-billing-header: cc_version=2.1.49.7ea; cc_entrypoint=sdk-py; cch=e946c;"
+    },
+    {
+      "type": "text",
+      "text": "You are a Claude agent, built on Anthropic's Claude Agent SDK.",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "type": "text",
+      "text": "You are an AI assistant helping developers underst... <Truncated in logs> ...lanations.\nKeep responses concise but informative.",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "Task",
+      "description": "Launch a new agent to handle complex, multi-step t... <Truncated in logs> ...o launch the greeting-responder agent\"\n</example>\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "description": {
+            "description": "A short (3-5 word) description of the task",
+            "type": "string"
+          },
+          "prompt": {
+            "description": "The task for the agent to perform",
+            "type": "string"
+          },
+          "subagent_type": {
+            "description": "The type of specialized agent to use for this task",
+            "type": "string"
+          },
+          "model": {
+            "description": "Optional model to use for this agent. If not speci... <Truncated in logs> ...traightforward tasks to minimize cost and latency.",
+            "type": "string",
+            "enum": [
+              "sonnet",
+              "opus",
+              "haiku"
+            ]
+          },
+          "resume": {
+            "description": "Optional agent ID to resume from. If provided, the agent will continue from the previous execution transcript.",
+            "type": "string"
+          },
+          "run_in_background": {
+            "description": "Set to true to run this agent in the background. T... <Truncated in logs> ...h - use Read tool or Bash tail to check on output.",
+            "type": "boolean"
+          },
+          "max_turns": {
+            "description": "Maximum number of agentic turns (API round-trips) before stopping. Used internally for warmup.",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "description",
+          "prompt",
+          "subagent_type"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "TaskOutput",
+      "description": "- Retrieves output from a running or completed tas... <Truncated in logs> ...ckground shells, async agents, and remote sessions",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "description": "The task ID to get output from",
+            "type": "string"
+          },
+          "block": {
+            "description": "Whether to wait for completion",
+            "default": true,
+            "type": "boolean"
+          },
+          "timeout": {
+            "description": "Max wait time in ms",
+            "default": 30000,
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600000
+          }
+        },
+        "required": [
+          "task_id",
+          "block",
+          "timeout"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "Bash",
+      "description": "Executes a given bash command with optional timeou... <Truncated in logs> ...Github PR: gh api repos/foo/bar/pulls/123/comments",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "command": {
+            "description": "The command to execute",
+            "type": "string"
+          },
+          "timeout": {
+            "description": "Optional timeout in milliseconds (max 600000)",
+            "type": "number"
+          },
+          "description": {
+            "description": "Clear, concise description of what this command do... <Truncated in logs> ...tch JSON from URL and extract data array elements\"",
+            "type": "string"
+          },
+          "run_in_background": {
+            "description": "Set to true to run this command in the background. Use TaskOutput to read the output later.",
+            "type": "boolean"
+          },
+          "dangerouslyDisableSandbox": {
+            "description": "Set this to true to dangerously override sandbox mode and run commands without sandboxing.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "Glob",
+      "description": "- Fast file pattern matching tool that works with ... <Truncated in logs> ...arches in parallel if they are potentially useful.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "description": "The glob pattern to match files against",
+            "type": "string"
+          },
+          "path": {
+            "description": "The directory to search in. If not specified, the ... <Truncated in logs> ...avior. Must be a valid directory path if provided.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "Grep",
+      "description": "A powerful search tool built on ripgrep\n\n  Usage:\n... <Truncated in logs> ...e `struct \\{[\\s\\S]*?field`, use `multiline: true`\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "description": "The regular expression pattern to search for in file contents",
+            "type": "string"
+          },
+          "path": {
+            "description": "File or directory to search in (rg PATH). Defaults to current working directory.",
+            "type": "string"
+          },
+          "glob": {
+            "description": "Glob pattern to filter files (e.g. \"*.js\", \"*.{ts,tsx}\") - maps to rg --glob",
+            "type": "string"
+          },
+          "output_mode": {
+            "description": "Output mode: \"content\" shows matching lines (suppo... <Truncated in logs> ...rts head_limit). Defaults to \"files_with_matches\".",
+            "type": "string",
+            "enum": [
+              "content",
+              "files_with_matches",
+              "count"
+            ]
+          },
+          "-B": {
+            "description": "Number of lines to show before each match (rg -B). Requires output_mode: \"content\", ignored otherwise.",
+            "type": "number"
+          },
+          "-A": {
+            "description": "Number of lines to show after each match (rg -A). Requires output_mode: \"content\", ignored otherwise.",
+            "type": "number"
+          },
+          "-C": {
+            "description": "Alias for context.",
+            "type": "number"
+          },
+          "context": {
+            "description": "Number of lines to show before and after each match (rg -C). Requires output_mode: \"content\", ignored otherwise.",
+            "type": "number"
+          },
+          "-n": {
+            "description": "Show line numbers in output (rg -n). Requires output_mode: \"content\", ignored otherwise. Defaults to true.",
+            "type": "boolean"
+          },
+          "-i": {
+            "description": "Case insensitive search (rg -i)",
+            "type": "boolean"
+          },
+          "type": {
+            "description": "File type to search (rg --type). Common types: js,... <Truncated in logs> ...re efficient than include for standard file types.",
+            "type": "string"
+          },
+          "head_limit": {
+            "description": "Limit output to first N lines/entries, equivalent ... <Truncated in logs> ...(limits count entries). Defaults to 0 (unlimited).",
+            "type": "number"
+          },
+          "offset": {
+            "description": "Skip first N lines/entries before applying head_li... <Truncated in logs> ...-N\". Works across all output modes. Defaults to 0.",
+            "type": "number"
+          },
+          "multiline": {
+            "description": "Enable multiline mode where . matches newlines and patterns can span lines (rg -U --multiline-dotall). Default: false.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pattern"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ExitPlanMode",
+      "description": "Use this tool when you are in plan mode and have f... <Truncated in logs> ...xit plan mode tool after clarifying the approach.\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "allowedPrompts": {
+            "description": "Prompt-based permissions needed to implement the p... <Truncated in logs> ...tegories of actions rather than specific commands.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "description": "The tool this prompt applies to",
+                  "type": "string",
+                  "enum": [
+                    "Bash"
+                  ]
+                },
+                "prompt": {
+                  "description": "Semantic description of the action, e.g. \"run tests\", \"install dependencies\"",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tool",
+                "prompt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "pushToRemote": {
+            "description": "Whether to push the plan to a remote Claude.ai session",
+            "type": "boolean"
+          },
+          "remoteSessionId": {
+            "description": "The remote session ID if pushed to remote",
+            "type": "string"
+          },
+          "remoteSessionUrl": {
+            "description": "The remote session URL if pushed to remote",
+            "type": "string"
+          },
+          "remoteSessionTitle": {
+            "description": "The remote session title if pushed to remote",
+            "type": "string"
+          }
+        },
+        "additionalProperties": {}
+      }
+    },
+    {
+      "name": "Read",
+      "description": "Reads a file from the local filesystem. You can ac... <Truncated in logs> ...system reminder warning in place of file contents.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "description": "The absolute path to the file to read",
+            "type": "string"
+          },
+          "offset": {
+            "description": "The line number to start reading from. Only provide if the file is too large to read at once",
+            "type": "number"
+          },
+          "limit": {
+            "description": "The number of lines to read. Only provide if the file is too large to read at once.",
+            "type": "number"
+          },
+          "pages": {
+            "description": "Page range for PDF files (e.g., \"1-5\", \"3\", \"10-20\"). Only applicable to PDF files. Maximum 20 pages per request.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "Edit",
+      "description": "Performs exact string replacements in files.\n\nUsag... <Truncated in logs> ...ful if you want to rename a variable for instance.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "description": "The absolute path to the file to modify",
+            "type": "string"
+          },
+          "old_string": {
+            "description": "The text to replace",
+            "type": "string"
+          },
+          "new_string": {
+            "description": "The text to replace it with (must be different from old_string)",
+            "type": "string"
+          },
+          "replace_all": {
+            "description": "Replace all occurrences of old_string (default false)",
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "file_path",
+          "old_string",
+          "new_string"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "Write",
+      "description": "Writes a file to the local filesystem.\n\nUsage:\n- T... <Truncated in logs> ...ts it. Avoid writing emojis to files unless asked.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "description": "The absolute path to the file to write (must be absolute, not relative)",
+            "type": "string"
+          },
+          "content": {
+            "description": "The content to write to the file",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "NotebookEdit",
+      "description": "Completely replaces the contents of a specific cel... <Truncated in logs> ...te the cell at the index specified by cell_number.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "notebook_path": {
+            "description": "The absolute path to the Jupyter notebook file to edit (must be absolute, not relative)",
+            "type": "string"
+          },
+          "cell_id": {
+            "description": "The ID of the cell to edit. When inserting a new c... <Truncated in logs> ...ith this ID, or at the beginning if not specified.",
+            "type": "string"
+          },
+          "new_source": {
+            "description": "The new source for the cell",
+            "type": "string"
+          },
+          "cell_type": {
+            "description": "The type of the cell (code or markdown). If not sp... <Truncated in logs> ...type. If using edit_mode=insert, this is required.",
+            "type": "string",
+            "enum": [
+              "code",
+              "markdown"
+            ]
+          },
+          "edit_mode": {
+            "description": "The type of edit to make (replace, insert, delete). Defaults to replace.",
+            "type": "string",
+            "enum": [
+              "replace",
+              "insert",
+              "delete"
+            ]
+          }
+        },
+        "required": [
+          "notebook_path",
+          "new_source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "WebFetch",
+      "description": "IMPORTANT: WebFetch WILL FAIL for authenticated or... <Truncated in logs> ...nstead (e.g., gh pr view, gh issue view, gh api).\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "url": {
+            "description": "The URL to fetch content from",
+            "type": "string",
+            "format": "uri"
+          },
+          "prompt": {
+            "description": "The prompt to run on the fetched content",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "prompt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "TodoWrite",
+      "description": "Use this tool to create and manage a structured ta... <Truncated in logs> ...sures you complete all requirements successfully.\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "todos": {
+            "description": "The updated todo list",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "in_progress",
+                    "completed"
+                  ]
+                },
+                "activeForm": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "content",
+                "status",
+                "activeForm"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "todos"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "WebSearch",
+      "description": "\n- Allows Claude to search the web and use the res... <Truncated in logs> ...cumentation\" with the current year, NOT last year\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "The search query to use",
+            "type": "string",
+            "minLength": 2
+          },
+          "allowed_domains": {
+            "description": "Only include search results from these domains",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "blocked_domains": {
+            "description": "Never include search results from these domains",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "TaskStop",
+      "description": "\n- Stops a running background task by its ID\n- Tak... <Truncated in logs> ...ol when you need to terminate a long-running task\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "description": "The ID of the background task to stop",
+            "type": "string"
+          },
+          "shell_id": {
+            "description": "Deprecated: use task_id instead",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "AskUserQuestion",
+      "description": "Use this tool when you need to ask the user questi... <Truncated in logs> ...you need plan approval, use ExitPlanMode instead.\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "questions": {
+            "description": "Questions to ask the user (1-4 questions)",
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "description": "The complete question to ask the user. Should be c... <Truncated in logs> ...ngly, e.g. \"Which features do you want to enable?\"",
+                  "type": "string"
+                },
+                "header": {
+                  "description": "Very short label displayed as a chip/tag (max 12 chars). Examples: \"Auth method\", \"Library\", \"Approach\".",
+                  "type": "string"
+                },
+                "options": {
+                  "description": "The available choices for this question. Must have... <Truncated in logs> ...ther' option, that will be provided automatically.",
+                  "minItems": 2,
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "description": "The display text for this option that the user wil... <Truncated in logs> ...ncise (1-5 words) and clearly describe the choice.",
+                        "type": "string"
+                      },
+                      "description": {
+                        "description": "Explanation of what this option means or what will... <Truncated in logs> ...roviding context about trade-offs or implications.",
+                        "type": "string"
+                      },
+                      "markdown": {
+                        "description": "Optional preview content shown in a monospace box ... <Truncated in logs> ...e options. Supports multi-line text with newlines.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "description"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "multiSelect": {
+                  "description": "Set to true to allow the user to select multiple o... <Truncated in logs> ... one. Use when choices are not mutually exclusive.",
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "question",
+                "header",
+                "options",
+                "multiSelect"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "answers": {
+            "description": "User answers collected by the permission component",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "annotations": {
+            "description": "Optional per-question annotations from the user (e.g., notes on preview selections). Keyed by question text.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "markdown": {
+                  "description": "The markdown preview content of the selected option, if the question used previews.",
+                  "type": "string"
+                },
+                "notes": {
+                  "description": "Free-text notes the user added to their selection.",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "metadata": {
+            "description": "Optional metadata for tracking and analytics purposes. Not displayed to user.",
+            "type": "object",
+            "properties": {
+              "source": {
+                "description": "Optional identifier for the source of this questio... <Truncated in logs> ...r /remember command). Used for analytics tracking.",
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "questions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "Skill",
+      "description": "Execute a skill within the main conversation\n\nWhen... <Truncated in logs> ...tions directly instead of calling this tool again\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "skill": {
+            "description": "The skill name. E.g., \"commit\", \"review-pr\", or \"pdf\"",
+            "type": "string"
+          },
+          "args": {
+            "description": "Optional arguments for the skill",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "EnterPlanMode",
+      "description": "Use this tool proactively when you're about to sta... <Truncated in logs> ...re significant changes are made to their codebase\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "metadata": {
+    "user_id": "user_b44c9796c49ba40d42089c55b562ecc064e2dd7f4949a... <Truncated in logs> ...ount__session_68fbd964-7843-4866-be8d-6953597ab8c7"
+  },
+  "max_tokens": 32000,
+  "thinking": {
+    "budget_tokens": 4096,
+    "type": "enabled"
+  },
+  "stream": true
+}
+[2026-02-21 21:07:54][INFO][mistralai/ministral-3-3b] Running Anthropic messages API on conversation with 2 messages.
+[2026-02-21 21:07:54][WARN][mistralai/ministral-3-3b] No valid custom reasoning fields found in model 'mistralai/ministral-3-3b'. Reasoning setting 'on' cannot be converted to any custom KVs.
+[2026-02-21 21:07:54][INFO][mistralai/ministral-3-3b] Streaming Anthropic response...
+[2026-02-21 21:07:54][DEBUG] LlamaV4::predict slot selection: session_id=<empty> server-selected (LCP/LRU)
+[SamplingSwitch] Warning: Config for switch 'mistralV13ToolsSamplingSwitch' has no end strings defined. Switch will only deactivate on an end-of-generation token.
+[2026-02-21 21:07:55][DEBUG] slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = 58505958
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 512 | processing task, is_child = 0
+slot update_slots: id  0 | task 512 | new prompt, n_ctx_slot = 135168, n_keep = 15376, task.n_tokens = 15376
+slot update_slots: id  0 | task 512 | cache reuse is not supported - ignoring n_cache_reuse = 256
+slot update_slots: id  0 | task 512 | n_tokens = 0, memory_seq_rm [0, end)
+slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 512, batch.n_tokens = 512, progress = 0.033299
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 512, memory_seq_rm [512, end)
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 1024, batch.n_tokens = 512, progress = 0.066597
+[2026-02-21 21:07:55][INFO][mistralai/ministral-3-3b] Prompt processing progress: 0.0%
+[2026-02-21 21:07:55][INFO][mistralai/ministral-3-3b] Prompt processing progress: 3.3%
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 1024, memory_seq_rm [1024, end)
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 1536, batch.n_tokens = 512, progress = 0.099896
+[2026-02-21 21:07:55][INFO][mistralai/ministral-3-3b] Prompt processing progress: 6.7%
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 1536, memory_seq_rm [1536, end)
+slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 2048, batch.n_tokens = 512, progress = 0.133195
+[2026-02-21 21:07:55][INFO][mistralai/ministral-3-3b] Prompt processing progress: 10.0%
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 2048, memory_seq_rm [2048, end)
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 2560, batch.n_tokens = 512, progress = 0.166493
+[2026-02-21 21:07:55][INFO][mistralai/ministral-3-3b] Prompt processing progress: 13.3%
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 2560, memory_seq_rm [2560, end)
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 3072, batch.n_tokens = 512, progress = 0.199792
+[2026-02-21 21:07:55][INFO][mistralai/ministral-3-3b] Prompt processing progress: 16.6%
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 3072, memory_seq_rm [3072, end)
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 3584, batch.n_tokens = 512, progress = 0.233091
+[2026-02-21 21:07:55][INFO][mistralai/ministral-3-3b] Prompt processing progress: 20.0%
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 3584, memory_seq_rm [3584, end)
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 4096, batch.n_tokens = 512, progress = 0.266389
+[2026-02-21 21:07:55][INFO][mistralai/ministral-3-3b] Prompt processing progress: 23.3%
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 4096, memory_seq_rm [4096, end)
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 4608, batch.n_tokens = 512, progress = 0.299688
+[2026-02-21 21:07:55][INFO][mistralai/ministral-3-3b] Prompt processing progress: 26.6%
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 4608, memory_seq_rm [4608, end)
+[2026-02-21 21:07:55][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 5120, batch.n_tokens = 512, progress = 0.332986
+[2026-02-21 21:07:55][INFO][mistralai/ministral-3-3b] Prompt processing progress: 30.0%
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 5120, memory_seq_rm [5120, end)
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 5632, batch.n_tokens = 512, progress = 0.366285
+[2026-02-21 21:07:56][INFO][mistralai/ministral-3-3b] Prompt processing progress: 33.3%
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 5632, memory_seq_rm [5632, end)
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 6144, batch.n_tokens = 512, progress = 0.399584
+[2026-02-21 21:07:56][INFO][mistralai/ministral-3-3b] Prompt processing progress: 36.6%
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 6144, memory_seq_rm [6144, end)
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 6656, batch.n_tokens = 512, progress = 0.432882
+[2026-02-21 21:07:56][INFO][mistralai/ministral-3-3b] Prompt processing progress: 40.0%
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 6656, memory_seq_rm [6656, end)
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 7168, batch.n_tokens = 512, progress = 0.466181
+[2026-02-21 21:07:56][INFO][mistralai/ministral-3-3b] Prompt processing progress: 43.3%
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 7168, memory_seq_rm [7168, end)
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 7680, batch.n_tokens = 512, progress = 0.499480
+[2026-02-21 21:07:56][INFO][mistralai/ministral-3-3b] Prompt processing progress: 46.6%
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 7680, memory_seq_rm [7680, end)
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 8192, batch.n_tokens = 512, progress = 0.532778
+[2026-02-21 21:07:56][INFO][mistralai/ministral-3-3b] Prompt processing progress: 49.9%
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 8192, memory_seq_rm [8192, end)
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 8704, batch.n_tokens = 512, progress = 0.566077
+[2026-02-21 21:07:56][INFO][mistralai/ministral-3-3b] Prompt processing progress: 53.3%
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 8704, memory_seq_rm [8704, end)
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 9216, batch.n_tokens = 512, progress = 0.599376
+[2026-02-21 21:07:56][INFO][mistralai/ministral-3-3b] Prompt processing progress: 56.6%
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 9216, memory_seq_rm [9216, end)
+[2026-02-21 21:07:56][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 9728, batch.n_tokens = 512, progress = 0.632674
+[2026-02-21 21:07:57][INFO][mistralai/ministral-3-3b] Prompt processing progress: 59.9%
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 9728, memory_seq_rm [9728, end)
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 10240, batch.n_tokens = 512, progress = 0.665973
+[2026-02-21 21:07:57][INFO][mistralai/ministral-3-3b] Prompt processing progress: 63.3%
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 10240, memory_seq_rm [10240, end)
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 10752, batch.n_tokens = 512, progress = 0.699272
+[2026-02-21 21:07:57][INFO][mistralai/ministral-3-3b] Prompt processing progress: 66.6%
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 10752, memory_seq_rm [10752, end)
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 11264, batch.n_tokens = 512, progress = 0.732570
+[2026-02-21 21:07:57][INFO][mistralai/ministral-3-3b] Prompt processing progress: 69.9%
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 11264, memory_seq_rm [11264, end)
+slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 11776, batch.n_tokens = 512, progress = 0.765869
+[2026-02-21 21:07:57][INFO][mistralai/ministral-3-3b] Prompt processing progress: 73.3%
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 11776, memory_seq_rm [11776, end)
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 12288, batch.n_tokens = 512, progress = 0.799168
+[2026-02-21 21:07:57][INFO][mistralai/ministral-3-3b] Prompt processing progress: 76.6%
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 12288, memory_seq_rm [12288, end)
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 12800, batch.n_tokens = 512, progress = 0.832466
+[2026-02-21 21:07:57][INFO][mistralai/ministral-3-3b] Prompt processing progress: 79.9%
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 12800, memory_seq_rm [12800, end)
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 13312, batch.n_tokens = 512, progress = 0.865765
+[2026-02-21 21:07:57][INFO][mistralai/ministral-3-3b] Prompt processing progress: 83.2%
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 13312, memory_seq_rm [13312, end)
+[2026-02-21 21:07:57][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 13824, batch.n_tokens = 512, progress = 0.899063
+[2026-02-21 21:07:57][INFO][mistralai/ministral-3-3b] Prompt processing progress: 86.6%
+[2026-02-21 21:07:58][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 13824, memory_seq_rm [13824, end)
+[2026-02-21 21:07:58][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 14336, batch.n_tokens = 512, progress = 0.932362
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Prompt processing progress: 89.9%
+[2026-02-21 21:07:58][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 14336, memory_seq_rm [14336, end)
+[2026-02-21 21:07:58][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 14848, batch.n_tokens = 512, progress = 0.965661
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Prompt processing progress: 93.2%
+[2026-02-21 21:07:58][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 14848, memory_seq_rm [14848, end)
+[2026-02-21 21:07:58][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 15360, batch.n_tokens = 512, progress = 0.998959
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Prompt processing progress: 96.6%
+[2026-02-21 21:07:58][DEBUG] slot update_slots: id  0 | task 512 | n_tokens = 15360, memory_seq_rm [15360, end)
+[2026-02-21 21:07:58][DEBUG] slot update_slots: id  0 | task 512 | prompt processing progress, n_tokens = 15376, batch.n_tokens = 16, progress = 1.000000
+slot update_slots: id  0 | task 512 | prompt done, n_tokens = 15376, batch.n_tokens = 16
+[2026-02-21 21:07:58][DEBUG] slot init_sampler: id  0 | task 512 | init sampler, took 2.82 ms, tokens: text = 15376, total = 15376
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Prompt processing progress: 99.9%
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Prompt processing progress: 100.0%
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "message_start",
+  "message": {
+    "id": "msg_pa5n8isiqkcdifktb6o5e4",
+    "type": "message",
+    "role": "assistant",
+    "content": [],
+    "model": "mistralai/ministral-3-3b",
+    "stop_reason": null,
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": 15376,
+      "output_tokens": 0,
+      "cache_read_input_tokens": 0
+    }
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_start",
+  "index": 0,
+  "content_block": {
+    "type": "text",
+    "text": ""
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "It"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " seems"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " like"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " you"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "'re"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " asking"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " about"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " something"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " labeled"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " as"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " \""
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "1"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "2"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "3"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": ",\""
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " but"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " there"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "'s"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " no"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " specific"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " context"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " or"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " details"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " provided"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " in"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " the"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " conversation"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " so"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " far"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " to"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " clarify"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " what"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " you"
+  }
+}
+[2026-02-21 21:07:58][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "'d"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " like"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " help"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " with"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "."
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " Could"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " you"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " clarify"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": ":\n\n"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "-"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " What"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " is"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " the"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " task"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " or"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " feature"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " related"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " to"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " \""
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "1"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "2"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "3"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "\""
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "?\n"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "-"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " Are"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " you"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " referring"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " to"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " a"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " code"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "base"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " element"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": ","
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " a"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " specific"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " file"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": ","
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " or"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " a"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " design"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " decision"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "?\n"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "-"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " Should"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " I"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " explore"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " the"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " project"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " structure"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " for"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " anything"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " labeled"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " \""
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "1"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "2"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "3"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "\"?"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " ("
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "e"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": ".g"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": ".,"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " files"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": ","
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " tasks"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": ","
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " or"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " references"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": ")\n\n"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "If"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " this"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " is"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " part"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " of"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " a"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " broader"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " discussion"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " about"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " the"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " project"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": ","
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " let"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " me"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " know"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " so"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " I"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " can"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " investigate"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " further"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "!"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " For"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " now"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": ","
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " I"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "’ll"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " assume"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " you"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "’re"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " asking"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " about"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " exploring"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " related"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " code"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " elements"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " in"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " the"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " project"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "."
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " Would"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " you"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " like"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " to"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " search"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " for"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " files"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " or"
+  }
+}
+[2026-02-21 21:07:59][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " patterns"
+  }
+}
+[2026-02-21 21:07:59][DEBUG] slot print_timing: id  0 | task 512 | 
+prompt eval time =    3622.67 ms / 15376 tokens (    0.24 ms per token,  4244.38 tokens per second)
+       eval time =    1324.99 ms /   158 tokens (    8.39 ms per token,   119.25 tokens per second)
+      total time =    4947.66 ms / 15534 tokens
+[2026-02-21 21:07:59][DEBUG] slot      release: id  0 | task 512 | stop processing: n_tokens = 15533, truncated = 0
+srv  update_slots: all slots are idle
+[2026-02-21 21:08:00][DEBUG] LlamaV4: server assigned slot 0 to task 512
+[2026-02-21 21:08:00][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " associated"
+  }
+}
+[2026-02-21 21:08:00][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " with"
+  }
+}
+[2026-02-21 21:08:00][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": " \""
+  }
+}
+[2026-02-21 21:08:00][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "1"
+  }
+}
+[2026-02-21 21:08:00][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "2"
+  }
+}
+[2026-02-21 21:08:00][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "3"
+  }
+}
+[2026-02-21 21:08:00][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "\"?"
+  }
+}
+[2026-02-21 21:08:00][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_stop",
+  "index": 0
+}
+[2026-02-21 21:08:00][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "message_delta",
+  "delta": {
+    "stop_reason": "end_turn",
+    "stop_sequence": null
+  },
+  "usage": {
+    "input_tokens": 15376,
+    "output_tokens": 158,
+    "cache_read_input_tokens": 0
+  }
+}
+[2026-02-21 21:08:00][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "message_stop"
+}
+[2026-02-21 21:08:00][INFO][mistralai/ministral-3-3b] Finished streaming Anthropic response
+[2026-02-21 21:09:11][DEBUG] Received request: POST to /v1/messages with body {
+  "model": "claude-haiku-4-5",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "<system-reminder>\nThe following skills are availab... <Truncated in logs> ...das/numpy data processing, etc.\n</system-reminder>"
+        },
+        {
+          "type": "text",
+          "text": "<system-reminder>\nAs you answer the user's questio... <Truncated in logs> ... highly relevant to your task.\n</system-reminder>\n"
+        },
+        {
+          "type": "text",
+          "text": "Generate a short, concise task title (3-7 words) f... <Truncated in logs> ...othing else.\n\nDescription:\n创建一个颜色天马行空的html\n\nTitle:",
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        }
+      ]
+    }
+  ],
+  "system": [
+    {
+      "type": "text",
+      "text": "x-anthropic-billing-header: cc_version=2.1.49.7ea; cc_entrypoint=sdk-py; cch=fbcfb;"
+    },
+    {
+      "type": "text",
+      "text": "You are a Claude agent, built on Anthropic's Claude Agent SDK.",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "type": "text",
+      "text": "You generate short, concise task titles (3-7 words... <Truncated in logs> ...hing else. No quotes, no explanation, no preamble.",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "Task",
+      "description": "Launch a new agent to handle complex, multi-step t... <Truncated in logs> ...o launch the greeting-responder agent\"\n</example>\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "description": {
+            "description": "A short (3-5 word) description of the task",
+            "type": "string"
+          },
+          "prompt": {
+            "description": "The task for the agent to perform",
+            "type": "string"
+          },
+          "subagent_type": {
+            "description": "The type of specialized agent to use for this task",
+            "type": "string"
+          },
+          "model": {
+            "description": "Optional model to use for this agent. If not speci... <Truncated in logs> ...traightforward tasks to minimize cost and latency.",
+            "type": "string",
+            "enum": [
+              "sonnet",
+              "opus",
+              "haiku"
+            ]
+          },
+          "resume": {
+            "description": "Optional agent ID to resume from. If provided, the agent will continue from the previous execution transcript.",
+            "type": "string"
+          },
+          "run_in_background": {
+            "description": "Set to true to run this agent in the background. T... <Truncated in logs> ...h - use Read tool or Bash tail to check on output.",
+            "type": "boolean"
+          },
+          "max_turns": {
+            "description": "Maximum number of agentic turns (API round-trips) before stopping. Used internally for warmup.",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "description",
+          "prompt",
+          "subagent_type"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "TaskOutput",
+      "description": "- Retrieves output from a running or completed tas... <Truncated in logs> ...ckground shells, async agents, and remote sessions",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "description": "The task ID to get output from",
+            "type": "string"
+          },
+          "block": {
+            "description": "Whether to wait for completion",
+            "default": true,
+            "type": "boolean"
+          },
+          "timeout": {
+            "description": "Max wait time in ms",
+            "default": 30000,
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600000
+          }
+        },
+        "required": [
+          "task_id",
+          "block",
+          "timeout"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "Bash",
+      "description": "Executes a given bash command with optional timeou... <Truncated in logs> ...Github PR: gh api repos/foo/bar/pulls/123/comments",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "command": {
+            "description": "The command to execute",
+            "type": "string"
+          },
+          "timeout": {
+            "description": "Optional timeout in milliseconds (max 600000)",
+            "type": "number"
+          },
+          "description": {
+            "description": "Clear, concise description of what this command do... <Truncated in logs> ...tch JSON from URL and extract data array elements\"",
+            "type": "string"
+          },
+          "run_in_background": {
+            "description": "Set to true to run this command in the background. Use TaskOutput to read the output later.",
+            "type": "boolean"
+          },
+          "dangerouslyDisableSandbox": {
+            "description": "Set this to true to dangerously override sandbox mode and run commands without sandboxing.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "Glob",
+      "description": "- Fast file pattern matching tool that works with ... <Truncated in logs> ...arches in parallel if they are potentially useful.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "description": "The glob pattern to match files against",
+            "type": "string"
+          },
+          "path": {
+            "description": "The directory to search in. If not specified, the ... <Truncated in logs> ...avior. Must be a valid directory path if provided.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "Grep",
+      "description": "A powerful search tool built on ripgrep\n\n  Usage:\n... <Truncated in logs> ...e `struct \\{[\\s\\S]*?field`, use `multiline: true`\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "description": "The regular expression pattern to search for in file contents",
+            "type": "string"
+          },
+          "path": {
+            "description": "File or directory to search in (rg PATH). Defaults to current working directory.",
+            "type": "string"
+          },
+          "glob": {
+            "description": "Glob pattern to filter files (e.g. \"*.js\", \"*.{ts,tsx}\") - maps to rg --glob",
+            "type": "string"
+          },
+          "output_mode": {
+            "description": "Output mode: \"content\" shows matching lines (suppo... <Truncated in logs> ...rts head_limit). Defaults to \"files_with_matches\".",
+            "type": "string",
+            "enum": [
+              "content",
+              "files_with_matches",
+              "count"
+            ]
+          },
+          "-B": {
+            "description": "Number of lines to show before each match (rg -B). Requires output_mode: \"content\", ignored otherwise.",
+            "type": "number"
+          },
+          "-A": {
+            "description": "Number of lines to show after each match (rg -A). Requires output_mode: \"content\", ignored otherwise.",
+            "type": "number"
+          },
+          "-C": {
+            "description": "Alias for context.",
+            "type": "number"
+          },
+          "context": {
+            "description": "Number of lines to show before and after each match (rg -C). Requires output_mode: \"content\", ignored otherwise.",
+            "type": "number"
+          },
+          "-n": {
+            "description": "Show line numbers in output (rg -n). Requires output_mode: \"content\", ignored otherwise. Defaults to true.",
+            "type": "boolean"
+          },
+          "-i": {
+            "description": "Case insensitive search (rg -i)",
+            "type": "boolean"
+          },
+          "type": {
+            "description": "File type to search (rg --type). Common types: js,... <Truncated in logs> ...re efficient than include for standard file types.",
+            "type": "string"
+          },
+          "head_limit": {
+            "description": "Limit output to first N lines/entries, equivalent ... <Truncated in logs> ...(limits count entries). Defaults to 0 (unlimited).",
+            "type": "number"
+          },
+          "offset": {
+            "description": "Skip first N lines/entries before applying head_li... <Truncated in logs> ...-N\". Works across all output modes. Defaults to 0.",
+            "type": "number"
+          },
+          "multiline": {
+            "description": "Enable multiline mode where . matches newlines and patterns can span lines (rg -U --multiline-dotall). Default: false.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pattern"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ExitPlanMode",
+      "description": "Use this tool when you are in plan mode and have f... <Truncated in logs> ...xit plan mode tool after clarifying the approach.\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "allowedPrompts": {
+            "description": "Prompt-based permissions needed to implement the p... <Truncated in logs> ...tegories of actions rather than specific commands.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "description": "The tool this prompt applies to",
+                  "type": "string",
+                  "enum": [
+                    "Bash"
+                  ]
+                },
+                "prompt": {
+                  "description": "Semantic description of the action, e.g. \"run tests\", \"install dependencies\"",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tool",
+                "prompt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "pushToRemote": {
+            "description": "Whether to push the plan to a remote Claude.ai session",
+            "type": "boolean"
+          },
+          "remoteSessionId": {
+            "description": "The remote session ID if pushed to remote",
+            "type": "string"
+          },
+          "remoteSessionUrl": {
+            "description": "The remote session URL if pushed to remote",
+            "type": "string"
+          },
+          "remoteSessionTitle": {
+            "description": "The remote session title if pushed to remote",
+            "type": "string"
+          }
+        },
+        "additionalProperties": {}
+      }
+    },
+    {
+      "name": "Read",
+      "description": "Reads a file from the local filesystem. You can ac... <Truncated in logs> ...system reminder warning in place of file contents.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "description": "The absolute path to the file to read",
+            "type": "string"
+          },
+          "offset": {
+            "description": "The line number to start reading from. Only provide if the file is too large to read at once",
+            "type": "number"
+          },
+          "limit": {
+            "description": "The number of lines to read. Only provide if the file is too large to read at once.",
+            "type": "number"
+          },
+          "pages": {
+            "description": "Page range for PDF files (e.g., \"1-5\", \"3\", \"10-20\"). Only applicable to PDF files. Maximum 20 pages per request.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "Edit",
+      "description": "Performs exact string replacements in files.\n\nUsag... <Truncated in logs> ...ful if you want to rename a variable for instance.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "description": "The absolute path to the file to modify",
+            "type": "string"
+          },
+          "old_string": {
+            "description": "The text to replace",
+            "type": "string"
+          },
+          "new_string": {
+            "description": "The text to replace it with (must be different from old_string)",
+            "type": "string"
+          },
+          "replace_all": {
+            "description": "Replace all occurrences of old_string (default false)",
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "file_path",
+          "old_string",
+          "new_string"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "Write",
+      "description": "Writes a file to the local filesystem.\n\nUsage:\n- T... <Truncated in logs> ...ts it. Avoid writing emojis to files unless asked.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "description": "The absolute path to the file to write (must be absolute, not relative)",
+            "type": "string"
+          },
+          "content": {
+            "description": "The content to write to the file",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "NotebookEdit",
+      "description": "Completely replaces the contents of a specific cel... <Truncated in logs> ...te the cell at the index specified by cell_number.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "notebook_path": {
+            "description": "The absolute path to the Jupyter notebook file to edit (must be absolute, not relative)",
+            "type": "string"
+          },
+          "cell_id": {
+            "description": "The ID of the cell to edit. When inserting a new c... <Truncated in logs> ...ith this ID, or at the beginning if not specified.",
+            "type": "string"
+          },
+          "new_source": {
+            "description": "The new source for the cell",
+            "type": "string"
+          },
+          "cell_type": {
+            "description": "The type of the cell (code or markdown). If not sp... <Truncated in logs> ...type. If using edit_mode=insert, this is required.",
+            "type": "string",
+            "enum": [
+              "code",
+              "markdown"
+            ]
+          },
+          "edit_mode": {
+            "description": "The type of edit to make (replace, insert, delete). Defaults to replace.",
+            "type": "string",
+            "enum": [
+              "replace",
+              "insert",
+              "delete"
+            ]
+          }
+        },
+        "required": [
+          "notebook_path",
+          "new_source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "WebFetch",
+      "description": "IMPORTANT: WebFetch WILL FAIL for authenticated or... <Truncated in logs> ...nstead (e.g., gh pr view, gh issue view, gh api).\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "url": {
+            "description": "The URL to fetch content from",
+            "type": "string",
+            "format": "uri"
+          },
+          "prompt": {
+            "description": "The prompt to run on the fetched content",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "prompt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "TodoWrite",
+      "description": "Use this tool to create and manage a structured ta... <Truncated in logs> ...sures you complete all requirements successfully.\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "todos": {
+            "description": "The updated todo list",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "in_progress",
+                    "completed"
+                  ]
+                },
+                "activeForm": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "content",
+                "status",
+                "activeForm"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "todos"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "WebSearch",
+      "description": "\n- Allows Claude to search the web and use the res... <Truncated in logs> ...cumentation\" with the current year, NOT last year\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "The search query to use",
+            "type": "string",
+            "minLength": 2
+          },
+          "allowed_domains": {
+            "description": "Only include search results from these domains",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "blocked_domains": {
+            "description": "Never include search results from these domains",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "TaskStop",
+      "description": "\n- Stops a running background task by its ID\n- Tak... <Truncated in logs> ...ol when you need to terminate a long-running task\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "description": "The ID of the background task to stop",
+            "type": "string"
+          },
+          "shell_id": {
+            "description": "Deprecated: use task_id instead",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "AskUserQuestion",
+      "description": "Use this tool when you need to ask the user questi... <Truncated in logs> ...you need plan approval, use ExitPlanMode instead.\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "questions": {
+            "description": "Questions to ask the user (1-4 questions)",
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "description": "The complete question to ask the user. Should be c... <Truncated in logs> ...ngly, e.g. \"Which features do you want to enable?\"",
+                  "type": "string"
+                },
+                "header": {
+                  "description": "Very short label displayed as a chip/tag (max 12 chars). Examples: \"Auth method\", \"Library\", \"Approach\".",
+                  "type": "string"
+                },
+                "options": {
+                  "description": "The available choices for this question. Must have... <Truncated in logs> ...ther' option, that will be provided automatically.",
+                  "minItems": 2,
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "description": "The display text for this option that the user wil... <Truncated in logs> ...ncise (1-5 words) and clearly describe the choice.",
+                        "type": "string"
+                      },
+                      "description": {
+                        "description": "Explanation of what this option means or what will... <Truncated in logs> ...roviding context about trade-offs or implications.",
+                        "type": "string"
+                      },
+                      "markdown": {
+                        "description": "Optional preview content shown in a monospace box ... <Truncated in logs> ...e options. Supports multi-line text with newlines.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "description"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "multiSelect": {
+                  "description": "Set to true to allow the user to select multiple o... <Truncated in logs> ... one. Use when choices are not mutually exclusive.",
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "question",
+                "header",
+                "options",
+                "multiSelect"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "answers": {
+            "description": "User answers collected by the permission component",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "annotations": {
+            "description": "Optional per-question annotations from the user (e.g., notes on preview selections). Keyed by question text.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "markdown": {
+                  "description": "The markdown preview content of the selected option, if the question used previews.",
+                  "type": "string"
+                },
+                "notes": {
+                  "description": "Free-text notes the user added to their selection.",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "metadata": {
+            "description": "Optional metadata for tracking and analytics purposes. Not displayed to user.",
+            "type": "object",
+            "properties": {
+              "source": {
+                "description": "Optional identifier for the source of this questio... <Truncated in logs> ...r /remember command). Used for analytics tracking.",
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "questions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "Skill",
+      "description": "Execute a skill within the main conversation\n\nWhen... <Truncated in logs> ...tions directly instead of calling this tool again\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "skill": {
+            "description": "The skill name. E.g., \"commit\", \"review-pr\", or \"pdf\"",
+            "type": "string"
+          },
+          "args": {
+            "description": "Optional arguments for the skill",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "EnterPlanMode",
+      "description": "Use this tool proactively when you're about to sta... <Truncated in logs> ...re significant changes are made to their codebase\n",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "metadata": {
+    "user_id": "user_cb79afb1c04c301853a0d33d3d26ff899aa1ff2627b6e... <Truncated in logs> ...ount__session_995719ea-11c3-4c12-b900-bc3945f4676a"
+  },
+  "max_tokens": 32000,
+  "thinking": {
+    "budget_tokens": 31999,
+    "type": "enabled"
+  },
+  "stream": true
+
+[2026-02-21 21:09:17][DEBUG] slot print_timing: id  1 | task 701 | 
+prompt eval time =    4597.22 ms / 14695 tokens (    0.31 ms per token,  3196.50 tokens per second)
+       eval time =      90.79 ms /    10 tokens (    9.08 ms per token,   110.15 tokens per second)
+      total time =    4688.01 ms / 14705 tokens
+[2026-02-21 21:09:17][DEBUG] slot      release: id  1 | task 701 | stop processing: n_tokens = 14723, truncated = 0
+srv  update_slots: all slots are idle
+[2026-02-21 21:09:17][DEBUG] LlamaV4: server assigned slot 1 to task 701
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "message_start",
+  "message": {
+    "id": "msg_ohn09osahqdp8v9xqftc5",
+    "type": "message",
+    "role": "assistant",
+    "content": [],
+    "model": "mistralai/ministral-3-3b",
+    "stop_reason": null,
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": 14714,
+      "output_tokens": 0,
+      "cache_read_input_tokens": 19
+    }
+  }
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_start",
+  "index": 0,
+  "content_block": {
+    "type": "text",
+    "text": ""
+  }
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "生"
+  }
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "成"
+  }
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "随"
+  }
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "机"
+  }
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "彩"
+  }
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "色"
+  }
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "HTML"
+  }
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "模"
+  }
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_delta",
+  "index": 0,
+  "delta": {
+    "type": "text_delta",
+    "text": "板"
+  }
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "content_block_stop",
+  "index": 0
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "message_delta",
+  "delta": {
+    "stop_reason": "end_turn",
+    "stop_sequence": null
+  },
+  "usage": {
+    "input_tokens": 14714,
+    "output_tokens": 10,
+    "cache_read_input_tokens": 19
+  }
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Generated packet: {
+  "type": "message_stop"
+}
+[2026-02-21 21:09:17][INFO][mistralai/ministral-3-3b] Finished streaming Anthropic response

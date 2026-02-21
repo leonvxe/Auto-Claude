@@ -58,12 +58,12 @@ def create_investigation_plan(
     services: list[str],
 ) -> ImplementationPlan:
     """
-    Create an investigation plan for debugging.
+    创建用于调试的调查计划。
 
-    This creates a structured approach:
-    1. Reproduce & Instrument
-    2. Investigate
-    3. Fix (blocked until investigation complete)
+    这创建了一个结构化的方法：
+    1. 复现与添加日志
+    2. 调查分析
+    3. 修复（在调查完成前被阻塞）
     """
     phases = [
         Phase(
@@ -73,12 +73,12 @@ def create_investigation_plan(
             subtasks=[
                 Subtask(
                     id="add-logging",
-                    description="Add detailed logging around suspected areas",
+                    description="在可疑区域周围添加详细日志",
                     expected_output="Logs capture relevant state and events",
                 ),
                 Subtask(
                     id="create-repro",
-                    description="Create reliable reproduction steps",
+                    description="创建可靠的复现步骤",
                     expected_output="Can reproduce bug on demand",
                 ),
             ],
@@ -91,7 +91,7 @@ def create_investigation_plan(
             subtasks=[
                 Subtask(
                     id="analyze",
-                    description="Analyze logs and behavior",
+                    description="分析日志和行为",
                     expected_output="Root cause hypothesis with evidence",
                 ),
             ],
@@ -104,12 +104,12 @@ def create_investigation_plan(
             subtasks=[
                 Subtask(
                     id="fix",
-                    description="[TO BE DETERMINED FROM INVESTIGATION]",
+                    description="[待根据调查结果确定]",
                     status=SubtaskStatus.BLOCKED,
                 ),
                 Subtask(
                     id="regression-test",
-                    description="Add regression test to prevent recurrence",
+                    description="添加回归测试以防止问题再次发生",
                     status=SubtaskStatus.BLOCKED,
                 ),
             ],

@@ -128,11 +128,11 @@ class IdeationOrchestrator:
 
         print(
             box(
-                f"Project: {self.project_dir}\n"
-                f"Output: {self.output_dir}\n"
-                f"Model: {self.model}\n"
-                f"Types: {', '.join(self.enabled_types)}",
-                title="IDEATION GENERATOR",
+                f"项目: {self.project_dir}\n"
+                f"输出: {self.output_dir}\n"
+                f"模型: {self.model}\n"
+                f"类型: {', '.join(self.enabled_types)}",
+                title="创意生成器",
                 style="heavy",
             )
         )
@@ -141,15 +141,15 @@ class IdeationOrchestrator:
 
         # Phase 1: Project Index
         debug("ideation_runner", "Starting Phase 1: Project Analysis")
-        print_section("PHASE 1: PROJECT ANALYSIS", Icons.FOLDER)
+        print_section("阶段 1：项目分析", Icons.FOLDER)
         result = await self.project_index_phase.execute()
         results.append(result)
         if not result.success:
-            print_status("Project analysis failed", "error")
+            print_status("项目分析失败", "error")
             return False
 
         # Phase 2: Context & Graph Hints (in parallel)
-        print_section("PHASE 2: CONTEXT & GRAPH HINTS (PARALLEL)", Icons.SEARCH)
+        print_section("阶段 2：上下文与图谱提示（并行）", Icons.SEARCH)
 
         # Run context gathering and graph hints in parallel
         context_task = self.phase_executor.execute_context()
@@ -160,7 +160,7 @@ class IdeationOrchestrator:
         results.append(context_result)
 
         if not context_result.success:
-            print_status("Context gathering failed", "error")
+            print_status("上下文收集失败", "error")
             return False
         # Note: hints_result.success is always True (graceful degradation)
 
@@ -171,9 +171,9 @@ class IdeationOrchestrator:
             types=self.enabled_types,
             parallel=True,
         )
-        print_section("PHASE 3: GENERATING IDEAS (PARALLEL)", Icons.SUBTASK)
+        print_section("阶段 3：生成创意（并行）", Icons.SUBTASK)
         print_status(
-            f"Starting {len(self.enabled_types)} ideation agents in parallel...",
+            f"正在并行启动 {len(self.enabled_types)} 个创意代理...",
             "progress",
         )
 
@@ -196,7 +196,7 @@ class IdeationOrchestrator:
             )
         except asyncio.TimeoutError:
             print_status(
-                "Ideation generation timed out after 5 minutes",
+                "创意生成在 5 分钟后超时",
                 "error",
             )
             # Cancel all pending tasks to prevent resource leaks
@@ -222,7 +222,7 @@ class IdeationOrchestrator:
             ideation_type = self.enabled_types[i]
             if isinstance(result, Exception):
                 print_status(
-                    f"{IDEATION_TYPE_LABELS[ideation_type]} ideation failed with exception: {result}",
+                    f"{IDEATION_TYPE_LABELS[ideation_type]} 创意生成失败，异常：{result}",
                     "error",
                 )
                 results.append(
@@ -240,19 +240,19 @@ class IdeationOrchestrator:
                 results.append(result)
                 if result.success:
                     print_status(
-                        f"{IDEATION_TYPE_LABELS[ideation_type]}: {result.ideas_count} ideas",
+                        f"{IDEATION_TYPE_LABELS[ideation_type]}: {result.ideas_count} 个创意",
                         "success",
                     )
                 else:
                     print_status(
-                        f"{IDEATION_TYPE_LABELS[ideation_type]} ideation failed",
+                        f"{IDEATION_TYPE_LABELS[ideation_type]} 创意生成失败",
                         "warning",
                     )
                     for err in result.errors:
-                        print(f"  {muted('Error:')} {err}")
+                        print(f"  {muted('错误：')} {err}")
 
         # Final Phase: Merge
-        print_section("PHASE 4: MERGE & FINALIZE", Icons.SUCCESS)
+        print_section("阶段 4：合并与完成", Icons.SUCCESS)
         result = await self.phase_executor.execute_merge()
         results.append(result)
 
@@ -274,14 +274,14 @@ class IdeationOrchestrator:
 
             print(
                 box(
-                    f"Total Ideas: {len(ideas)}\n\n"
-                    f"By Type:\n"
+                    f"创意总数: {len(ideas)}\n\n"
+                    f"按类型分类:\n"
                     + "\n".join(
                         f"  {icon(Icons.ARROW_RIGHT)} {IDEATION_TYPE_LABELS.get(t, t)}: {c}"
                         for t, c in by_type.items()
                     )
-                    + f"\n\nIdeation saved to: {ideation_file}",
-                    title=f"{icon(Icons.SUCCESS)} IDEATION COMPLETE",
+                    + f"\n\n创意已保存到: {ideation_file}",
+                    title=f"{icon(Icons.SUCCESS)} 创意生成完成",
                     style="heavy",
                 )
             )

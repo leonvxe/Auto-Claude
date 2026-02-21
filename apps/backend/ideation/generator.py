@@ -36,12 +36,12 @@ IDEATION_TYPES = [
 ]
 
 IDEATION_TYPE_LABELS = {
-    "code_improvements": "Code Improvements",
-    "ui_ux_improvements": "UI/UX Improvements",
-    "documentation_gaps": "Documentation Gaps",
-    "security_hardening": "Security Hardening",
-    "performance_optimizations": "Performance Optimizations",
-    "code_quality": "Code Quality & Refactoring",
+    "code_improvements": "代码改进",
+    "ui_ux_improvements": "UI/UX 改进",
+    "documentation_gaps": "文档缺失",
+    "security_hardening": "安全加固",
+    "performance_optimizations": "性能优化",
+    "code_quality": "代码质量与重构",
 }
 
 IDEATION_TYPE_PROMPTS = {
@@ -154,15 +154,15 @@ class IdeationGenerator:
         if len(current_content) > max_content_length:
             current_content = current_content[:max_content_length] + "\n... (truncated)"
 
-        recovery_prompt = f"""# Ideation Output Recovery
+        recovery_prompt = f"""# 创意输出恢复
 
-The ideation output file failed validation. Your task is to fix it.
+创意输出文件验证失败。你的任务是修复它。
 
-## Error
+## 错误
 {error}
 
-## Expected Format
-The output file must be valid JSON with the following structure:
+## 预期格式
+输出文件必须是有效的 JSON，结构如下：
 
 ```json
 {{
@@ -172,33 +172,33 @@ The output file must be valid JSON with the following structure:
       "type": "{ideation_type}",
       "title": "...",
       "description": "...",
-      ... other fields ...
+      ... 其他字段 ...
     }}
   ]
 }}
 ```
 
-**CRITICAL**: The top-level key MUST be `"{ideation_type}"` (not "ideas" or anything else).
+**关键**：顶级键必须是 `"{ideation_type}"`（而不是 "ideas" 或其他任何内容）。
 
-## Current File Content
-File: {output_file}
+## 当前文件内容
+文件：{output_file}
 
 ```json
 {current_content}
 ```
 
-## Your Task
-1. Read the current file content above
-2. Identify what's wrong based on the error message
-3. Fix the JSON structure to match the expected format
-4. Write the corrected content to {output_file}
+## 你的任务
+1. 阅读上面的当前文件内容
+2. 根据错误消息找出问题所在
+3. 修复 JSON 结构以匹配预期格式
+4. 将修复后的内容写入 {output_file}
 
-Common fixes:
-- If the key is "ideas", rename it to "{ideation_type}"
-- If the JSON is invalid, fix the syntax errors
-- If there are no ideas, ensure the array has at least one idea object
+常见修复方法：
+- 如果键是 "ideas"，将其重命名为 "{ideation_type}"
+- 如果 JSON 无效，修复语法错误
+- 如果没有创意，确保数组至少有一个创意对象
 
-Write the fixed JSON to the file now.
+现在将修复后的 JSON 写入文件。
 """
 
         # Use agent_type="ideation" for recovery agent as well

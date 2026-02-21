@@ -262,15 +262,15 @@ def rename_spec_dir_from_requirements(spec_dir: Path) -> Path:
 
 # Phase display configuration
 PHASE_DISPLAY: dict[str, tuple[str, str]] = {
-    "discovery": ("PROJECT DISCOVERY", Icons.FOLDER),
-    "historical_context": ("HISTORICAL CONTEXT", Icons.SEARCH),
-    "requirements": ("REQUIREMENTS GATHERING", Icons.FILE),
-    "complexity_assessment": ("COMPLEXITY ASSESSMENT", Icons.GEAR),
-    "research": ("INTEGRATION RESEARCH", Icons.SEARCH),
-    "context": ("CONTEXT DISCOVERY", Icons.FOLDER),
-    "quick_spec": ("QUICK SPEC", Icons.LIGHTNING),
-    "spec_writing": ("SPEC DOCUMENT CREATION", Icons.FILE),
-    "self_critique": ("SPEC SELF-CRITIQUE", Icons.GEAR),
-    "planning": ("IMPLEMENTATION PLANNING", Icons.SUBTASK),
-    "validation": ("FINAL VALIDATION", Icons.SUCCESS),
+    "discovery": ("项目发现", Icons.FOLDER),
+    "historical_context": ("历史上下文", Icons.SEARCH),
+    "requirements": ("需求收集", Icons.FILE),
+    "complexity_assessment": ("复杂度评估", Icons.GEAR),
+    "research": ("集成研究", Icons.SEARCH),
+    "context": ("上下文发现", Icons.FOLDER),
+    "quick_spec": ("快速规格", Icons.LIGHTNING),
+    "spec_writing": ("规格文档创建", Icons.FILE),
+    "self_critique": ("规格自检", Icons.GEAR),
+    "planning": ("实施计划", Icons.SUBTASK),
+    "validation": ("最终验证", Icons.SUCCESS),
 }

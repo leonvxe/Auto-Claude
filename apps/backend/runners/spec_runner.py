@@ -115,108 +115,108 @@ from ui import Icons, highlight, muted, print_section, print_status
 
 
 def main():
-    """CLI entry point."""
+    """CLI 入口点。"""
     debug_section("spec_runner", "Spec Runner CLI")
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="Dynamic spec creation with complexity-based phase selection",
+        description="基于复杂度阶段选择的动态规格创建",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-Complexity Tiers:
-  simple    - 3 phases: Discovery → Quick Spec → Validate (1-2 files)
-  standard  - 6 phases: Discovery → Requirements → Context → Spec → Plan → Validate
-  complex   - 8 phases: Full pipeline with research and self-critique
+复杂度级别:
+  simple    - 3 阶段：发现 → 快速规格 → 验证 (1-2 个文件)
+  standard  - 6 阶段：发现 → 需求 → 上下文 → 规格 → 计划 → 验证
+  complex   - 8 阶段：完整流程，包含研究和自我审查
 
-Examples:
-  # Simple UI fix (auto-detected as simple)
-  python spec_runner.py --task "Fix button color in Header component"
+示例:
+  # 简单 UI 修复（自动检测为简单）
+  python spec_runner.py --task "修复 Header 组件中的按钮颜色"
 
-  # Force simple mode
-  python spec_runner.py --task "Update text" --complexity simple
+  # 强制简单模式
+  python spec_runner.py --task "更新文本" --complexity simple
 
-  # Complex integration (auto-detected)
-  python spec_runner.py --task "Add Graphiti memory integration with FalkorDB"
+  # 复杂集成（自动检测）
+  python spec_runner.py --task "添加 Graphiti 内存集成与 LadybugDB"
 
-  # Interactive mode
+  # 交互模式
   python spec_runner.py --interactive
         """,
     )
     parser.add_argument(
         "--task",
         type=str,
-        help="Task description (what to build). For very long descriptions, use --task-file instead.",
+        help="任务描述（要构建的内容）。对于很长的描述，请使用 --task-file。",
     )
     parser.add_argument(
         "--task-file",
         type=Path,
-        help="Read task description from a file (useful for long specs)",
+        help="从文件读取任务描述（适用于长规格）",
     )
     parser.add_argument(
         "--interactive",
         action="store_true",
-        help="Run in interactive mode (gather requirements from user)",
+        help="以交互模式运行（从用户收集需求）",
     )
     parser.add_argument(
         "--continue",
         dest="continue_spec",
         type=str,
-        help="Continue an existing spec",
+        help="继续现有规格",
     )
     parser.add_argument(
         "--complexity",
         type=str,
         choices=["simple", "standard", "complex"],
-        help="Override automatic complexity detection",
+        help="覆盖自动复杂度检测",
     )
     parser.add_argument(
         "--project-dir",
         type=Path,
         default=Path.cwd(),
-        help="Project directory (default: current directory)",
+        help="项目目录（默认：当前目录）",
     )
     parser.add_argument(
         "--model",
         type=str,
         default="sonnet",
-        help="Model to use for agent phases (haiku, sonnet, opus, or full model ID)",
+        help="代理阶段使用的模型（haiku, sonnet, opus 或完整模型 ID）",
     )
     parser.add_argument(
         "--thinking-level",
         type=str,
         default="medium",
-        help="Thinking level for extended thinking (low, medium, high)",
+        help="扩展思考的思考级别（low, medium, high）",
     )
     parser.add_argument(
         "--no-ai-assessment",
         action="store_true",
-        help="Use heuristic complexity assessment instead of AI (faster but less accurate)",
+        help="使用启发式复杂度评估而不是 AI（更快但不太准确）",
     )
     parser.add_argument(
         "--no-build",
         action="store_true",
-        help="Don't automatically start the build after spec creation (default: auto-start build)",
+        help="创建规格后不自动开始构建（默认：自动开始构建）",
     )
     parser.add_argument(
         "--spec-dir",
         type=Path,
-        help="Use existing spec directory instead of creating a new one (for UI integration)",
+        help="使用现有规格目录而不是创建新目录（用于 UI 集成）",
     )
     parser.add_argument(
         "--auto-approve",
         action="store_true",
-        help="Skip human review checkpoint and automatically approve spec for building",
+        help="跳过人工审查检查点并自动批准规格用于构建",
     )
     parser.add_argument(
         "--base-branch",
         type=str,
         default=None,
-        help="Base branch for creating worktrees (default: auto-detect or current branch)",
+        help="用于创建 worktree 的基础分支（默认：自动检测或当前分支）",
     )
     parser.add_argument(
         "--direct",
         action="store_true",
-        help="Build directly in project without worktree isolation (default: use isolated worktree)",
+        help="直接在项目中构建而不使用 worktree 隔离（默认：使用隔离的 worktree）",
     )
 
     args = parser.parse_args()

@@ -1,8 +1,8 @@
 """
-Spec Writing Module
+规格编写模块
 ===================
 
-Spec document creation and validation.
+规格文档创建和验证。
 """
 
 import json
@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 def create_minimal_plan(spec_dir: Path, task_description: str) -> Path:
-    """Create a minimal implementation plan for simple tasks."""
+    """为简单任务创建最小实现计划。"""
     plan = {
         "spec_name": spec_dir.name,
         "workflow_type": "simple",
@@ -20,13 +20,13 @@ def create_minimal_plan(spec_dir: Path, task_description: str) -> Path:
         "phases": [
             {
                 "phase": 1,
-                "name": "Implementation",
-                "description": task_description or "Simple implementation",
+                "name": "实现",
+                "description": task_description or "简单实现",
                 "depends_on": [],
                 "subtasks": [
                     {
                         "id": "subtask-1-1",
-                        "description": task_description or "Implement the change",
+                        "description": task_description or "实现更改",
                         "service": "main",
                         "status": "pending",
                         "files_to_create": [],
@@ -34,7 +34,7 @@ def create_minimal_plan(spec_dir: Path, task_description: str) -> Path:
                         "patterns_from": [],
                         "verification": {
                             "type": "manual",
-                            "run": "Verify the change works as expected",
+                            "run": "验证更改按预期工作",
                         },
                     }
                 ],
@@ -55,7 +55,7 @@ def create_minimal_plan(spec_dir: Path, task_description: str) -> Path:
 
 
 def get_plan_stats(spec_dir: Path) -> dict:
-    """Get statistics from implementation plan if available."""
+    """如果可用，从实现计划获取统计信息。"""
     plan_file = spec_dir / "implementation_plan.json"
     if not plan_file.exists():
         return {}

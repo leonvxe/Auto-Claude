@@ -105,23 +105,23 @@ export class VersionSuggester {
       .map((c, i) => `${i + 1}. ${c.hash} - ${c.subject}`)
       .join('\n');
 
-    return `You are a semantic versioning expert analyzing git commits to suggest the appropriate version bump.
+    return `你是一位语义化版本专家，正在分析 git 提交以建议适当的版本升级。
 
-Current version: ${currentVersion}
+当前版本：${currentVersion}
 
-Analyze these ${commits.length} commits and determine the appropriate semantic version bump:
+分析这 ${commits.length} 个提交并确定适当的语义化版本升级：
 
 ${commitSummary}
 
-Consider:
-- MAJOR (X.0.0): Breaking changes, API changes, removed features, architectural changes
-- MINOR (0.X.0): New features, enhancements, additions that maintain backward compatibility
-- PATCH (0.0.X): Bug fixes, small tweaks, documentation updates, refactoring without new features
+考虑：
+- MAJOR (X.0.0)：破坏性更改、API 更改、移除功能、架构更改
+- MINOR (0.X.0)：新功能、增强、保持向后兼容性的添加
+- PATCH (0.0.X)：错误修复、小调整、文档更新、无新功能的重构
 
-Respond with ONLY a JSON object in this exact format (no markdown, no extra text):
+仅以 JSON 对象响应，确切格式如下（无 markdown，无额外文本）：
 {
   "bumpType": "major|minor|patch",
-  "reason": "Brief explanation of the decision"
+  "reason": "决策的简要解释"
 }`;
   }
 

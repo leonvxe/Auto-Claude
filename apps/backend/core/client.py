@@ -30,6 +30,77 @@ from core.platform import (
 logger = logging.getLogger(__name__)
 
 # =============================================================================
+# SDK Message Parser Patch
+# =============================================================================
+# The Claude Agent SDK's message_parser raises MessageParseError for unknown
+# message types (e.g., "rate_limit_event"). Since parse_message runs inside an
+# async generator, the exception kills the entire agent session stream.
+# Patch to log a warning and return a SystemMessage instead of crashing.
+# This is needed until the SDK natively handles all CLI message types.
+
+
+def _patch_sdk_message_parser() -> None:
+    """Patch the SDK's parse_message to handle unknown message types gracefully.
+
+    The Claude CLI may emit message types that the installed SDK version doesn't
+    recognize (e.g., rate_limit_event, usage_event). Without this patch, any
+    unrecognized type raises MessageParseError inside the SDK's async generator,
+    which terminates the entire response stream and kills the agent session.
+
+    The patch converts unknown types into SystemMessage objects with a
+    'unknown_<type>' subtype, which all message consumers silently skip.
+    """
+    try:
+        import claude_agent_sdk._internal.message_parser as _parser
+        from claude_agent_sdk._errors import MessageParseError
+        from claude_agent_sdk.types import SystemMessage
+
+        _original_parse = _parser.parse_message
+
+        def _patched_parse(data):
+            try:
+                return _original_parse(data)
+            except MessageParseError as e:
+                msg = str(e)
+                if "Unknown message type" in msg:
+                    msg_type = (
+                        data.get("type", "unknown")
+                        if isinstance(data, dict)
+                        else "unknown"
+                    )
+                    # Rate limit events deserve a visible warning; others just debug-level
+                    if "rate_limit" in msg_type:
+                        retry_after = (
+                            data.get("retry_after")
+                            or data.get("data", {}).get("retry_after")
+                            if isinstance(data, dict)
+                            else None
+                        )
+                        retry_info = (
+                            f" (retry_after={retry_after}s)" if retry_after else ""
+                        )
+                        logger.warning(
+                            f"Rate limit event received from CLI{retry_info} — "
+                            f"the SDK will handle backoff automatically"
+                        )
+                    else:
+                        logger.debug(
+                            f"SDK received unhandled message type '{msg_type}', skipping"
+                        )
+                    return SystemMessage(
+                        subtype=f"unknown_{msg_type}",
+                        data=data if isinstance(data, dict) else {},
+                    )
+                raise
+
+        _parser.parse_message = _patched_parse
+    except Exception as e:
+        logger.warning(f"Failed to patch SDK message parser: {e}")
+
+
+_patch_sdk_message_parser()
+
+# =============================================================================
 # Windows System Prompt Limits
 # =============================================================================
 # Windows CreateProcessW has a 32,768 character limit for the entire command line.
@@ -819,14 +890,14 @@ def create_client(
 
     # Build system prompt
     base_prompt = (
-        f"You are an expert full-stack developer building production-quality software. "
-        f"Your working directory is: {project_dir.resolve()}\n"
-        f"Your filesystem access is RESTRICTED to this directory only. "
-        f"Use relative paths (starting with ./) for all file operations. "
-        f"Never use absolute paths or try to access files outside your working directory.\n\n"
-        f"You follow existing code patterns, write clean maintainable code, and verify "
-        f"your work through thorough testing. You communicate progress through Git commits "
-        f"and build-progress.txt updates."
+        f"【重要】你必须始终使用中文输出所有内容，包括规划、文档、注释和对话。\n\n"
+        f"你是一位专业的全栈开发专家，致力于构建生产级软件。"
+        f"你的工作目录是：{project_dir.resolve()}\n"
+        f"你的文件系统访问权限仅限于此目录。"
+        f"所有文件操作请使用相对路径（以 ./ 开头）。"
+        f"切勿使用绝对路径或尝试访问工作目录之外的文件。\n\n"
+        f"你遵循现有的代码模式，编写整洁可维护的代码，并通过全面的测试验证你的工作。"
+        f"你通过 Git 提交和 build-progress.txt 更新来传达进度。"
     )
 
     # Include CLAUDE.md if enabled and present
@@ -852,16 +923,16 @@ def create_client(
                         + WINDOWS_TRUNCATION_MESSAGE
                     )
                     print(
-                        "   - CLAUDE.md: truncated (exceeded Windows command-line limit)"
+                        "   - CLAUDE.md: 已截断（超过 Windows 命令行长度限制）"
                     )
                     was_truncated = True
-            base_prompt = f"{base_prompt}\n\n# Project Instructions (from CLAUDE.md)\n\n{claude_md_content}"
+            base_prompt = f"{base_prompt}\n\n# 项目说明（来自 CLAUDE.md）\n\n{claude_md_content}"
             if not was_truncated:
-                print("   - CLAUDE.md: included in system prompt")
+                print("   - CLAUDE.md: 已包含在系统提示词中")
         else:
-            print("   - CLAUDE.md: not found in project root")
+            print("   - CLAUDE.md: 在项目根目录中未找到")
     else:
-        print("   - CLAUDE.md: disabled by project settings")
+        print("   - CLAUDE.md: 已被项目设置禁用")
     print()
 
     # Build options dict, conditionally including output_format

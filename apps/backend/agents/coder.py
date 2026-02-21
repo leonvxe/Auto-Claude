@@ -13,7 +13,9 @@ import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from context.constants import SKIP_DIRS
 from core.client import create_client
+from core.file_utils import write_json_atomic
 from linear_updater import (
     LinearTaskState,
     is_linear_enabled,
@@ -84,6 +86,7 @@ from .memory_manager import debug_memory_system_status, get_graphiti_context
 from .session import post_session_processing, run_agent_session
 from .utils import (
     find_phase_for_subtask,
+    find_subtask_in_plan,
     get_commit_count,
     get_latest_commit,
     load_implementation_plan,
@@ -97,8 +100,367 @@ logger = logging.getLogger(__name__)
 # FILE VALIDATION UTILITIES
 # =============================================================================
 
+# Directories to exclude from file path search — extends context.constants.SKIP_DIRS
+_EXCLUDE_DIRS = frozenset(SKIP_DIRS | {".auto-claude", ".tox", "out"})
 
-def validate_subtask_files(subtask: dict, project_dir: Path) -> dict:
+
+def _build_file_index(project_dir: Path, suffixes: set[str]) -> dict[str, list[tuple[str, Path]]]:
+    """
+    Build an index of project files grouped by basename, scanning the tree once.
+
+    Also indexes index.{ext} files under their parent directory name as a
+    secondary key (e.g., api/index.ts is indexed under both "index.ts" and
+    "api" as directory-stem).
+
+    Args:
+        project_dir: Root directory of the project
+        suffixes: File extensions to index (e.g., {".ts", ".tsx"})
+
+    Returns:
+        Dict mapping basename -> list of (relative_path_str, Path(relative_path))
+    """
+    index: dict[str, list[tuple[str, Path]]] = {}
+    resolved_str = str(project_dir.resolve())
+
+    for root, dirs, files in os.walk(project_dir.resolve()):
+        dirs[:] = [d for d in dirs if d not in _EXCLUDE_DIRS]
+
+        for filename in files:
+            ext_idx = filename.rfind(".")
+            if ext_idx == -1:
+                continue
+            file_suffix = filename[ext_idx:]
+            if file_suffix not in suffixes:
+                continue
+
+            full_path = os.path.join(root, filename)
+            rel_str = os.path.relpath(full_path, resolved_str).replace(os.sep, "/")
+            rel_path = Path(rel_str)
+
+            # Index by basename
+            index.setdefault(filename, []).append((rel_str, rel_path))
+
+            # Also index index.{ext} files by parent dir name (for stem matching)
+            stem_part = filename[:ext_idx]
+            if stem_part == "index":
+                dir_name = os.path.basename(root)
+                key = f"__dir_stem__:{dir_name}{file_suffix}"
+                index.setdefault(key, []).append((rel_str, rel_path))
+
+    return index
+
+
+def _score_and_select(candidates: list[tuple[str, float]]) -> str | None:
+    """
+    Select the best candidate from a scored list of (path, score) pairs.
+
+    Requires a minimum score of 8.0 and a gap of at least 3.0 from the
+    runner-up to avoid ambiguous matches.
+
+    Args:
+        candidates: List of (relative_path, score) tuples
+
+    Returns:
+        Best path if unambiguous, None otherwise
+    """
+    if not candidates:
+        return None
+
+    candidates.sort(key=lambda x: x[1], reverse=True)
+    best_path, best_score = candidates[0]
+
+    if best_score < 8.0:
+        return None
+
+    if len(candidates) > 1:
+        runner_up_score = candidates[1][1]
+        if best_score - runner_up_score < 3.0:
+            return None
+
+    return best_path
+
+
+def _find_correct_path_indexed(
+    missing_path: str,
+    parent_parts: tuple[str, ...],
+    file_index: dict[str, list[tuple[str, Path]]],
+) -> str | None:
+    """
+    Find the correct path using a pre-built file index (no tree walk needed).
+
+    Args:
+        missing_path: The incorrect file path from the plan
+        parent_parts: Parent directory parts of the missing path
+        file_index: Index built by _build_file_index
+
+    Returns:
+        Corrected relative path, or None if no good match found
+    """
+    missing = Path(missing_path)
+    basename = missing.name
+    stem = missing.stem
+    suffix = missing.suffix
+
+    if not suffix:
+        return None
+
+    candidates: list[tuple[str, float]] = []
+
+    # Strategy 1: Exact basename match
+    for rel_str, rel_path in file_index.get(basename, []):
+        score = 10.0
+        candidate_parts = rel_path.parent.parts
+        for i, part in enumerate(parent_parts):
+            if i < len(candidate_parts) and candidate_parts[i] == part:
+                score += 3.0
+        depth_diff = abs(len(candidate_parts) - len(parent_parts))
+        score -= 0.5 * depth_diff
+        candidates.append((rel_str, score))
+
+    # Strategy 2: index.{ext} in directory matching stem
+    stem_key = f"__dir_stem__:{stem}{suffix}"
+    for rel_str, rel_path in file_index.get(stem_key, []):
+        score = 8.0
+        candidate_parts = rel_path.parent.parts
+        for i, part in enumerate(parent_parts):
+            if i < len(candidate_parts) and candidate_parts[i] == part:
+                score += 3.0
+        depth_diff = abs(len(candidate_parts) - len(parent_parts))
+        score -= 0.5 * depth_diff
+        candidates.append((rel_str, score))
+
+    return _score_and_select(candidates)
+
+
+def _find_correct_path(missing_path: str, project_dir: Path) -> str | None:
+    """
+    Attempt to find the correct path for a missing file using fuzzy matching.
+
+    Strategies:
+    1. Same basename in nearby directory
+    2. index.{ext} pattern (e.g., preload/api.ts -> preload/api/index.ts)
+
+    Uses os.walk with directory pruning to avoid traversing into node_modules,
+    .git, dist, etc. — unlike Path.rglob which traverses everything then filters.
+
+    Args:
+        missing_path: The incorrect file path from the plan
+        project_dir: Root directory of the project
+
+    Returns:
+        Corrected relative path, or None if no good match found
+    """
+    missing = Path(missing_path)
+    basename = missing.name
+    stem = missing.stem
+    suffix = missing.suffix
+    parent_parts = missing.parent.parts
+
+    if not suffix:
+        return None
+
+    candidates: list[tuple[str, float]] = []
+    resolved_project = project_dir.resolve()
+    resolved_str = str(resolved_project)
+
+    # os.walk with pruning: modify dirs in-place to skip excluded directories
+    for root, dirs, files in os.walk(resolved_project):
+        dirs[:] = [d for d in dirs if d not in _EXCLUDE_DIRS]
+
+        for filename in files:
+            if not filename.endswith(suffix):
+                continue
+
+            full_path = os.path.join(root, filename)
+            rel_str = os.path.relpath(full_path, resolved_str).replace(os.sep, "/")
+            rel = Path(rel_str)
+
+            score = 0.0
+
+            # Strategy 1: Exact basename match
+            if filename == basename:
+                score += 10.0
+            # Strategy 2: index.{ext} in directory matching stem
+            elif filename == f"index{suffix}" and os.path.basename(root) == stem:
+                score += 8.0
+            else:
+                continue
+
+            # Bonus: shared parent directory segments
+            candidate_parts = rel.parent.parts
+            for i, part in enumerate(parent_parts):
+                if i < len(candidate_parts) and candidate_parts[i] == part:
+                    score += 3.0
+
+            # Penalty: depth difference
+            depth_diff = abs(len(candidate_parts) - len(parent_parts))
+            score -= 0.5 * depth_diff
+
+            candidates.append((rel_str, score))
+
+    return _score_and_select(candidates)
+
+
+def _auto_correct_subtask_files(
+    subtask: dict,
+    missing_files: list[str],
+    project_dir: Path,
+    spec_dir: Path,
+) -> list[str]:
+    """
+    Attempt to auto-correct missing file paths in a subtask.
+
+    Corrects paths in-memory AND persists changes to implementation_plan.json.
+
+    Args:
+        subtask: Subtask dictionary containing files_to_modify
+        missing_files: List of file paths that don't exist
+        project_dir: Root directory of the project
+        spec_dir: Spec directory containing implementation_plan.json
+
+    Returns:
+        List of file paths that could NOT be corrected
+    """
+    corrections: dict[str, str] = {}
+    still_missing: list[str] = []
+
+    # Build file index once for all missing files (avoids repeated os.walk)
+    suffixes_needed: set[str] = set()
+    for missing_path in missing_files:
+        suffix = Path(missing_path).suffix
+        if suffix:
+            suffixes_needed.add(suffix)
+    file_index = _build_file_index(project_dir, suffixes_needed) if suffixes_needed else {}
+
+    for missing_path in missing_files:
+        missing = Path(missing_path)
+        corrected = _find_correct_path_indexed(missing_path, missing.parent.parts, file_index)
+        if corrected:
+            corrections[missing_path] = corrected
+            logger.info(f"Auto-corrected file path: {missing_path} -> {corrected}")
+            print_status(f"Auto-corrected: {missing_path} -> {corrected}", "success")
+        else:
+            still_missing.append(missing_path)
+
+    if not corrections:
+        return still_missing
+
+    # Update subtask in-memory
+    files_to_modify = subtask.get("files_to_modify", [])
+    subtask["files_to_modify"] = [corrections.get(f, f) for f in files_to_modify]
+
+    # Persist corrections to implementation_plan.json
+    plan_file = spec_dir / "implementation_plan.json"
+    if plan_file.exists():
+        try:
+            with open(plan_file, encoding="utf-8") as f:
+                plan = json.load(f)
+
+            subtask_id = subtask.get("id")
+            if subtask_id is not None:
+                plan_subtask = find_subtask_in_plan(plan, subtask_id)
+                if plan_subtask:
+                    plan_files = plan_subtask.get("files_to_modify", [])
+                    plan_subtask["files_to_modify"] = [corrections.get(f, f) for f in plan_files]
+
+            write_json_atomic(plan_file, plan)
+            logger.info(f"Persisted {len(corrections)} path correction(s) to implementation_plan.json")
+        except (OSError, TypeError, ValueError) as e:
+            logger.warning(f"Failed to persist path corrections: {e}")
+
+    return still_missing
+
+
+def _validate_plan_file_paths(spec_dir: Path, project_dir: Path) -> str | None:
+    """
+    Validate all file paths in the implementation plan after planning.
+
+    Builds a file index once, then checks all paths across all subtasks against it.
+    Attempts auto-correction for missing paths. Returns a retry context string for
+    the planner if uncorrectable paths remain, or None if all paths are valid.
+
+    Args:
+        spec_dir: Spec directory containing implementation_plan.json
+        project_dir: Root directory of the project
+
+    Returns:
+        Retry context string if issues remain, None if all OK
+    """
+    plan_file = spec_dir / "implementation_plan.json"
+    if not plan_file.exists():
+        return None
+
+    try:
+        with open(plan_file, encoding="utf-8") as f:
+            plan = json.load(f)
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        return None
+
+    resolved_project = project_dir.resolve()
+
+    # First pass: collect all missing files and their suffixes
+    missing_entries: list[tuple[list[str], int, str]] = []  # (subtask_files_list, index, path)
+    suffixes_needed: set[str] = set()
+
+    for phase in plan.get("phases", []):
+        for subtask in phase.get("subtasks", []):
+            files = subtask.get("files_to_modify", [])
+            for i, file_path in enumerate(files):
+                full_path = (resolved_project / file_path).resolve()
+                if not full_path.is_relative_to(resolved_project):
+                    continue
+                if full_path.exists():
+                    continue
+
+                missing = Path(file_path)
+                if missing.suffix:
+                    suffixes_needed.add(missing.suffix)
+                    missing_entries.append((files, i, file_path))
+
+    if not missing_entries:
+        return None
+
+    # Build index once for all needed suffixes
+    file_index = _build_file_index(project_dir, suffixes_needed)
+
+    all_missing: list[str] = []
+    corrections_made = 0
+
+    for files_list, idx, file_path in missing_entries:
+        missing = Path(file_path)
+        corrected = _find_correct_path_indexed(file_path, missing.parent.parts, file_index)
+        if corrected:
+            files_list[idx] = corrected
+            corrections_made += 1
+            logger.info(f"Post-plan auto-corrected: {file_path} -> {corrected}")
+            print_status(f"Auto-corrected: {file_path} -> {corrected}", "success")
+        else:
+            all_missing.append(file_path)
+
+    # Persist any corrections that were made
+    if corrections_made > 0:
+        try:
+            write_json_atomic(plan_file, plan)
+            logger.info(f"Persisted {corrections_made} post-plan path correction(s)")
+        except (OSError, TypeError, ValueError) as e:
+            logger.warning(f"Failed to persist post-plan corrections: {e}")
+
+    if not all_missing:
+        return None
+
+    return (
+        "## FILE PATH VALIDATION ERRORS\n\n"
+        "以下实施计划中引用的文件不存在 "
+        "且无法自动更正：\n"
+        + "\n".join(f"- `{p}`" for p in all_missing)
+        + "\n\n请在 `implementation_plan.json` 中修复这些文件路径。\n"
+        "使用项目的实际文件结构来查找正确的路径。\n"
+        "常见问题：目录嵌套错误、缺少索引文件 "
+        "（例如，`dir/file.ts` 应该是 `dir/file/index.ts`）。"
+    )
+
+
+def validate_subtask_files(subtask: dict, project_dir: Path, spec_dir: Path | None = None) -> dict:
     """
     Validate all files_to_modify exist before subtask execution.
 
@@ -136,6 +498,13 @@ def validate_subtask_files(subtask: dict, project_dir: Path) -> dict:
         }
 
     if missing_files:
+        # Attempt auto-correction if spec_dir is provided
+        if spec_dir:
+            still_missing = _auto_correct_subtask_files(subtask, missing_files, project_dir, spec_dir)
+            if not still_missing:
+                return {"success": True, "missing_files": [], "invalid_paths": []}
+            missing_files = still_missing
+
         return {
             "success": False,
             "error": f"Planned files do not exist: {', '.join(missing_files)}",
@@ -181,9 +550,7 @@ def _check_and_clear_resume_file(
             resume_file.unlink(missing_ok=True)
             pause_file.unlink(missing_ok=True)
         except OSError as e:
-            logger.debug(
-                f"Error cleaning up resume files: {e} (resume: {resume_file}, pause: {pause_file})"
-            )
+            logger.debug(f"Error cleaning up resume files: {e} (resume: {resume_file}, pause: {pause_file})")
         return True
     return False
 
@@ -262,10 +629,7 @@ async def wait_for_auth_resume(
             break
 
         # Check for resume signals
-        if (
-            _check_and_clear_resume_file(resume_file, pause_file, fallback_resume)
-            or not pause_file.exists()
-        ):
+        if _check_and_clear_resume_file(resume_file, pause_file, fallback_resume) or not pause_file.exists():
             # If pause file was deleted externally, still clean up resume file if it exists
             if not pause_file.exists():
                 try:
@@ -447,9 +811,7 @@ async def run_autonomous_agent(
         return False, result.errors
 
     if first_run:
-        print_status(
-            "Fresh start - will use Planner Agent to create implementation plan", "info"
-        )
+        print_status("Fresh start - will use Planner Agent to create implementation plan", "info")
         content = [
             bold(f"{icon(Icons.GEAR)} PLANNER SESSION"),
             "",
@@ -468,9 +830,7 @@ async def run_autonomous_agent(
 
         # Start planning phase in task logger
         if task_logger:
-            task_logger.start_phase(
-                LogPhase.PLANNING, "Starting implementation planning..."
-            )
+            task_logger.start_phase(LogPhase.PLANNING, "Starting implementation planning...")
 
         # Update Linear to "In Progress" when build starts
         if linear_task and linear_task.task_id:
@@ -507,16 +867,11 @@ async def run_autonomous_agent(
     iteration = 0
     consecutive_concurrency_errors = 0  # Track consecutive 400 tool concurrency errors
     current_retry_delay = INITIAL_RETRY_DELAY_SECONDS  # Exponential backoff delay
-    concurrency_error_context: str | None = (
-        None  # Context to pass to agent after concurrency error
-    )
+    concurrency_error_context: str | None = None  # Context to pass to agent after concurrency error
 
     def _reset_concurrency_state() -> None:
         """Reset concurrency error tracking state after a successful session or non-concurrency error."""
-        nonlocal \
-            consecutive_concurrency_errors, \
-            current_retry_delay, \
-            concurrency_error_context
+        nonlocal consecutive_concurrency_errors, current_retry_delay, concurrency_error_context
         consecutive_concurrency_errors = 0
         current_retry_delay = INITIAL_RETRY_DELAY_SECONDS
         concurrency_error_context = None
@@ -571,9 +926,7 @@ async def run_autonomous_agent(
             subtask_id=subtask_id,
             subtask_desc=next_subtask.get("description") if next_subtask else None,
             phase_name=phase_name,
-            attempt=recovery_manager.get_attempt_count(subtask_id) + 1
-            if subtask_id
-            else 1,
+            attempt=recovery_manager.get_attempt_count(subtask_id) + 1 if subtask_id else 1,
         )
 
         # Capture state before session for post-processing
@@ -585,15 +938,11 @@ async def run_autonomous_agent(
         current_phase = "planning" if first_run else "coding"
         phase_model = get_phase_model(spec_dir, current_phase, model)
         phase_betas = get_phase_model_betas(spec_dir, current_phase, model)
-        thinking_kwargs = get_phase_client_thinking_kwargs(
-            spec_dir, current_phase, phase_model
-        )
+        thinking_kwargs = get_phase_client_thinking_kwargs(spec_dir, current_phase, phase_model)
 
         # Generate appropriate prompt
         fast_mode = get_fast_mode(spec_dir)
-        logger.info(
-            f"[Coder] [Fast Mode] {'ENABLED' if fast_mode else 'disabled'} for phase={current_phase}"
-        )
+        logger.info(f"[Coder] [Fast Mode] {'ENABLED' if fast_mode else 'disabled'} for phase={current_phase}")
 
         if first_run:
             # Create client for planning phase
@@ -644,9 +993,7 @@ async def run_autonomous_agent(
                         success=True,
                         message="Implementation plan created",
                     )
-                    task_logger.start_phase(
-                        LogPhase.CODING, "Starting implementation..."
-                    )
+                    task_logger.start_phase(LogPhase.CODING, "Starting implementation...")
                 # In worktree mode, the UI prefers planning logs from the main spec dir.
                 # Ensure the planning->coding transition is immediately reflected there.
                 if sync_spec_to_source(spec_dir, source_spec_dir):
@@ -658,9 +1005,7 @@ async def run_autonomous_agent(
                 # or there may be a brief delay before subtasks become available.
                 # Retry with exponential backoff before giving up.
                 if just_transitioned_from_planning:
-                    print_status(
-                        "Waiting for implementation plan to be ready...", "progress"
-                    )
+                    print_status("Waiting for implementation plan to be ready...", "progress")
                     for retry_attempt in range(3):
                         delay = (retry_attempt + 1) * 2  # 2s, 4s, 6s
                         await asyncio.sleep(delay)
@@ -685,7 +1030,8 @@ async def run_autonomous_agent(
 
             # Validate that all files_to_modify exist before attempting execution
             # This prevents infinite retry loops when implementation plan references non-existent files
-            validation_result = validate_subtask_files(next_subtask, project_dir)
+            # Pass spec_dir to enable auto-correction of wrong paths
+            validation_result = validate_subtask_files(next_subtask, project_dir, spec_dir)
             if not validation_result["success"]:
                 # File validation failed - record error and skip session
                 error_msg = validation_result["error"]
@@ -708,9 +1054,7 @@ async def run_autonomous_agent(
 
                 # Log the validation failure
                 if task_logger:
-                    task_logger.log_error(
-                        f"File validation failed: {error_msg}", LogPhase.CODING
-                    )
+                    task_logger.log_error(f"File validation failed: {error_msg}", LogPhase.CODING)
 
                 # Check if subtask has exceeded max retries
                 attempt_count = recovery_manager.get_attempt_count(subtask_id)
@@ -719,15 +1063,16 @@ async def run_autonomous_agent(
                         subtask_id,
                         f"File validation failed after {attempt_count} attempts: {error_msg}",
                     )
+                    emit_phase(
+                        ExecutionPhase.FAILED,
+                        f"Subtask {subtask_id} stuck: file validation failed",
+                        subtask=subtask_id,
+                    )
                     print_status(
                         f"Subtask {subtask_id} marked as STUCK after {attempt_count} failed validation attempts",
                         "error",
                     )
-                    print(
-                        muted(
-                            "Consider: update implementation plan with correct filenames"
-                        )
-                    )
+                    print(muted("Consider: update implementation plan with correct filenames"))
 
                 # Update status
                 status_manager.update(state=BuildState.ERROR)
@@ -749,11 +1094,7 @@ async def run_autonomous_agent(
 
             # Get attempt count for recovery context
             attempt_count = recovery_manager.get_attempt_count(subtask_id)
-            recovery_hints = (
-                recovery_manager.get_recovery_hints(subtask_id)
-                if attempt_count > 0
-                else None
-            )
+            recovery_hints = recovery_manager.get_recovery_hints(subtask_id) if attempt_count > 0 else None
 
             # Find the phase for this subtask
             plan = load_implementation_plan(spec_dir)
@@ -775,9 +1116,7 @@ async def run_autonomous_agent(
                 prompt += "\n\n" + format_context_for_prompt(context)
 
             # Retrieve and append Graphiti memory context (if enabled)
-            graphiti_context = await get_graphiti_context(
-                spec_dir, project_dir, next_subtask
-            )
+            graphiti_context = await get_graphiti_context(spec_dir, project_dir, next_subtask)
             if graphiti_context:
                 prompt += "\n\n" + graphiti_context
                 print_status("Graphiti memory context loaded", "success")
@@ -812,8 +1151,25 @@ async def run_autonomous_agent(
         if is_planning_phase and status != "error":
             valid, errors = _validate_and_fix_implementation_plan()
             if valid:
-                plan_validated = True
-                planning_retry_context = None
+                # Fix 5: Validate file paths in the newly created plan
+                path_issues = _validate_plan_file_paths(spec_dir, project_dir)
+                if path_issues and planning_validation_failures < max_planning_validation_retries:
+                    planning_validation_failures += 1
+                    planning_retry_context = path_issues
+                    print_status(
+                        "Plan has invalid file paths - retrying planner",
+                        "warning",
+                    )
+                    first_run = True
+                    status = "continue"
+                else:
+                    if path_issues:
+                        logger.warning(
+                            f"Plan has uncorrectable file paths after "
+                            f"{planning_validation_failures} retries - proceeding anyway"
+                        )
+                    plan_validated = True
+                    planning_retry_context = None
             else:
                 planning_validation_failures += 1
                 if planning_validation_failures >= max_planning_validation_retries:
@@ -826,20 +1182,18 @@ async def run_autonomous_agent(
                     status_manager.update(state=BuildState.ERROR)
                     return
 
-                print_status(
-                    "implementation_plan.json invalid - retrying planner", "warning"
-                )
+                print_status("implementation_plan.json invalid - retrying planner", "warning")
                 for err in errors:
                     print(f"  - {err}")
 
                 planning_retry_context = (
-                    "## IMPLEMENTATION PLAN VALIDATION ERRORS\n\n"
-                    "The previous `implementation_plan.json` is INVALID.\n"
-                    "You MUST rewrite it to match the required schema:\n"
-                    "- Top-level: `feature`, `workflow_type`, `phases`\n"
-                    "- Each phase: `id` (or `phase`) and `name`, and `subtasks`\n"
-                    "- Each subtask: `id`, `description`, `status` (use `pending` for not started)\n\n"
-                    "Validation errors:\n" + "\n".join(f"- {e}" for e in errors)
+                    "## 实施计划验证错误\n\n"
+                    "之前的 `implementation_plan.json` 无效。\n"
+                    "你必须重写它以符合所需的架构：\n"
+                    "- 顶层：`feature`、`workflow_type`、`phases`\n"
+                    "- 每个阶段：`id`（或 `phase`）和 `name`，以及 `subtasks`\n"
+                    "- 每个子任务：`id`、`description`、`status`（未开始的使用 `pending`）\n\n"
+                    "验证错误：\n" + "\n".join(f"- {e}" for e in errors)
                 )
                 # Stay in planning mode for the next iteration
                 first_run = True
@@ -848,9 +1202,7 @@ async def run_autonomous_agent(
         # === POST-SESSION PROCESSING (100% reliable) ===
         # Only run post-session processing for coding sessions.
         if subtask_id and current_log_phase == LogPhase.CODING:
-            linear_is_enabled = (
-                linear_task is not None and linear_task.task_id is not None
-            )
+            linear_is_enabled = linear_task is not None and linear_task.task_id is not None
             success = await post_session_processing(
                 spec_dir=spec_dir,
                 project_dir=project_dir,
@@ -868,8 +1220,11 @@ async def run_autonomous_agent(
             # Check for stuck subtasks
             attempt_count = recovery_manager.get_attempt_count(subtask_id)
             if not success and attempt_count >= MAX_SUBTASK_RETRIES:
-                recovery_manager.mark_subtask_stuck(
-                    subtask_id, f"Failed after {attempt_count} attempts"
+                recovery_manager.mark_subtask_stuck(subtask_id, f"Failed after {attempt_count} attempts")
+                emit_phase(
+                    ExecutionPhase.FAILED,
+                    f"Subtask {subtask_id} stuck after {attempt_count} attempts",
+                    subtask=subtask_id,
                 )
                 print()
                 print_status(
@@ -918,31 +1273,21 @@ async def run_autonomous_agent(
             # Reset error tracking on successful session
             _reset_concurrency_state()
 
-            print(
-                muted(
-                    f"\nAgent will auto-continue in {AUTO_CONTINUE_DELAY_SECONDS}s..."
-                )
-            )
+            print(muted(f"\nAgent will auto-continue in {AUTO_CONTINUE_DELAY_SECONDS}s..."))
             print_progress_summary(spec_dir)
 
             # Update state back to building
-            status_manager.update(
-                state=BuildState.PLANNING if is_planning_phase else BuildState.BUILDING
-            )
+            status_manager.update(state=BuildState.PLANNING if is_planning_phase else BuildState.BUILDING)
 
             # Show next subtask info
             next_subtask = get_next_subtask(spec_dir)
             if next_subtask:
                 subtask_id = next_subtask.get("id")
-                print(
-                    f"\nNext: {highlight(subtask_id)} - {next_subtask.get('description')}"
-                )
+                print(f"\nNext: {highlight(subtask_id)} - {next_subtask.get('description')}")
 
                 attempt_count = recovery_manager.get_attempt_count(subtask_id)
                 if attempt_count > 0:
-                    print_status(
-                        f"WARNING: {attempt_count} previous attempt(s)", "warning"
-                    )
+                    print_status(f"WARNING: {attempt_count} previous attempt(s)", "warning")
 
             await asyncio.sleep(AUTO_CONTINUE_DELAY_SECONDS)
 
@@ -950,9 +1295,7 @@ async def run_autonomous_agent(
             emit_phase(ExecutionPhase.FAILED, "Session encountered an error")
 
             # Check if this is a tool concurrency error (400)
-            is_concurrency_error = (
-                error_info and error_info.get("type") == "tool_concurrency"
-            )
+            is_concurrency_error = error_info and error_info.get("type") == "tool_concurrency"
 
             if is_concurrency_error:
                 consecutive_concurrency_errors += 1
@@ -968,12 +1311,8 @@ async def run_autonomous_agent(
                     print("  CRITICAL: Agent stuck in retry loop")
                     print("=" * 70)
                     print()
-                    print(
-                        "The agent is repeatedly hitting Claude API's tool concurrency limit."
-                    )
-                    print(
-                        "This usually means the agent is trying to use too many tools at once."
-                    )
+                    print("The agent is repeatedly hitting Claude API's tool concurrency limit.")
+                    print("This usually means the agent is trying to use too many tools at once.")
                     print()
                     print("Possible solutions:")
                     print("  1. The agent needs to reduce tool usage per request")
@@ -999,25 +1338,21 @@ async def run_autonomous_agent(
                     f"Tool concurrency error (retry {consecutive_concurrency_errors}/{MAX_CONCURRENCY_RETRIES})",
                     "warning",
                 )
-                print(
-                    muted(
-                        f"Waiting {current_retry_delay}s before retry (exponential backoff)..."
-                    )
-                )
+                print(muted(f"Waiting {current_retry_delay}s before retry (exponential backoff)..."))
                 print()
 
                 # Set context for next retry so agent knows to adjust behavior
                 error_context_message = (
-                    "## CRITICAL: TOOL CONCURRENCY ERROR\n\n"
-                    f"Your previous session hit Claude API's tool concurrency limit (HTTP 400).\n"
-                    f"This is retry {consecutive_concurrency_errors}/{MAX_CONCURRENCY_RETRIES}.\n\n"
-                    "**IMPORTANT: You MUST adjust your approach:**\n"
-                    "1. Use ONE tool at a time - do NOT call multiple tools in parallel\n"
-                    "2. Wait for each tool result before calling the next tool\n"
-                    "3. Avoid starting with `pwd` or multiple Read calls at once\n"
-                    "4. If you need to read multiple files, read them one by one\n"
-                    "5. Take a more incremental, step-by-step approach\n\n"
-                    "Start by focusing on ONE specific action for this subtask."
+                    "## 致命错误：工具并发错误\n\n"
+                    f"你之前的会话达到了 Claude API 的工具并发限制（HTTP 400）。\n"
+                    f"这是第 {consecutive_concurrency_errors}/{MAX_CONCURRENCY_RETRIES} 次重试。\n\n"
+                    "**重要提示：你必须调整你的方法：**\n"
+                    "1. 一次使用一个工具 - 不要并行调用多个工具\n"
+                    "2. 在调用下一个工具之前等待每个工具的结果\n"
+                    "3. 避免以 `pwd` 或多个 Read 调用开始\n"
+                    "4. 如果需要读取多个文件，请逐个读取\n"
+                    "5. 采用更渐进的、一步一步的方法\n\n"
+                    "从这个子任务的一个具体操作开始。"
                 )
 
                 # If we're in planning phase, reset first_run to True so next iteration
@@ -1025,9 +1360,7 @@ async def run_autonomous_agent(
                 if current_log_phase == LogPhase.PLANNING:
                     first_run = True
                     planning_retry_context = error_context_message
-                    print_status(
-                        "Planning session failed - will retry planning", "warning"
-                    )
+                    print_status("Planning session failed - will retry planning", "warning")
                 else:
                     concurrency_error_context = error_context_message
 
@@ -1035,9 +1368,7 @@ async def run_autonomous_agent(
                 await asyncio.sleep(current_retry_delay)
 
                 # Double the retry delay for next time (cap at MAX_RETRY_DELAY_SECONDS)
-                current_retry_delay = min(
-                    current_retry_delay * 2, MAX_RETRY_DELAY_SECONDS
-                )
+                current_retry_delay = min(current_retry_delay * 2, MAX_RETRY_DELAY_SECONDS)
 
             elif error_info and error_info.get("type") == "rate_limit":
                 # Rate limit error - intelligent wait for reset
@@ -1060,12 +1391,8 @@ async def run_autonomous_agent(
                     if wait_seconds > MAX_RATE_LIMIT_WAIT_SECONDS:
                         # Wait time too long - fail the task
                         print_status("Rate limit wait time too long", "error")
-                        print(
-                            f"Reset time would require waiting {wait_seconds / 3600:.1f} hours"
-                        )
-                        print(
-                            f"Maximum wait is {MAX_RATE_LIMIT_WAIT_SECONDS / 3600:.1f} hours"
-                        )
+                        print(f"Reset time would require waiting {wait_seconds / 3600:.1f} hours")
+                        print(f"Maximum wait is {MAX_RATE_LIMIT_WAIT_SECONDS / 3600:.1f} hours")
                         emit_phase(
                             ExecutionPhase.FAILED,
                             "Rate limit wait time exceeds maximum allowed",
@@ -1084,10 +1411,7 @@ async def run_autonomous_agent(
                     # Create pause file for frontend detection
                     # Sanitize error message to prevent exposing sensitive data
                     raw_error = error_info.get("message", "Rate limit reached")
-                    sanitized_error = (
-                        sanitize_error_message(raw_error, max_length=500)
-                        or "Rate limit reached"
-                    )
+                    sanitized_error = sanitize_error_message(raw_error, max_length=500) or "Rate limit reached"
                     pause_data = {
                         "paused_at": datetime.now().isoformat(),
                         "reset_timestamp": reset_timestamp,
@@ -1103,9 +1427,7 @@ async def run_autonomous_agent(
                     status_manager.update(state=BuildState.PAUSED)
 
                     # Wait with periodic checks for resume signal
-                    resumed_early = await wait_for_rate_limit_reset(
-                        spec_dir, wait_seconds, source_spec_dir
-                    )
+                    resumed_early = await wait_for_rate_limit_reset(spec_dir, wait_seconds, source_spec_dir)
                     if resumed_early:
                         print_status("Resumed early by user", "success")
 
@@ -1135,10 +1457,7 @@ async def run_autonomous_agent(
                 # Create pause file for frontend detection
                 # Sanitize error message to prevent exposing sensitive data
                 raw_error = error_info.get("message", "Authentication failed")
-                sanitized_error = (
-                    sanitize_error_message(raw_error, max_length=500)
-                    or "Authentication failed"
-                )
+                sanitized_error = sanitize_error_message(raw_error, max_length=500) or "Authentication failed"
                 pause_data = {
                     "paused_at": datetime.now().isoformat(),
                     "error": sanitized_error,
@@ -1230,4 +1549,24 @@ async def run_autonomous_agent(
     if completed == total:
         status_manager.update(state=BuildState.COMPLETE)
     else:
-        status_manager.update(state=BuildState.PAUSED)
+        # Check if all remaining subtasks are stuck — if so, this is an error, not a pause
+        all_remaining_stuck = False
+        if stuck_subtasks:
+            stuck_ids = {s["subtask_id"] for s in stuck_subtasks}
+            plan = load_implementation_plan(spec_dir)
+            if plan:
+                all_remaining_stuck = True
+                for phase in plan.get("phases", []):
+                    for s in phase.get("subtasks", []):
+                        if s.get("status") != "completed":
+                            if s.get("id") not in stuck_ids:
+                                all_remaining_stuck = False
+                                break
+                    if not all_remaining_stuck:
+                        break
+
+        if all_remaining_stuck and stuck_subtasks:
+            emit_phase(ExecutionPhase.FAILED, "All remaining subtasks are stuck")
+            status_manager.update(state=BuildState.ERROR)
+        else:
+            status_manager.update(state=BuildState.PAUSED)

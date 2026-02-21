@@ -45,23 +45,23 @@ CATEGORY_TO_COMMIT_TYPE = {
     "build": "build",
 }
 
-SYSTEM_PROMPT = """You are a Git expert who writes clear, concise commit messages following conventional commits format.
+SYSTEM_PROMPT = """你是一位 Git 专家，擅长编写清晰简洁的提交消息，遵循约定式提交格式。
 
-Rules:
-1. First line: type(scope): description (max 72 chars total)
-2. Leave blank line after first line
-3. Body: 1-3 sentences explaining WHAT changed and WHY
-4. If GitHub issue number provided, end with "Fixes #N" on its own line
-5. Be specific about the changes, not generic
-6. Use imperative mood ("Add feature" not "Added feature")
+规则：
+1. 第一行：type(scope): 描述（总共最多 72 个字符）
+2. 第一行后留空行
+3. 正文：1-3 句话说明改动了什么以及为什么
+4. 如果提供了 GitHub issue 编号，在单独一行末尾加上 "Fixes #N"
+5. 描述要具体，不要笼统
+6. 使用祈使语气（"添加功能" 而非 "添加了功能"）
 
-Types: feat, fix, refactor, docs, test, perf, chore, style, ci, build
+类型：feat、fix、refactor、docs、test、perf、chore、style、ci、build
 
-Example output:
-feat(auth): add OAuth2 login flow
+示例输出：
+feat(auth): 添加 OAuth2 登录流程
 
-Implement OAuth2 authentication with Google and GitHub providers.
-Add token refresh logic and secure storage.
+实现 OAuth2 身份验证，支持 Google 和 GitHub 提供商。
+添加令牌刷新逻辑和安全存储。
 
 Fixes #42"""
 
@@ -161,27 +161,27 @@ def _build_prompt(
             "\n".join(files_changed) if files_changed else "(no files listed)"
         )
 
-    prompt = f"""Generate a commit message for this change.
+    prompt = f"""为此更改生成提交消息。
 
-Task: {spec_context.get("title", "Unknown task")}
-Type: {commit_type}
-Files changed: {len(files_changed)}
+任务: {spec_context.get("title", "Unknown task")}
+类型: {commit_type}
+更改文件数: {len(files_changed)}
 {github_ref}
 
-Description: {spec_context.get("description", "No description available")}
+描述: {spec_context.get("description", "No description available")}
 
-Changed files:
+更改的文件:
 {files_display}
 
-Diff summary:
+差异摘要:
 {diff_summary[:2000] if diff_summary else "(no diff available)"}
 
-Generate ONLY the commit message, nothing else. Follow the format exactly:
-type(scope): short description
+仅生成提交消息，不要包含其他内容。严格遵循以下格式:
+type(scope): 简短描述
 
-Body explaining changes.
+说明更改的正文。
 
-Fixes #N (if applicable)"""
+Fixes #N (如果适用)"""
 
     return prompt
 

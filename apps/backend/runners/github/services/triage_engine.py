@@ -128,19 +128,19 @@ class TriageEngine:
                 potential_dupes.append(other)
 
         lines = [
-            f"## Issue #{issue['number']}",
-            f"**Title:** {issue['title']}",
-            f"**Author:** {issue['author']['login']}",
-            f"**Created:** {issue['createdAt']}",
-            f"**Labels:** {', '.join(label['name'] for label in issue.get('labels', []))}",
+            f"## 问题 #{issue['number']}",
+            f"**标题：** {issue['title']}",
+            f"**作者：** {issue['author']['login']}",
+            f"**创建时间：** {issue['createdAt']}",
+            f"**标签：** {', '.join(label['name'] for label in issue.get('labels', []))}",
             "",
-            "### Body",
-            issue.get("body", "No description"),
+            "### 内容",
+            issue.get("body", "无描述"),
             "",
         ]
 
         if potential_dupes:
-            lines.append("### Potential Duplicates (similar titles)")
+            lines.append("### 潜在重复（标题相似）")
             for d in potential_dupes[:5]:
                 lines.append(f"- #{d['number']}: {d['title']}")
             lines.append("")

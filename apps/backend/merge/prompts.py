@@ -206,33 +206,33 @@ Description: {task_intent.get("description", "No description")}
         base_content if base_content else "(File did not exist in common ancestor)"
     )
 
-    prompt = f"""You are a code merge expert. Merge the following conflicting versions of a file.
+    prompt = f"""你是一位代码合并专家。合并以下文件的冲突版本。
 
-FILE: {file_path}
+文件：{file_path}
 
-The file was modified in both the main branch and in the "{spec_name}" feature branch.
-Your task is to produce a merged version that incorporates ALL changes from both branches.
+该文件在主分支和 "{spec_name}" 功能分支中都被修改了。
+你的任务是生成一个合并版本，包含来自两个分支的所有更改。
 {intent_section}
-=== COMMON ANCESTOR (base) ===
+=== 共同祖先（基础）===
 {base_section}
 
-=== MAIN BRANCH VERSION ===
+=== 主分支版本 ===
 {main_content}
 
-=== FEATURE BRANCH VERSION ({spec_name}) ===
+=== 功能分支版本（{spec_name}）===
 {worktree_content}
 
-MERGE RULES:
-1. Keep ALL imports from both versions
-2. Keep ALL new functions/components from both versions
-3. If the same function was modified differently, combine the changes logically
-4. Preserve the intent of BOTH branches - main's changes are important too
-5. If there's a genuine semantic conflict (same thing done differently), prefer the feature branch version but include main's additions
-6. The merged code MUST be syntactically valid {language}
+合并规则：
+1. 保留两个版本的所有导入
+2. 保留两个版本的所有新函数/组件
+3. 如果同一函数被不同修改，逻辑性地合并更改
+4. 保留两个分支的意图 - 主分支的更改也很重要
+5. 如果存在真正的语义冲突（同一件事以不同方式完成），优先选择功能分支版本，但包含主分支的添加
+6. 合并后的代码必须在语法上有效 {language}
 
-Output ONLY the merged code, wrapped in triple backticks:
+仅输出合并后的代码，用三个反引号包裹：
 ```{language}
-merged code here
+合并后的代码
 ```
 """
     return prompt
@@ -301,28 +301,28 @@ FEATURE BRANCH VERSION ({spec_name}):
 
     prompt = f"""You are a code merge expert. Resolve the following {len(conflicts)} conflict(s) in {file_path}.
 {intent_section}
-FILE: {file_path}
-LANGUAGE: {language}
+File: {file_path}
+Language: {language}
 
 {all_conflicts}
 
-MERGE RULES:
-1. Keep ALL necessary code from both versions
-2. Combine changes logically - don't lose functionality from either branch
-3. If both branches add different things, include both
-4. If both branches modify the same thing differently, prefer the feature branch but include main's additions
-5. Output MUST be syntactically valid {language}
+Merge rules:
+1. Preserve all necessary code from both versions
+2. Merge changes logically - don't lose functionality from either branch
+3. If both branches added different things, include both
+4. If both branches modified the same thing differently, prefer the feature branch but include main branch additions
+5. Output must be syntactically valid {language}
 
-For EACH conflict, output the resolved code in this exact format:
+For each conflict, output the resolved code in this exact format:
 
 --- {conflicts[0].get("id", "CONFLICT_1")} RESOLVED ---
 ```{language}
-resolved code here
+resolved code
 ```
 
 {"--- CONFLICT_2 RESOLVED ---" if len(conflicts) > 1 else ""}
 {f"```{language}" if len(conflicts) > 1 else ""}
-{"resolved code here" if len(conflicts) > 1 else ""}
+{"resolved code" if len(conflicts) > 1 else ""}
 {"```" if len(conflicts) > 1 else ""}
 
 (continue for each conflict)

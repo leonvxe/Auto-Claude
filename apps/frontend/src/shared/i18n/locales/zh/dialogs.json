@@ -176,5 +176,50 @@
     "step3": "在您的配置文件上点击\"重新认证\"",
     "gotIt": "知道了",
     "goToSettings": "转到设置"
+  },
+  "addCompetitor": {
+    "title": "添加竞争对手",
+    "description": "添加您了解的竞争对手以改进分析",
+    "competitorName": "竞争对手名称",
+    "competitorNamePlaceholder": "例如：Notion、Figma",
+    "competitorUrl": "网站 URL（可选）",
+    "competitorUrlPlaceholder": "https://...",
+    "competitorDescription": "描述（可选）",
+    "competitorDescriptionPlaceholder": "简要描述此竞争对手的产品...",
+    "cancel": "取消",
+    "adding": "添加中...",
+    "addCompetitor": "添加竞争对手",
+    "failedToAdd": "添加竞争对手失败"
+  },
+  "competitorAnalysis": {
+    "title": "启用竞争对手分析？",
+    "description": "利用竞争对手产品的洞察增强您的路线图",
+    "whatItDoes": "竞争对手分析的作用：",
+    "identifiesCompetitors": "根据您的项目类型识别 3-5 个主要竞争对手",
+    "searchesAppStores": "搜索应用商店、论坛和社交媒体以获取用户反馈和痛点",
+    "suggestsFeatures": "建议解决竞争对手产品空白的功能",
+    "webSearchesTitle": "将执行网络搜索",
+    "webSearchesDescription": "此功能将执行网络搜索以收集竞争对手信息。您的项目名称和类型将用于搜索查询。不会共享代码或敏感数据。",
+    "optionalInfo": "如果您愿意，可以在不进行竞争对手分析的情况下生成路线图。路线图仍将基于您的项目结构和最佳实践。",
+    "skipAnalysis": "不，跳过分析",
+    "enableAnalysis": "是，启用分析",
+    "knowYourCompetitors": "已经了解您的竞争对手？",
+    "addThemDirectly": "直接添加以提高分析准确性",
+    "addKnownCompetitors": "添加已知竞争对手",
+    "addKnownCompetitorsDescription": "手动将您已了解的竞争对手添加到现有分析中。",
+    "competitorsAdded": "已添加 {{count}} 个"
+  },
+  "existingCompetitorAnalysis": {
+    "title": "竞争对手分析选项",
+    "description": "此项目已有 {{date}} 的竞争对手分析",
+    "recently": "最近",
+    "useExistingTitle": "使用现有分析",
+    "recommended": "（推荐）",
+    "useExistingDescription": "重用您已有的竞争对手洞察。更快且无需额外的网络搜索。",
+    "runNewTitle": "运行新分析",
+    "runNewDescription": "执行新的网络搜索以获取更新的竞争对手信息。需要更长时间。",
+    "skipTitle": "跳过竞争对手分析",
+    "skipDescription": "在没有任何竞争对手洞察的情况下生成路线图。",
+    "cancel": "取消"
   }
 }

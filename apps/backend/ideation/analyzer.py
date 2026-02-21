@@ -122,21 +122,21 @@ class ProjectAnalyzer:
         return context
 
     async def get_graph_hints(self, ideation_type: str) -> list[dict]:
-        """Get graph hints for a specific ideation type from Graphiti.
+        """从 Graphiti 获取特定创意类型的图谱提示。
 
-        This runs in parallel with ideation agents to provide historical context.
+        该方法与创意代理并行运行，以提供历史上下文。
         """
         if not is_graphiti_enabled():
             return []
 
-        # Create a query based on ideation type
+        # 根据创意类型创建查询
         query_map = {
-            "code_improvements": "code patterns, quick wins, and improvement opportunities that worked well",
-            "ui_ux_improvements": "UI and UX improvements and user interface patterns",
-            "documentation_gaps": "documentation improvements and common user confusion points",
-            "security_hardening": "security vulnerabilities and hardening measures",
-            "performance_optimizations": "performance bottlenecks and optimization techniques",
-            "code_quality": "code quality improvements and refactoring patterns",
+            "code_improvements": "代码模式、快速优化和行之有效的改进机会",
+            "ui_ux_improvements": "UI 和 UX 改进以及用户界面模式",
+            "documentation_gaps": "文档改进和常见用户困惑点",
+            "security_hardening": "安全漏洞和加固措施",
+            "performance_optimizations": "性能瓶颈和优化技术",
+            "code_quality": "代码质量改进和重构模式",
         }
 
         query = query_map.get(ideation_type, f"ideas for {ideation_type}")

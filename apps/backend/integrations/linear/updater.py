@@ -132,7 +132,7 @@ def _create_linear_client() -> ClaudeSDKClient:
     return ClaudeSDKClient(
         options=ClaudeAgentOptions(
             model=resolve_model_id("haiku"),  # Resolves via API Profile if configured
-            system_prompt="You are a Linear API assistant. Execute the requested Linear operation precisely.",
+            system_prompt="你是一位 Linear API 助手。精确执行请求的 Linear 操作。",
             allowed_tools=LINEAR_TOOLS,
             mcp_servers={
                 "linear": {
@@ -208,20 +208,20 @@ async def create_linear_task(
 
     desc_part = f'\n   - description: "{description}"' if description else ""
 
-    prompt = f"""Create a Linear task with these details:
+    prompt = f"""创建一个 Linear 任务，包含以下详细信息：
 
-1. First, use mcp__linear-server__list_teams to find the team ID
-2. Then, use mcp__linear-server__create_issue with:
-   - teamId: [the team ID from step 1]
+1. 首先，使用 mcp__linear-server__list_teams 查找团队 ID
+2. 然后，使用 mcp__linear-server__create_issue，参数为：
+   - teamId: [步骤 1 中的团队 ID]
    - title: "{title}"{desc_part}
 
-After creating the issue, tell me:
-- The issue ID (like "VAL-123")
-- The team ID you used
+创建任务后，告诉我：
+- 任务 ID（如 "VAL-123"）
+- 你使用的团队 ID
 
-Format your final response as:
-TASK_ID: [the issue ID]
-TEAM_ID: [the team ID]
+最终响应格式如下：
+TASK_ID: [任务 ID]
+TEAM_ID: [团队 ID]
 """
 
     response = await _run_linear_agent(prompt)
@@ -283,14 +283,14 @@ async def update_linear_status(
     if state.status == new_status:
         return True
 
-    prompt = f"""Update Linear issue status:
+    prompt = f"""更新 Linear 任务状态：
 
-1. First, use mcp__linear-server__list_issue_statuses with teamId: "{state.team_id}" to find the state ID for "{new_status}"
-2. Then, use mcp__linear-server__update_issue with:
+1. 首先，使用 mcp__linear-server__list_issue_statuses，参数为 teamId: "{state.team_id}"，查找 "{new_status}" 的状态 ID
+2. 然后，使用 mcp__linear-server__update_issue，参数为：
    - issueId: "{state.task_id}"
-   - stateId: [the state ID for "{new_status}" from step 1]
+   - stateId: [步骤 1 中 "{new_status}" 的状态 ID]
 
-Confirm when done.
+完成后确认。
 """
 
     response = await _run_linear_agent(prompt)
@@ -328,13 +328,13 @@ async def add_linear_comment(
     # Escape any quotes in the comment
     safe_comment = comment.replace('"', '\\"').replace("\n", "\\n")
 
-    prompt = f"""Add a comment to Linear issue:
+    prompt = f"""向 Linear 任务添加评论：
 
-Use mcp__linear-server__create_comment with:
+使用 mcp__linear-server__create_comment，参数为：
 - issueId: "{state.task_id}"
 - body: "{safe_comment}"
 
-Confirm when done.
+完成后确认。
 """
 
     response = await _run_linear_agent(prompt)

@@ -78,8 +78,8 @@ class ClaudeBatchAnalyzer:
             return [
                 {
                     "issue_numbers": [issues[0]["number"]],
-                    "theme": issues[0].get("title", "Single issue"),
-                    "reasoning": "Single issue in group",
+                    "theme": issues[0].get("title", "单个问题"),
+                    "reasoning": "组内单个问题",
                     "confidence": 1.0,
                 }
             ]
@@ -94,12 +94,12 @@ class ClaudeBatchAnalyzer:
             from core.auth import ensure_claude_code_oauth_token
         except ImportError as e:
             logger.error(f"claude-agent-sdk not available: {e}")
-            # Fallback: each issue is its own batch
+            # 回退：每个问题单独成批
             return [
                 {
                     "issue_numbers": [issue["number"]],
                     "theme": issue.get("title", ""),
-                    "reasoning": "Claude SDK not available",
+                    "reasoning": "Claude SDK 不可用",
                     "confidence": 0.5,
                 }
                 for issue in issues
@@ -115,30 +115,30 @@ class ClaudeBatchAnalyzer:
             ]
         )
 
-        prompt = f"""Analyze these GitHub issues and group them into batches that should be fixed together.
+        prompt = f"""分析这些 GitHub 问题并将其分组到应一起修复的批次中。
 
-ISSUES TO ANALYZE:
+要分析的问题：
 {issue_list}
 
-RULES:
-1. Group issues that share a common root cause or affect the same component
-2. Maximum {max_batch_size} issues per batch
-3. Issues that are unrelated should be in separate batches (even single-issue batches)
-4. Be conservative - only batch issues that clearly belong together
+规则：
+1. 将共享共同根本原因或影响同一组件的问题分组
+2. 每批最多 {max_batch_size} 个问题
+3. 不相关的问题应在不同的批次中（甚至是单问题批次）
+4. 保持保守 - 仅将明确属于一起的问题分批
 
-Respond with JSON only:
+仅以 JSON 响应：
 {{
   "batches": [
     {{
       "issue_numbers": [1, 2, 3],
-      "theme": "Authentication issues",
-      "reasoning": "All related to login flow",
+      "theme": "认证问题",
+      "reasoning": "都与登录流程相关",
       "confidence": 0.85
     }},
     {{
       "issue_numbers": [4],
-      "theme": "UI bug",
-      "reasoning": "Unrelated to other issues",
+      "theme": "UI 错误",
+      "reasoning": "与其他问题无关",
       "confidence": 0.95
     }}
   ]
@@ -159,7 +159,7 @@ Respond with JSON only:
             client = create_simple_client(
                 agent_type="batch_analysis",
                 model=model,
-                system_prompt="You are an expert at analyzing GitHub issues and grouping related ones. Respond ONLY with valid JSON. Do NOT use any tools.",
+                system_prompt="你是一位 GitHub 问题分析专家，擅长将相关问题分组。仅以有效的 JSON 格式响应。不要使用任何工具。",
                 cwd=self.project_dir,
             )
 
@@ -218,12 +218,12 @@ Respond with JSON only:
         return json.loads(content)
 
     def _fallback_batches(self, issues: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """Fallback: each issue is its own batch."""
+        """回退：每个问题单独成批。"""
         return [
             {
                 "issue_numbers": [issue["number"]],
                 "theme": issue.get("title", ""),
-                "reasoning": "Fallback: individual batch",
+                "reasoning": "回退：单独批次",
                 "confidence": 0.5,
             }
             for issue in issues

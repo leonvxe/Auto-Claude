@@ -349,5 +349,35 @@
   "referenceImages": {
     "title": "Reference Images (optional)",
     "description": "Add visual references like screenshots or designs to help the AI understand your requirements."
+  },
+  "detail": {
+    "tabs": {
+      "overview": "Overview",
+      "subtasks": "Subtasks ({{count}})",
+      "logs": "Logs"
+    },
+    "buttons": {
+      "recoverTask": "Recover Task",
+      "recovering": "Recovering...",
+      "resumeTask": "Resume Task",
+      "loadingPlan": "Loading Plan...",
+      "startTask": "Start Task",
+      "stopTask": "Stop Task"
+    },
+    "badges": {
+      "stuck": "Stuck",
+      "incomplete": "Incomplete"
+    },
+    "subtaskProgress": "{{completed}}/{{total}} subtasks",
+    "close": "Close",
+    "errors": {
+      "cannotResume": "Cannot Resume Task",
+      "cannotResumeDescription": "Failed to load implementation plan. Please try again or check the task files.",
+      "failedToDelete": "Failed to delete task",
+      "failedToMerge": "Failed to merge changes",
+      "failedToDiscard": "Failed to discard changes",
+      "stagedFallback": "Changes staged in main project",
+      "unknownMergeError": "Unknown error during merge"
+    }
   }
 }

@@ -307,19 +307,19 @@ class ImplementationPlan:
         parallel_safe: bool = False,
     ) -> Phase:
         """
-        Add a new follow-up phase to an existing (typically completed) plan.
+        向现有（通常已完成的）计划添加新的后续阶段。
 
-        This allows users to extend completed builds with additional work.
-        The new phase depends on all existing phases to ensure proper sequencing.
+        这允许用户在已完成的构建基础上扩展额外的工作。
+        新阶段依赖于所有现有阶段，以确保正确的执行顺序。
 
         Args:
-            name: Name of the follow-up phase (e.g., "Follow-Up: Add validation")
-            subtasks: List of Subtask objects to include in the phase
-            phase_type: Type of the phase (default: implementation)
-            parallel_safe: Whether subtasks in this phase can run in parallel
+            name: 后续阶段的名称（例如："Follow-Up: Add validation"）
+            subtasks: 要包含在该阶段中的 Subtask 对象列表
+            phase_type: 阶段类型（默认值：implementation）
+            parallel_safe: 该阶段中的子任务是否可以并行执行
 
         Returns:
-            The newly created Phase object
+            新创建的 Phase 对象
 
         Example:
             >>> plan = ImplementationPlan.load(plan_path)

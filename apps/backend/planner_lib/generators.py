@@ -166,10 +166,10 @@ class FeaturePlanGenerator(PlanGenerator):
 
 
 class InvestigationPlanGenerator(PlanGenerator):
-    """Generates investigation plans for debugging."""
+    """生成用于调试的调查计划。"""
 
     def generate(self) -> ImplementationPlan:
-        """Generate an investigation plan for debugging."""
+        """生成用于调试的调查计划。"""
         feature_name = extract_feature_name(self.context)
 
         phases = [
@@ -180,16 +180,16 @@ class InvestigationPlanGenerator(PlanGenerator):
                 subtasks=[
                     Subtask(
                         id="add-logging",
-                        description="Add detailed logging around suspected problem areas",
-                        expected_output="Logs capture relevant state changes and events",
+                        description="在可疑问题区域周围添加详细日志",
+                        expected_output="日志捕获相关的状态变化和事件",
                         files_to_modify=[
                             f.get("path", "") for f in self.context.files_to_modify[:3]
                         ],
                     ),
                     Subtask(
                         id="create-repro",
-                        description="Create reliable reproduction steps",
-                        expected_output="Can reproduce issue on demand with documented steps",
+                        description="创建可靠的复现步骤",
+                        expected_output="能够通过记录的步骤按需复现问题",
                     ),
                 ],
             ),
@@ -201,13 +201,13 @@ class InvestigationPlanGenerator(PlanGenerator):
                 subtasks=[
                     Subtask(
                         id="analyze-logs",
-                        description="Analyze logs from multiple reproductions",
-                        expected_output="Pattern identified in when/how issue occurs",
+                        description="分析多次复现的日志",
+                        expected_output="识别出问题发生时间/方式的模式",
                     ),
                     Subtask(
                         id="form-hypothesis",
-                        description="Form and test hypotheses about root cause",
-                        expected_output="Root cause identified with supporting evidence",
+                        description="形成并测试关于根本原因的假设",
+                        expected_output="确定根本原因并提供支持性证据",
                     ),
                 ],
             ),
@@ -219,12 +219,12 @@ class InvestigationPlanGenerator(PlanGenerator):
                 subtasks=[
                     Subtask(
                         id="implement-fix",
-                        description="[TO BE DETERMINED: Fix based on investigation findings]",
+                        description="[待确定：根据调查结果实施修复]",
                         status=SubtaskStatus.BLOCKED,
                     ),
                     Subtask(
                         id="add-regression-test",
-                        description="Add test to prevent issue from recurring",
+                        description="添加测试以防止问题再次发生",
                         status=SubtaskStatus.BLOCKED,
                     ),
                 ],
@@ -237,7 +237,7 @@ class InvestigationPlanGenerator(PlanGenerator):
                 subtasks=[
                     Subtask(
                         id="verify-fix",
-                        description="Verify issue no longer occurs",
+                        description="验证问题不再发生",
                         verification=Verification(
                             type=VerificationType.MANUAL,
                             scenario="Run reproduction steps - issue should not occur",
@@ -245,7 +245,7 @@ class InvestigationPlanGenerator(PlanGenerator):
                     ),
                     Subtask(
                         id="add-monitoring",
-                        description="Add alerting/monitoring to catch if issue returns",
+                        description="添加告警/监控以在问题返回时捕获",
                     ),
                 ],
             ),
@@ -266,13 +266,13 @@ class InvestigationPlanGenerator(PlanGenerator):
 
 
 class RefactorPlanGenerator(PlanGenerator):
-    """Generates refactor plans with stage-based phases."""
+    """生成基于阶段的重构计划。"""
 
     def generate(self) -> ImplementationPlan:
-        """Generate a refactor plan with stage-based phases."""
+        """生成基于阶段的重构计划。"""
         feature_name = extract_feature_name(self.context)
 
-        # For refactors, stages are: Add new, Migrate, Remove old, Cleanup
+        # 对于重构，阶段包括：添加新系统、迁移、移除旧系统、清理
         phases = [
             Phase(
                 phase=1,
@@ -281,7 +281,7 @@ class RefactorPlanGenerator(PlanGenerator):
                 subtasks=[
                     Subtask(
                         id="add-new-implementation",
-                        description="Implement new system alongside existing",
+                        description="在现有系统旁实现新系统",
                         files_to_modify=[
                             f.get("path", "") for f in self.context.files_to_modify
                         ],
@@ -304,7 +304,7 @@ class RefactorPlanGenerator(PlanGenerator):
                 subtasks=[
                     Subtask(
                         id="migrate-to-new",
-                        description="Update consumers to use new system",
+                        description="更新消费者以使用新系统",
                         verification=Verification(
                             type=VerificationType.BROWSER,
                             scenario="All functionality works with new system",
@@ -320,7 +320,7 @@ class RefactorPlanGenerator(PlanGenerator):
                 subtasks=[
                     Subtask(
                         id="remove-old",
-                        description="Remove old system code",
+                        description="移除旧系统代码",
                         verification=Verification(
                             type=VerificationType.COMMAND,
                             run="echo 'Old system removed - verify no references remain'",
@@ -336,11 +336,11 @@ class RefactorPlanGenerator(PlanGenerator):
                 subtasks=[
                     Subtask(
                         id="cleanup",
-                        description="Final cleanup and documentation",
+                        description="最终清理和文档更新",
                     ),
                     Subtask(
                         id="verify-complete",
-                        description="Verify refactor is complete",
+                        description="验证重构已完成",
                         verification=Verification(
                             type=VerificationType.BROWSER,
                             scenario="All functionality works, no regressions",

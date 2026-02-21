@@ -1,4 +1,36 @@
 {
+  "competitorAnalysis": {
+    "addCompetitor": "添加竞争对手",
+    "manualBadge": "手动",
+    "noCompetitorsYet": "尚未添加竞争对手",
+    "addCompetitorToStart": "添加竞争对手以开始",
+    "analysisResults": "竞争对手分析结果",
+    "analysisDescription": "已分析 {{count}} 个竞争对手，识别市场空白和机会",
+    "visit": "访问",
+    "identifiedPainPoints": "已识别的痛点 ({{count}})",
+    "noPainPointsIdentified": "未识别到痛点",
+    "source": "来源：",
+    "frequency": "频率：",
+    "opportunity": "机会：",
+    "marketInsightsSummary": "市场洞察摘要",
+    "topPainPoints": "主要痛点：",
+    "differentiatorOpportunities": "差异化机会：",
+    "marketTrends": "市场趋势："
+  },
+  "addCompetitor": {
+    "title": "添加竞争对手",
+    "intro": "添加您了解的竞争对手以改进分析",
+    "name": "竞争对手名称",
+    "namePlaceholder": "例如：Notion、Figma",
+    "url": "网站 URL（可选）",
+    "urlPlaceholder": "https://...",
+    "description": "描述（可选）",
+    "descriptionPlaceholder": "简要描述此竞争对手的产品...",
+    "cancel": "取消",
+    "adding": "添加中...",
+    "add": "添加竞争对手",
+    "failedToAdd": "添加竞争对手失败"
+  },
   "projectTab": {
     "settings": "项目设置",
     "showArchived": "显示已归档",

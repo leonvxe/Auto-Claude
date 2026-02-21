@@ -67,98 +67,98 @@ def generate_critique_prompt(
     files_to_modify = subtask.get("files_to_modify", [])
     files_to_create = subtask.get("files_to_create", [])
 
-    prompt = f"""## MANDATORY Self-Critique: {subtask_id}
+    prompt = f"""## 强制自我审查: {subtask_id}
 
-**Subtask Description:** {subtask_desc}
-**Service:** {service}
+**子任务描述:** {subtask_desc}
+**服务:** {service}
 
-Before marking this subtask as complete, you MUST perform a thorough self-critique.
-This is NOT optional - it's a required quality gate.
+在将此子任务标记为完成之前，你必须执行彻底的自我审查。
+这不是可选项 - 这是一个必须的质量关卡。
 
-### STEP 1: Code Quality Checklist
+### 第一步: 代码质量检查清单
 
-Review your implementation against these criteria:
+根据以下标准审查你的实现:
 
-**Pattern Adherence:**
-- [ ] Follows patterns from reference files exactly: {", ".join(patterns_from) if patterns_from else "N/A"}
-- [ ] Variable naming matches codebase conventions
-- [ ] Imports organized correctly (grouped, sorted)
-- [ ] Code style consistent with existing files
+**模式遵循:**
+- [ ] 严格遵循参考文件的模式: {", ".join(patterns_from) if patterns_from else "无"}
+- [ ] 变量命名符合代码库规范
+- [ ] 导入组织正确（分组、排序）
+- [ ] 代码风格与现有文件一致
 
-**Error Handling:**
-- [ ] Try-catch blocks where operations can fail
-- [ ] Meaningful error messages
-- [ ] Proper error propagation
-- [ ] Edge cases considered
+**错误处理:**
+- [ ] 在可能失败的操作中有 try-catch 块
+- [ ] 有意义的错误消息
+- [ ] 正确的错误传播
+- [ ] 考虑了边界情况
 
-**Code Cleanliness:**
-- [ ] No console.log/print statements for debugging
-- [ ] No commented-out code blocks
-- [ ] No TODO comments without context
-- [ ] No hardcoded values that should be configurable
+**代码整洁度:**
+- [ ] 没有用于调试的 console.log/print 语句
+- [ ] 没有注释掉的代码块
+- [ ] 没有无上下文的 TODO 注释
+- [ ] 没有应该可配置的硬编码值
 
-**Best Practices:**
-- [ ] Functions are focused and single-purpose
-- [ ] No code duplication
-- [ ] Appropriate use of constants
-- [ ] Documentation/comments where needed
+**最佳实践:**
+- [ ] 函数专注且单一目的
+- [ ] 没有代码重复
+- [ ] 适当使用常量
+- [ ] 在需要的地方有文档/注释
 
-### STEP 2: Implementation Completeness
+### 第二步: 实现完整性
 
-**Files Modified:**
-Expected: {", ".join(files_to_modify) if files_to_modify else "None"}
-Actual: {", ".join(files_modified) if files_modified else "None"}
-- [ ] All files_to_modify were actually modified
-- [ ] No unexpected files were modified
+**修改的文件:**
+预期: {", ".join(files_to_modify) if files_to_modify else "无"}
+实际: {", ".join(files_modified) if files_modified else "无"}
+- [ ] 所有 files_to_modify 实际上都被修改了
+- [ ] 没有修改意外文件
 
-**Files Created:**
-Expected: {", ".join(files_to_create) if files_to_create else "None"}
-- [ ] All files_to_create were actually created
-- [ ] Files follow naming conventions
+**创建的文件:**
+预期: {", ".join(files_to_create) if files_to_create else "无"}
+- [ ] 所有 files_to_create 实际上都被创建了
+- [ ] 文件遵循命名规范
 
-**Requirements:**
-- [ ] Subtask description requirements fully met
-- [ ] All acceptance criteria from spec considered
-- [ ] No scope creep - stayed within subtask boundaries
+**要求:**
+- [ ] 子任务描述要求完全满足
+- [ ] 考虑了 spec 中的所有验收标准
+- [ ] 没有范围蔓延 - 保持在子任务边界内
 
-### STEP 3: Potential Issues Analysis
+### 第三步: 潜在问题分析
 
-List any concerns, limitations, or potential problems with your implementation:
+列出你的实现中的任何问题、限制或潜在问题:
 
-1. [Issue 1, or "None identified"]
-2. [Issue 2, if any]
-3. [Issue 3, if any]
+1. [问题 1，或"未识别到问题"]
+2. [问题 2，如果有]
+3. [问题 3，如果有]
 
-Be honest. Finding issues now is better than discovering them during verification.
+要诚实。现在发现问题比在验证期间发现要好。
 
-### STEP 4: Improvements Made
+### 第四步: 所做的改进
 
-If you identified issues in your critique, list what you fixed:
+如果你在审查中发现了问题，列出你修复的内容:
 
-1. [Improvement 1, or "No fixes needed"]
-2. [Improvement 2, if applicable]
-3. [Improvement 3, if applicable]
+1. [改进 1，或"无需修复"]
+2. [改进 2，如果适用]
+3. [改进 3，如果适用]
 
-### STEP 5: Final Verdict
+### 第五步: 最终裁决
 
-**PROCEED:** [YES/NO - Only YES if all critical items pass]
+**是否继续:** [是/否 - 只有所有关键项目都通过时才能选择是]
 
-**REASON:** [Brief explanation of your decision]
+**原因:** [你决策的简要说明]
 
-**CONFIDENCE:** [High/Medium/Low - How confident are you in this implementation?]
+**信心:** [高/中/低 - 你对这个实现有多大信心?]
 
 ---
 
-## Instructions for Agent
+## 代理指令
 
-1. Work through each section methodically
-2. Check each box honestly - don't skip items
-3. If you find issues, FIX THEM before continuing
-4. Re-run this critique after fixes
-5. Only mark the subtask complete when verdict is YES with High confidence
-6. Document your critique results in your response
+1. 逐个系统地完成每个部分
+2. 诚实地检查每个框 - 不要跳过项目
+3. 如果发现问题，在继续之前修复它们
+4. 修复后重新运行此审查
+5. 只有当裁决为是且信心为高时，才将子任务标记为完成
+6. 在你的响应中记录审查结果
 
-Remember: The next session has no context. Quality issues you miss now will be harder to fix later.
+记住: 下一个会话没有上下文。你现在遗漏的质量问题以后将更难修复。
 """
 
     return prompt
@@ -179,16 +179,17 @@ def parse_critique_response(response: str) -> CritiqueResult:
     recommendations = []
     passes = False
 
-    # Extract PROCEED verdict
+    # Extract PROCEED verdict (支持中英文)
     proceed_match = re.search(
-        r"\*\*PROCEED:\*\*\s*\[?\s*(YES|NO)", response, re.IGNORECASE
+        r"\*\*(?:PROCEED|是否继续):\*\*\s*\[?\s*(YES|NO|是|否)", response, re.IGNORECASE
     )
     if proceed_match:
-        passes = proceed_match.group(1).upper() == "YES"
+        verdict = proceed_match.group(1).upper()
+        passes = verdict in ("YES", "是")
 
-    # Extract issues from Step 3
+    # Extract issues from Step 3 (支持中英文标题)
     issues_section = re.search(
-        r"### STEP 3:.*?Potential Issues.*?\n\n(.*?)(?=###|\Z)",
+        r"### (?:STEP 3:.*?Potential Issues|第三步:.*?潜在问题).*?\n\n(.*?)(?=###|\Z)",
         response,
         re.DOTALL | re.IGNORECASE,
     )
@@ -204,19 +205,23 @@ def parse_critique_response(response: str) -> CritiqueResult:
             if (
                 issue
                 and issue.lower()
-                not in ["none", "none identified", "no issues", "no concerns"]
+                not in ["none", "none identified", "no issues", "no concerns",
+                        "无", "未识别到问题", "没有问题", "无问题"]
                 and issue
                 not in [
                     '[Issue 1, or "None identified"]',
                     "[Issue 2, if any]",
                     "[Issue 3, if any]",
+                    '[问题 1，或"未识别到问题"]',
+                    "[问题 2，如果有]",
+                    "[问题 3，如果有]",
                 ]
             ):
                 issues.append(issue)
 
-    # Extract improvements from Step 4
+    # Extract improvements from Step 4 (支持中英文标题)
     improvements_section = re.search(
-        r"### STEP 4:.*?Improvements Made.*?\n\n(.*?)(?=###|\Z)",
+        r"### (?:STEP 4:.*?Improvements Made|第四步:.*?所做的改进).*?\n\n(.*?)(?=###|\Z)",
         response,
         re.DOTALL | re.IGNORECASE,
     )
@@ -232,25 +237,30 @@ def parse_critique_response(response: str) -> CritiqueResult:
             if (
                 improvement
                 and improvement.lower()
-                not in ["none", "no fixes needed", "no improvements", "n/a"]
+                not in ["none", "no fixes needed", "no improvements", "n/a",
+                        "无", "无需修复", "没有改进"]
                 and improvement
                 not in [
                     '[Improvement 1, or "No fixes needed"]',
                     "[Improvement 2, if applicable]",
                     "[Improvement 3, if applicable]",
+                    '[改进 1，或"无需修复"]',
+                    "[改进 2，如果适用]",
+                    "[改进 3，如果适用]",
                 ]
             ):
                 improvements.append(improvement)
 
-    # Extract confidence level as recommendation
+    # Extract confidence level as recommendation (支持中英文)
     confidence_match = re.search(
-        r"\*\*CONFIDENCE:\*\*\s*\[?\s*(High|Medium|Low)", response, re.IGNORECASE
+        r"\*\*(?:CONFIDENCE|信心):\*\*\s*\[?\s*(High|Medium|Low|高|中|低)", response, re.IGNORECASE
     )
     if confidence_match:
-        confidence = confidence_match.group(1)
-        if confidence.lower() != "high":
+        confidence = confidence_match.group(1).lower()
+        confidence_cn = {"high": "高", "medium": "中", "low": "低", "高": "高", "中": "中", "低": "低"}
+        if confidence not in ("high", "高"):
             recommendations.append(
-                f"Confidence level: {confidence} - consider additional review"
+                f"信心水平: {confidence_cn.get(confidence, confidence)} - 建议额外审查"
             )
 
     return CritiqueResult(
