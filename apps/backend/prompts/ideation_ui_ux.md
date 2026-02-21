@@ -378,7 +378,7 @@ cat ui_ux_ideas.json
 创建创意后：
 
 1. 是有效的 JSON 吗？
-2. 每个创意是否有以 "uiux-" 开头��唯一 ID？
+2. 每个创意是否有以 "uiux-" 开头的唯一 ID？
 3. 每个创意是否有有效的类别？
 4. 每个创意是否有带真实组件路径的 affected_components？
 5. 每个创意是否有具体的 current_state 和 proposed_change？
