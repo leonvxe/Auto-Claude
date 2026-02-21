@@ -11,50 +11,50 @@ in merging conflicting code changes.
 from __future__ import annotations
 
 # System prompt for the AI
-SYSTEM_PROMPT = "You are an expert code merge assistant. Be concise and precise."
+SYSTEM_PROMPT = "你是一位专业的代码合并助手。保持简洁和精确。"
 
 # Main merge prompt template
-MERGE_PROMPT_TEMPLATE = """You are a code merge assistant. Your task is to merge changes from multiple development tasks into a single coherent result.
+MERGE_PROMPT_TEMPLATE = """你是一位代码合并助手。你的任务是将来自多个开发任务的更改合并为一个一致的结果。
 
-CONTEXT:
+上下文：
 {context}
 
-INSTRUCTIONS:
-1. Analyze what each task intended to accomplish
-2. Merge the changes so that ALL task intents are preserved
-3. Resolve any conflicts by understanding the semantic purpose
-4. Output ONLY the merged code - no explanations
+指令：
+1. 分析每个任务想要完成什么
+2. 合并更改，保留所有任务意图
+3. 通过理解语义目的来解决冲突
+4. 只输出合并后的代码 - 不需要解释
 
-RULES:
-- All imports from all tasks should be included
-- All hook calls should be preserved (order matters: earlier tasks first)
-- If tasks modify the same function, combine their changes logically
-- If tasks wrap JSX differently, apply wrappings from outside-in (earlier task = outer)
-- Preserve code style consistency
+规则：
+- 所有任务的导入都应该被包含
+- 所有钩子调用都应该被保留（顺序很重要：较早的任务在前）
+- 如果多个任务修改了同一个函数，逻辑性地合并它们的更改
+- 如果任务以不同方式包装 JSX，从外到内应用包装（较早的任务 = 外层）
+- 保持代码风格一致
 
-OUTPUT FORMAT:
-Return only the merged code block, wrapped in triple backticks with the language:
+输出格式：
+只返回合并后的代码块，用三个反引号和语言标识包裹：
 ```{language}
-merged code here
+合并后的代码
 ```
 
-Merge the code now:"""
+现在合并代码："""
 
 # Batch merge prompt template for multiple conflicts in the same file
-BATCH_MERGE_PROMPT_TEMPLATE = """You are a code merge assistant. Your task is to merge changes from multiple development tasks.
+BATCH_MERGE_PROMPT_TEMPLATE = """你是一位代码合并助手。你的任务是将来自多个开发任务的更改合并。
 
-There are {num_conflicts} conflict regions in {file_path}. Resolve each one.
+{file_path} 中有 {num_conflicts} 个冲突区域。解决每一个。
 
 {combined_context}
 
-For each conflict region, output the merged code in a separate code block labeled with the location:
+对于每个冲突区域，在单独的代码块中输出合并后的代码，并标注位置：
 
-## Location: <location>
+## 位置：<location>
 ```{language}
-merged code
+合并后的代码
 ```
 
-Resolve all conflicts now:"""
+现在解决所有冲突："""
 
 
 def format_merge_prompt(context: str, language: str) -> str:

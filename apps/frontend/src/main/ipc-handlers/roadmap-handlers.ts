@@ -29,6 +29,22 @@ import { safeSendToRenderer } from "./utils";
 import { writeFileWithRetry, readFileWithRetry } from "../utils/atomic-file";
 import { withFileLock } from "../utils/file-lock";
 
+function slugifySpecTitle(title: string, fallback: string): string {
+  const primary = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .substring(0, 50);
+  if (primary) return primary;
+
+  const fallbackSlug = fallback
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .substring(0, 50);
+  return fallbackSlug || "spec";
+}
+
 /**
  * Read feature settings from the settings file
  */
@@ -529,14 +545,14 @@ export function registerRoadmapHandlers(
 
 ${feature.description}
 
-## Rationale
-${feature.rationale || "N/A"}
+## 目标与动机
+${feature.rationale || "无"}
 
-## User Stories
-${(feature.user_stories || []).map((s: string) => `- ${s}`).join("\n") || "N/A"}
+## 用户故事
+${(feature.user_stories || []).map((s: string) => `- ${s}`).join("\n") || "无"}
 
-## Acceptance Criteria
-${(feature.acceptance_criteria || []).map((c: string) => `- [ ] ${c}`).join("\n") || "N/A"}
+## 验收标准
+${(feature.acceptance_criteria || []).map((c: string) => `- [ ] ${c}`).join("\n") || "无"}
 `;
 
         // Generate proper spec directory (like task creation)
@@ -566,11 +582,10 @@ ${(feature.acceptance_criteria || []).map((c: string) => `- [ ] ${c}`).join("\n"
         }
 
         // Create spec ID with zero-padded number and slugified title
-        const slugifiedTitle = feature.title
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "")
-          .substring(0, 50);
+        const slugifiedTitle = slugifySpecTitle(
+          String(feature.title ?? ""),
+          String(feature.id ?? `feature-${specNumber}`)
+        );
         const specId = `${String(specNumber).padStart(3, "0")}-${slugifiedTitle}`;
 
         // Create spec directory

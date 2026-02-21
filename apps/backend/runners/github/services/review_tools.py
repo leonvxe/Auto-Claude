@@ -277,27 +277,27 @@ async def spawn_deep_analysis(
         focused_patches = _build_focused_patches(files, pr_context)
 
         # Build deep analysis prompt
-        base_prompt = f"""# Deep Analysis Request
+        base_prompt = f"""# 深度分析请求
 
-**Question to Investigate:**
+**待调查问题:**
 {focus_question}
 
-**Focus Files:**
+**关注文件:**
 {", ".join(files)}
 
-Your task is to perform a deep analysis to answer this question. Review the provided code changes carefully and provide specific findings if issues are discovered.
+你的任务是执行深度分析来回答这个问题。仔细审查提供的代码更改，如果发现问题，提供具体的发现结果。
 
-Output findings in JSON format:
+以 JSON 格式输出发现结果:
 ```json
 [
   {{
     "file": "path/to/file",
     "line": 123,
-    "title": "Brief issue title",
-    "description": "Detailed explanation",
+    "title": "简要问题标题",
+    "description": "详细说明",
     "category": "quality",
     "severity": "medium",
-    "suggestion": "How to fix",
+    "suggestion": "如何修复",
     "confidence": 85
   }}
 ]
@@ -536,17 +536,17 @@ def _build_subagent_prompt(
     context = f"""
 ## Pull Request #{pr_context.pr_number}
 
-**Title:** {pr_context.title}
-**Author:** {pr_context.author}
-**Base:** {pr_context.base_branch} ← **Head:** {pr_context.head_branch}
+**标题:** {pr_context.title}
+**作者:** {pr_context.author}
+**基座:** {pr_context.base_branch} ← **源头:** {pr_context.head_branch}
 
-### Description
+### 描述
 {pr_context.description}
 
-### Focus Areas
+### 关注领域
 {focus_str}
 
-### Code Changes
+### 代码更改
 ```diff
 {focused_patches[:50000]}
 ```
@@ -605,33 +605,33 @@ def _parse_findings_from_response(
 
 def _get_fallback_security_prompt() -> str:
     """Fallback security prompt if file not found."""
-    return """# Security Review
+    return """# 安全审查
 
-Perform a focused security review of the provided code changes.
+对提供的代码更改执行专注的安全审查。
 
-Focus on:
-- SQL injection, XSS, command injection
-- Authentication/authorization flaws
-- Hardcoded secrets
-- Insecure cryptography
-- Input validation issues
+关注:
+- SQL 注入、XSS、命令注入
+- 认证/授权缺陷
+- 硬编码密钥
+- 不安全的加密
+- 输入验证问题
 
-Output findings in JSON format with evidence from the actual code.
+以 JSON 格式输出发现结果，并提供实际代码证据。
 """
 
 
 def _get_fallback_quality_prompt() -> str:
     """Fallback quality prompt if file not found."""
-    return """# Quality Review
+    return """# 质量审查
 
-Perform a focused code quality review of the provided code changes.
+对提供的代码更改执行专注的代码质量审查。
 
-Focus on:
-- Code complexity
-- Error handling
-- Code duplication
-- Pattern adherence
-- Maintainability
+关注:
+- 代码复杂度
+- 错误处理
+- 代码重复
+- 模式遵循
+- 可维护性
 
-Output findings in JSON format with evidence from the actual code.
+以 JSON 格式输出发现结果，并提供实际代码证据。
 """

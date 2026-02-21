@@ -76,24 +76,24 @@ def generate_worktree_isolation_warning(
     """
     return f"""## ⛔ ISOLATED WORKTREE - CRITICAL
 
-You are in an **ISOLATED GIT WORKTREE** - a complete copy of the project for safe development.
+You are in an isolated Git worktree - a complete copy of the project for safe development.
 
-**YOUR LOCATION:** `{project_dir}`
+**Your Location:** `{project_dir}`
 **FORBIDDEN PATH:** `{parent_project_path}`
 
 ### Rules:
 1. **NEVER** use `cd {parent_project_path}` or any path starting with `{parent_project_path}`
 2. **NEVER** use absolute paths that reference the parent project
-3. **ALL** project files exist HERE via relative paths
+3. **ALL** project files exist here via relative paths
 
 ### Why This Matters:
 - Git commits made in the parent project go to the WRONG branch
 - File changes in the parent project escape isolation
-- This defeats the entire purpose of safe, isolated development
+- This breaks the entire purpose of safe isolated development
 
 ### Correct Usage:
 ```bash
-# ✅ CORRECT - Use relative paths from your worktree
+# ✅ CORRECT - Use paths relative to YOUR worktree
 ./prod/src/file.ts
 ./apps/frontend/src/component.tsx
 
@@ -163,15 +163,14 @@ def generate_environment_context(project_dir: Path, spec_dir: Path) -> str:
 
 **Working Directory:** `{project_dir}`
 **Spec Location:** `{relative_spec}/`
-{"**Isolation Mode:** WORKTREE (changes are isolated from main project)" if is_worktree else ""}
+{"**Isolation Mode:** WORKTREE (changes isolated from main project)" if is_worktree else ""}
 
-Your filesystem is restricted to your working directory. All file paths should be
-relative to this location. Do NOT use absolute paths.
+Your filesystem is limited to your working directory. All file paths should be relative to this location.
+Never use absolute paths.
 
-**⚠️ CRITICAL:** Before ANY git command or file operation, run `pwd` to verify your current
-directory. If you've used `cd` to change directories, you MUST use paths relative to your
-NEW location, not the working directory. See the PATH CONFUSION PREVENTION section in the
-coder prompt for detailed examples.
+**⚠️ CRITICAL:** Before running any git command or file operation, run `pwd` to verify your current directory.
+If you use `cd` to change directories, you must use paths relative to your new location, not the working directory.
+See the path confusion prevention section in the coder prompt for details.
 
 **Important Files:**
 - Spec: `{relative_spec}/spec.md`
@@ -226,13 +225,13 @@ def generate_subtask_prompt(
     sections.append(generate_environment_context(project_dir, spec_dir))
 
     # Header
-    sections.append(f"""# Subtask Implementation Task
+    sections.append(f"""# 子任务实施任务
 
-**Subtask ID:** `{subtask_id}`
-**Phase:** {phase.get("name", phase.get("id", "Unknown"))}
-**Service:** {service}
+**子任务 ID：** `{subtask_id}`
+**阶段：** {phase.get("name", phase.get("id", "Unknown"))}
+**服务：** {service}
 
-## Description
+## 描述
 
 {description}
 """)
@@ -240,107 +239,107 @@ def generate_subtask_prompt(
     # Recovery context if this is a retry
     if attempt_count > 0:
         sections.append(f"""
-## ⚠️ RETRY ATTEMPT ({attempt_count + 1})
+## ⚠️ 重试尝试 ({attempt_count + 1})
 
-This subtask has been attempted {attempt_count} time(s) before without success.
-You MUST use a DIFFERENT approach than previous attempts.
+此子任务之前已尝试 {attempt_count} 次但未成功。
+你必须使用与之前尝试不同的方法。
 """)
         if recovery_hints:
-            sections.append("**Previous attempt insights:**")
+            sections.append("**之前尝试的见解：**")
             for hint in recovery_hints:
                 sections.append(f"- {hint}")
             sections.append("")
 
     # Files section
-    sections.append("## Files\n")
+    sections.append("## 文件\n")
 
     if files_to_modify:
-        sections.append("**Files to Modify:**")
+        sections.append("**要修改的文件：**")
         for f in files_to_modify:
             sections.append(f"- `{f}`")
         sections.append("")
 
     if files_to_create:
-        sections.append("**Files to Create:**")
+        sections.append("**要创建的文件：**")
         for f in files_to_create:
             sections.append(f"- `{f}`")
         sections.append("")
 
     if patterns_from:
-        sections.append("**Pattern Files (study these first):**")
+        sections.append("**模式文件（首先研究这些）：**")
         for f in patterns_from:
             sections.append(f"- `{f}`")
         sections.append("")
 
     # Verification
-    sections.append("## Verification\n")
+    sections.append("## 验证\n")
     v_type = verification.get("type", "manual")
 
     if v_type == "command":
-        sections.append(f"""Run this command to verify:
+        sections.append(f"""运行此命令进行验证：
 ```bash
 {verification.get("command", 'echo "No command specified"')}
 ```
-Expected: {verification.get("expected", "Success")}
+预期：{verification.get("expected", "Success")}
 """)
     elif v_type == "api":
         method = verification.get("method", "GET")
         url = verification.get("url", "http://localhost")
         body = verification.get("body", {})
         expected_status = verification.get("expected_status", 200)
-        sections.append(f"""Test the API endpoint:
+        sections.append(f"""测试 API 端点：
 ```bash
 curl -X {method} {url} -H "Content-Type: application/json" {f"-d '{json.dumps(body)}'" if body else ""}
 ```
-Expected status: {expected_status}
+预期状态：{expected_status}
 """)
     elif v_type == "browser":
         url = verification.get("url", "http://localhost:3000")
         checks = verification.get("checks", [])
-        sections.append(f"""Open in browser: {url}
+        sections.append(f"""在浏览器中打开：{url}
 
-Verify:""")
+验证：""")
         for check in checks:
             sections.append(f"- [ ] {check}")
         sections.append("")
     elif v_type == "e2e":
         steps = verification.get("steps", [])
-        sections.append("End-to-end verification steps:")
+        sections.append("端到端验证步骤：")
         for i, step in enumerate(steps, 1):
             sections.append(f"{i}. {step}")
         sections.append("")
     else:
         instructions = verification.get("instructions", "Manual verification required")
-        sections.append(f"**Manual Verification:**\n{instructions}\n")
+        sections.append(f"**手动验证：**\n{instructions}\n")
 
     # Instructions
-    sections.append(f"""## Instructions
+    sections.append(f"""## 指示
 
-1. **Read the pattern files** to understand code style and conventions
-2. **Read the files to modify** (if any) to understand current implementation
-3. **Implement the subtask** following the patterns exactly
-4. **Run verification** and fix any issues
-5. **Commit your changes:**
+1. **阅读模式文件**以了解代码风格和约定
+2. **阅读要修改的文件**（如果有）以了解当前实现
+3. **实施子任务**，严格遵循模式
+4. **运行验证**并修复任何问题
+5. **提交更改：**
    ```bash
    git add .
    git commit -m "auto-claude: {subtask_id} - {description[:50]}"
    ```
-6. **Update the plan** - set this subtask's status to "completed" in implementation_plan.json
+6. **更新计划** - 在 implementation_plan.json 中将此子任务的状态设置为 "completed"
 
-## Quality Checklist
+## 质量检查清单
 
-Before marking complete, verify:
-- [ ] Follows patterns from reference files
-- [ ] No console.log/print debugging statements
-- [ ] Error handling in place
-- [ ] Verification passes
-- [ ] Clean commit with descriptive message
+标记完成前，验证：
+- [ ] 遵循参考文件的模式
+- [ ] 没有 console.log/print 调试语句
+- [ ] 错误处理已到位
+- [ ] 验证通过
+- [ ] 提交清晰且描述性强
 
-## Important
+## 重要提示
 
-- Focus ONLY on this subtask - don't modify unrelated code
-- If verification fails, FIX IT before committing
-- If you encounter a blocker, document it in build-progress.txt
+- 仅专注于此子任务 - 不要修改无关代码
+- 如果验证失败，请在提交前修复
+- 如果遇到阻碍，请在 build-progress.txt 中记录
 """)
 
     # Note: Linear updates are now handled by Python orchestrator via linear_updater.py
@@ -394,17 +393,16 @@ def generate_planner_prompt(spec_dir: Path, project_dir: Path | None = None) -> 
     header = generate_environment_context(project_dir, spec_dir)
 
     # Add spec-specific instructions
-    header += f"""## SPEC LOCATION
+    header += f"""## 规格说明位置
 
-Your spec file is located at: `{relative_spec}/spec.md`
+你的规格文件位于：`{relative_spec}/spec.md`
 
-Store all build artifacts in this spec directory:
-- `{relative_spec}/implementation_plan.json` - Subtask-based implementation plan
-- `{relative_spec}/build-progress.txt` - Progress notes
-- `{relative_spec}/init.sh` - Environment setup script
+将所有构建产物存储在此规格目录中：
+- `{relative_spec}/implementation_plan.json` - 基于子任务的实施计划
+- `{relative_spec}/build-progress.txt` - 进度记录
+- `{relative_spec}/init.sh` - 环境初始化脚本
 
-The project root is your current working directory. Implement code in the project root,
-not in the spec directory.
+项目根目录是你的当前工作目录。请在项目根目录中实施代码，而非在规格目录中。
 
 ---
 
@@ -489,12 +487,12 @@ def format_context_for_prompt(context: dict) -> str:
     sections = []
 
     if context.get("patterns"):
-        sections.append("## Reference Files (Patterns to Follow)\n")
+        sections.append("## 参考文件（遵循的模式）\n")
         for path, content in context["patterns"].items():
             sections.append(f"### `{path}`\n```\n{content}\n```\n")
 
     if context.get("files_to_modify"):
-        sections.append("## Current File Contents (To Modify)\n")
+        sections.append("## 当前文件内容（待修改）\n")
         for path, content in context["files_to_modify"].items():
             sections.append(f"### `{path}`\n```\n{content}\n```\n")
 

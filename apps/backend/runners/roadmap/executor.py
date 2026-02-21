@@ -108,8 +108,8 @@ class AgentExecutor:
         )
 
         # Add context
-        prompt += f"\n\n---\n\n**Output Directory**: {self.output_dir}\n"
-        prompt += f"**Project Directory**: {self.project_dir}\n"
+        prompt += f"\n\n---\n\n**输出目录**: {self.output_dir}\n"
+        prompt += f"**项目目录**: {self.project_dir}\n"
 
         if additional_context:
             prompt += f"\n{additional_context}\n"

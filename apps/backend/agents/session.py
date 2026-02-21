@@ -121,7 +121,7 @@ async def post_session_processing(
         True if subtask was completed successfully
     """
     print()
-    print(muted("--- Post-Session Processing ---"))
+    print(muted("--- 会话后处理 ---"))
 
     # Sync implementation plan back to source (for worktree mode)
     if sync_spec_to_source(spec_dir, source_spec_dir):
@@ -456,7 +456,7 @@ async def run_agent_session(
         prompt_length=len(message),
         prompt_preview=message[:200] + "..." if len(message) > 200 else message,
     )
-    print("Sending prompt to Claude Agent SDK...\n")
+    print("正在向 Claude Agent SDK 发送提示...\n")
 
     # Get task logger for this spec
     task_logger = get_task_logger(spec_dir)
@@ -544,9 +544,9 @@ async def run_agent_session(
                         if verbose and hasattr(block, "input"):
                             input_str = str(block.input)
                             if len(input_str) > 300:
-                                print(f"   Input: {input_str[:300]}...", flush=True)
+                                print(f"   输入: {input_str[:300]}...", flush=True)
                             else:
-                                print(f"   Input: {input_str}", flush=True)
+                                print(f"   输入: {input_str}", flush=True)
                         current_tool = tool_name
 
             # Handle UserMessage (tool results)
@@ -566,7 +566,7 @@ async def run_agent_session(
                                 f"Tool BLOCKED: {current_tool}",
                                 result=str(result_content)[:300],
                             )
-                            print(f"   [BLOCKED] {result_content}", flush=True)
+                            print(f"   [已阻止] {result_content}", flush=True)
                             if task_logger and current_tool:
                                 task_logger.tool_end(
                                     current_tool,
@@ -583,7 +583,7 @@ async def run_agent_session(
                                 f"Tool error: {current_tool}",
                                 error=error_str[:200],
                             )
-                            print(f"   [Error] {error_str}", flush=True)
+                            print(f"   [错误] {error_str}", flush=True)
                             if task_logger and current_tool:
                                 # Store full error in detail for expandable view
                                 task_logger.tool_end(
@@ -602,9 +602,9 @@ async def run_agent_session(
                             )
                             if verbose:
                                 result_str = str(result_content)[:200]
-                                print(f"   [Done] {result_str}", flush=True)
+                                print(f"   [完成] {result_str}", flush=True)
                             else:
-                                print("   [Done]", flush=True)
+                                print("   [完成]", flush=True)
                             if task_logger and current_tool:
                                 # Store full result in detail for expandable view (only for certain tools)
                                 # Skip storing for very large outputs like Glob results
@@ -682,19 +682,19 @@ async def run_agent_session(
 
         # Log errors prominently based on type
         if is_concurrency:
-            print("\n⚠️  Tool concurrency limit reached (400 error)")
-            print("   Claude API limits concurrent tool use in a single request")
-            print(f"   Error: {sanitized_error[:200]}\n")
+            print("\n⚠️  达到工具并发限制（400 错误）")
+            print("   Claude API 限制单个请求中的并发工具使用")
+            print(f"   错误：{sanitized_error[:200]}\n")
         elif is_rate_limit:
-            print("\n⚠️  Rate limit reached")
-            print("   API usage quota exceeded - waiting for reset")
-            print(f"   Error: {sanitized_error[:200]}\n")
+            print("\n⚠️  达到速率限制")
+            print("   API 使用配额已超 - 等待重置")
+            print(f"   错误：{sanitized_error[:200]}\n")
         elif is_auth:
-            print("\n⚠️  Authentication error")
-            print("   OAuth token may be invalid or expired")
-            print(f"   Error: {sanitized_error[:200]}\n")
+            print("\n⚠️  身份认证错误")
+            print("   OAuth 令牌可能无效或已过期")
+            print(f"   错误：{sanitized_error[:200]}\n")
         else:
-            print(f"Error during agent session: {sanitized_error}")
+            print(f"代理会话期间出错：{sanitized_error}")
 
         if task_logger:
             task_logger.log_error(f"Session error: {sanitized_error}", phase)

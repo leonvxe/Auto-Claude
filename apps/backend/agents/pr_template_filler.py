@@ -82,7 +82,7 @@ def _truncate_diff(diff_summary: str) -> str:
 
     lines = diff_summary.splitlines()
     summary_lines: list[str] = []
-    summary_lines.append("(Diff truncated to file-level summaries due to size)")
+    summary_lines.append("（Diff 因大小原因截断为文件级摘要）")
     summary_lines.append("")
 
     for line in lines:
@@ -106,7 +106,7 @@ def _truncate_diff(diff_summary: str) -> str:
     # If we couldn't extract meaningful summaries, take the first chunk
     if len(summary_lines) <= 2:
         truncated = diff_summary[:MAX_DIFF_CHARS]
-        return truncated + "\n\n(... diff truncated due to size)"
+        return truncated + "\n\n（... diff 因大小原因被截断）"
 
     return "\n".join(summary_lines)
 
@@ -166,61 +166,61 @@ def _build_prompt(
     Returns:
         The assembled prompt string.
     """
-    return f"""Fill out the following GitHub PR template using the provided context.
-Return ONLY the filled template markdown — no preamble, no explanation, no code fences.
+    return f"""使用提供的上下文填写以下 GitHub PR 模板。
+仅返回填写完成的模板 markdown — 无前言、无解释、无代码围栏。
 
-## Checkbox Guidelines
+## 复选框指南
 
-IMPORTANT: Be accurate and honest about what has and hasn't been verified.
+重要：对已验证和未验证的内容要准确和诚实。
 
-**Check these based on context (you can infer from the diff/spec):**
-- Base Branch targeting — check based on target_branch value
-- Type of Change (bug fix, feature, docs, refactor, test) — infer from diff and spec
-- Area (Frontend, Backend, Fullstack) — infer from changed file paths
-- Feature Toggle "N/A" — if the feature appears complete and not behind a flag
-- Breaking Changes "No" — if changes appear backward compatible
+**根据上下文勾选（可从 diff/spec 推断）：**
+- 目标分支 — 根据 target_branch 值勾选
+- 变更类型（bug 修复、功能、文档、重构、测试）— 从 diff 和 spec 推断
+- 领域（前端、后端、全栈）— 从变更的文件路径推断
+- 功能开关 "N/A" — 如果功能看起来已完成且不在开关后面
+- 破坏性变更 "No" — 如果变更看起来向后兼容
 
-**Leave UNCHECKED (these require human verification you cannot perform):**
-- "I've tested my changes locally" — you have not tested anything
-- "All CI checks pass" — CI has not run yet
-- "Windows/macOS/Linux tested" — requires manual testing on each platform
-- "All existing tests pass" — CI has not run yet
-- "New features include test coverage" — unless test files are clearly visible in the diff
-- "Bug fixes include regression tests" — unless test files are clearly visible in the diff
+**保持未勾选（这些需要你无法执行的人工验证）：**
+- "我已在本地测试了我的更改" — 你没有测试任何内容
+- "所有 CI 检查通过" — CI 尚未运行
+- "Windows/macOS/Linux 已测试" — 需要在每个平台上手动测试
+- "所有现有测试通过" — CI 尚未运行
+- "新功能包含测试覆盖" — 除非 diff 中明显可见测试文件
+- "Bug 修复包含回归测试" — 除非 diff 中明显可见测试文件
 
-**For platform/code quality checkboxes:**
-- "Used centralized platform/ module" — leave unchecked unless you can verify from the diff
-- "No hardcoded paths" — leave unchecked unless you can verify from the diff
-- "PR is small and focused (< 400 lines)" — check only if diff stats show < 400 lines changed
+**对于平台/代码质量复选框：**
+- "使用了集中的 platform/ 模块" — 保持未勾选，除非你能从 diff 中验证
+- "无硬编码路径" — 保持未勾选，除非你能从 diff 中验证
+- "PR 小而专注（< 400 行）" — 仅当 diff 统计显示变更 < 400 行时勾选
 
-**For the "I've synced with develop branch" checkbox:**
-- Leave unchecked — you cannot verify the sync status
+**对于"我已与 develop 分支同步"复选框：**
+- 保持未勾选 — 你无法验证同步状态
 
-## PR Template
+## PR 模板
 
 {template_content}
 
-## Change Context
+## 变更上下文
 
-### Branch Information
-- **Source branch:** {branch_name}
-- **Target branch:** {target_branch}
+### 分支信息
+- **源分支：** {branch_name}
+- **目标分支：** {target_branch}
 
-### Git Diff Summary
+### Git Diff 摘要
 ```
 {diff_summary}
 ```
 
-### Spec Overview
+### Spec 概览
 {spec_overview}
 
-### Commit History
+### 提交历史
 ```
 {commit_log}
 ```
 
-Fill every section of the PR template. Follow the checkbox guidelines above carefully.
-Output ONLY the completed template — no code fences, no preamble."""
+填写 PR 模板的每个部分。仔细遵循上面的复选框指南。
+仅输出完成的模板 — 不要代码围栏，不要前言。"""
 
 
 def _load_spec_overview(spec_dir: Path) -> str:
@@ -239,11 +239,11 @@ def _load_spec_overview(spec_dir: Path) -> str:
             content = spec_file.read_text(encoding="utf-8")
             # Truncate very long specs to keep prompt manageable
             if len(content) > 8000:
-                return content[:8000] + "\n\n(... spec truncated for brevity)"
+                return content[:8000] + "\n\n（... spec 为简洁起见被截断）"
             return content
         except Exception as e:
             logger.warning(f"Failed to read spec.md: {e}")
-    return "(No spec overview available)"
+    return "（无 spec 概览可用）"
 
 
 async def run_pr_template_filler(

@@ -36,22 +36,22 @@ class DiscoveryPhaseMixin:
                 stats = discovery.get_project_index_stats(self.spec_dir)
                 if stats:
                     self.task_logger.log(
-                        f"Discovered {stats.get('file_count', 0)} files in project",
+                        f"发现项目中有 {stats.get('file_count', 0)} 个文件",
                         LogEntryType.SUCCESS,
                         LogPhase.PLANNING,
                     )
-                self.ui.print_status("Created project_index.json", "success")
+                self.ui.print_status("已创建 project_index.json", "success")
                 spec_index = self.spec_dir / "project_index.json"
                 return PhaseResult("discovery", True, [str(spec_index)], [], retries)
 
-            errors.append(f"Attempt {attempt + 1}: {output}")
+            errors.append(f"尝试 {attempt + 1}: {output}")
             self.task_logger.log(
-                f"Discovery attempt {attempt + 1} failed",
+                f"发现阶段尝试 {attempt + 1} 失败",
                 LogEntryType.ERROR,
                 LogPhase.PLANNING,
             )
             self.ui.print_status(
-                f"Attempt {attempt + 1} failed: {output[:200]}", "error"
+                f"尝试 {attempt + 1} 失败: {output[:200]}", "error"
             )
 
         return PhaseResult("discovery", False, [], errors, retries)
@@ -61,7 +61,7 @@ class DiscoveryPhaseMixin:
         context_file = self.spec_dir / "context.json"
 
         if context_file.exists():
-            self.ui.print_status("context.json already exists", "success")
+            self.ui.print_status("context.json 已存在", "success")
             return PhaseResult("context", True, [str(context_file)], [], 0)
 
         # Load requirements for task description
@@ -76,7 +76,7 @@ class DiscoveryPhaseMixin:
         errors = []
         for attempt in range(MAX_RETRIES):
             self.ui.print_status(
-                f"Running context discovery (attempt {attempt + 1})...", "progress"
+                f"正在运行上下文发现（尝试 {attempt + 1}）...", "progress"
             )
 
             success, output = context.run_context_discovery(
@@ -90,18 +90,18 @@ class DiscoveryPhaseMixin:
                 stats = context.get_context_stats(self.spec_dir)
                 if stats:
                     self.task_logger.log(
-                        f"Found {stats.get('files_to_modify', 0)} files to modify, "
-                        f"{stats.get('files_to_reference', 0)} files to reference",
+                        f"找到 {stats.get('files_to_modify', 0)} 个需修改的文件，"
+                        f"{stats.get('files_to_reference', 0)} 个需参考的文件",
                         LogEntryType.SUCCESS,
                         LogPhase.PLANNING,
                     )
-                self.ui.print_status("Created context.json", "success")
+                self.ui.print_status("已创建 context.json", "success")
                 return PhaseResult("context", True, [str(context_file)], [], attempt)
 
-            errors.append(f"Attempt {attempt + 1}: {output}")
-            self.ui.print_status(f"Attempt {attempt + 1} failed", "error")
+            errors.append(f"尝试 {attempt + 1}: {output}")
+            self.ui.print_status(f"尝试 {attempt + 1} 失败", "error")
 
         # Create minimal context if script fails
         context.create_minimal_context(self.spec_dir, task or "unknown task", services)
-        self.ui.print_status("Created minimal context.json (script failed)", "success")
+        self.ui.print_status("已创建最小 context.json（脚本失败）", "success")
         return PhaseResult("context", True, [str(context_file)], errors, MAX_RETRIES)

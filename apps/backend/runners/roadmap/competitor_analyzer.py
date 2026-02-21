@@ -42,31 +42,23 @@ class CompetitorAnalyzer:
         Competitor insights enhance roadmap features but are not required.
         """
         if not enabled:
-            print_status("Competitor analysis not enabled, skipping", "info")
+            print_status("未启用竞品分析，已跳过", "info")
             manual_competitors = self._get_manual_competitors()
             self._create_disabled_analysis_file()
             if manual_competitors:
                 self._merge_manual_competitors(manual_competitors)
-            return RoadmapPhaseResult(
-                "competitor_analysis", True, [str(self.analysis_file)], [], 0
-            )
+            return RoadmapPhaseResult("competitor_analysis", True, [str(self.analysis_file)], [], 0)
 
         if self.analysis_file.exists() and not self.refresh:
-            print_status("competitor_analysis.json already exists", "success")
-            return RoadmapPhaseResult(
-                "competitor_analysis", True, [str(self.analysis_file)], [], 0
-            )
+            print_status("competitor_analysis.json 已存在", "success")
+            return RoadmapPhaseResult("competitor_analysis", True, [str(self.analysis_file)], [], 0)
 
         # Preserve manual competitors before any path that overwrites the file
         manual_competitors = self._get_manual_competitors()
 
         if not self.discovery_file.exists():
-            print_status(
-                "Discovery file not found, skipping competitor analysis", "warning"
-            )
-            self._create_error_analysis_file(
-                "Discovery file not found - cannot analyze competitors without project context"
-            )
+            print_status("未找到 discovery 文件，已跳过竞品分析", "warning")
+            self._create_error_analysis_file("未找到 discovery 文件：缺少项目上下文，无法分析竞品")
             if manual_competitors:
                 self._merge_manual_competitors(manual_competitors)
             return RoadmapPhaseResult(
@@ -80,7 +72,7 @@ class CompetitorAnalyzer:
         errors = []
         for attempt in range(MAX_RETRIES):
             print_status(
-                f"Running competitor analysis agent (attempt {attempt + 1})...",
+                f"正在运行竞品分析代理（第 {attempt + 1} 次尝试）...",
                 "progress",
             )
 
@@ -98,26 +90,22 @@ class CompetitorAnalyzer:
                     return validation_result
                 errors.append(f"Attempt {attempt + 1}: Validation failed")
             else:
-                errors.append(
-                    f"Attempt {attempt + 1}: Agent did not create competitor analysis file"
-                )
+                errors.append(f"Attempt {attempt + 1}: Agent did not create competitor analysis file")
 
         # Graceful degradation: if all retries fail, create empty analysis and continue
         print_status(
-            "Competitor analysis failed, continuing without competitor insights",
+            "竞品分析失败，将在没有竞品洞察的情况下继续",
             "warning",
         )
         for err in errors:
-            print(f"  {muted('Error:')} {err}")
+            print(f"  {muted('错误：')} {err}")
 
         self._create_error_analysis_file("Analysis failed after retries", errors)
         if manual_competitors:
             self._merge_manual_competitors(manual_competitors)
 
         # Return success=True for graceful degradation (don't block roadmap generation)
-        return RoadmapPhaseResult(
-            "competitor_analysis", True, [str(self.analysis_file)], errors, MAX_RETRIES
-        )
+        return RoadmapPhaseResult("competitor_analysis", True, [str(self.analysis_file)], errors, MAX_RETRIES)
 
     def _get_manual_competitors(self) -> list[dict]:
         """Extract manually-added competitors from the dedicated manual file and analysis file.
@@ -137,9 +125,7 @@ class CompetitorAnalyzer:
                     if isinstance(c, dict) and c.get("id"):
                         competitors_by_id[c["id"]] = c
             except (json.JSONDecodeError, OSError) as e:
-                print_status(
-                    f"Warning: could not read manual competitors file: {e}", "warning"
-                )
+                print_status(f"Warning: could not read manual competitors file: {e}", "warning")
 
         # Fallback: also check analysis file for manual competitors
         if self.analysis_file.exists():
@@ -177,9 +163,7 @@ class CompetitorAnalyzer:
             print_status(f"Warning: failed to merge manual competitors: {e}", "warning")
             return
 
-        existing_ids = {
-            c.get("id") for c in data.get("competitors", []) if isinstance(c, dict)
-        }
+        existing_ids = {c.get("id") for c in data.get("competitors", []) if isinstance(c, dict)}
 
         for competitor in manual_competitors:
             if competitor.get("id") not in existing_ids:
@@ -190,13 +174,13 @@ class CompetitorAnalyzer:
     def _build_context(self) -> str:
         """Build context string for the competitor analysis agent."""
         return f"""
-**Discovery File**: {self.discovery_file}
-**Project Index**: {self.project_index_file}
-**Output File**: {self.analysis_file}
+**Discovery 文件**: {self.discovery_file}
+**项目索引文件**: {self.project_index_file}
+**输出文件**: {self.analysis_file}
 
-Research competitors based on the project type and target audience from roadmap_discovery.json.
-Use WebSearch to find competitors and analyze user feedback (reviews, complaints, feature requests).
-Output your findings to competitor_analysis.json.
+请基于 roadmap_discovery.json 中的项目类型与目标用户进行竞品调研。
+使用 WebSearch 查找竞品，并分析用户反馈（评论、吐槽、功能诉求等）。
+把结果写入 competitor_analysis.json。
 """
 
     def _validate_analysis(self) -> RoadmapPhaseResult | None:
@@ -210,20 +194,16 @@ Output your findings to competitor_analysis.json.
 
             if "competitors" in data:
                 competitor_count = len(data.get("competitors", []))
-                pain_point_count = sum(
-                    len(c.get("pain_points", [])) for c in data.get("competitors", [])
-                )
+                pain_point_count = sum(len(c.get("pain_points", [])) for c in data.get("competitors", []))
                 print_status(
-                    f"Analyzed {competitor_count} competitors, found {pain_point_count} pain points",
+                    f"已分析 {competitor_count} 个竞品，提炼出 {pain_point_count} 条痛点",
                     "success",
                 )
-                return RoadmapPhaseResult(
-                    "competitor_analysis", True, [str(self.analysis_file)], [], 0
-                )
+                return RoadmapPhaseResult("competitor_analysis", True, [str(self.analysis_file)], [], 0)
 
         except json.JSONDecodeError as e:
             print_status(
-                f"Warning: competitor analysis file is not valid JSON: {e}",
+                f"警告：竞品分析文件不是有效 JSON：{e}",
                 "warning",
             )
 

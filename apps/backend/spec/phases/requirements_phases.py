@@ -28,9 +28,9 @@ class RequirementsPhaseMixin:
         hints_file = self.spec_dir / "graph_hints.json"
 
         if hints_file.exists():
-            self.ui.print_status("graph_hints.json already exists", "success")
+            self.ui.print_status("graph_hints.json 已存在", "success")
             self.task_logger.log(
-                "Historical context already available",
+                "历史上下文已可用",
                 LogEntryType.SUCCESS,
                 LogPhase.PLANNING,
             )
@@ -38,10 +38,10 @@ class RequirementsPhaseMixin:
 
         if not is_graphiti_enabled():
             self.ui.print_status(
-                "Graphiti not enabled, skipping historical context", "info"
+                "Graphiti 未启用，跳过历史上下文", "info"
             )
             self.task_logger.log(
-                "Knowledge graph not configured, skipping",
+                "知识图谱未配置，跳过",
                 LogEntryType.INFO,
                 LogPhase.PLANNING,
             )
@@ -62,7 +62,7 @@ class RequirementsPhaseMixin:
 
         if not task_query:
             self.ui.print_status(
-                "No task description for graph query, skipping", "warning"
+                "无任务描述用于图谱查询，跳过", "warning"
             )
             validator.create_empty_hints(
                 self.spec_dir,
@@ -71,9 +71,9 @@ class RequirementsPhaseMixin:
             )
             return PhaseResult("historical_context", True, [str(hints_file)], [], 0)
 
-        self.ui.print_status("Querying Graphiti knowledge graph...", "progress")
+        self.ui.print_status("正在查询 Graphiti 知识图谱...", "progress")
         self.task_logger.log(
-            "Searching knowledge graph for relevant context...",
+            "正在搜索知识图谱中的相关上下文...",
             LogEntryType.INFO,
             LogPhase.PLANNING,
         )
@@ -100,19 +100,19 @@ class RequirementsPhaseMixin:
                 )
 
             if hints:
-                self.ui.print_status(f"Retrieved {len(hints)} graph hints", "success")
+                self.ui.print_status(f"检索到 {len(hints)} 个图谱提示", "success")
                 self.task_logger.log(
-                    f"Found {len(hints)} relevant insights from past sessions",
+                    f"从历史会话中找到 {len(hints)} 个相关见解",
                     LogEntryType.SUCCESS,
                     LogPhase.PLANNING,
                 )
             else:
-                self.ui.print_status("No relevant graph hints found", "info")
+                self.ui.print_status("未找到相关图谱提示", "info")
 
             return PhaseResult("historical_context", True, [str(hints_file)], [], 0)
 
         except Exception as e:
-            self.ui.print_status(f"Graph query failed: {e}", "warning")
+            self.ui.print_status(f"图谱查询失败: {e}", "warning")
             validator.create_empty_hints(
                 self.spec_dir,
                 enabled=True,
@@ -127,7 +127,7 @@ class RequirementsPhaseMixin:
         requirements_file = self.spec_dir / "requirements.json"
 
         if requirements_file.exists():
-            self.ui.print_status("requirements.json already exists", "success")
+            self.ui.print_status("requirements.json 已存在", "success")
             return PhaseResult("requirements", True, [str(requirements_file)], [], 0)
 
         # Non-interactive mode with task description
@@ -135,7 +135,7 @@ class RequirementsPhaseMixin:
             req = requirements.create_requirements_from_task(self.task_description)
             requirements.save_requirements(self.spec_dir, req)
             self.ui.print_status(
-                "Created requirements.json from task description", "success"
+                "已从任务描述创建 requirements.json", "success"
             )
             task_preview = (
                 self.task_description[:100] + "..."
@@ -143,7 +143,7 @@ class RequirementsPhaseMixin:
                 else self.task_description
             )
             self.task_logger.log(
-                f"Task: {task_preview}",
+                f"任务: {task_preview}",
                 LogEntryType.SUCCESS,
                 LogPhase.PLANNING,
             )
@@ -153,7 +153,7 @@ class RequirementsPhaseMixin:
         if interactive:
             try:
                 self.task_logger.log(
-                    "Gathering requirements interactively...",
+                    "正在交互式收集需求...",
                     LogEntryType.INFO,
                     LogPhase.PLANNING,
                 )
@@ -163,13 +163,13 @@ class RequirementsPhaseMixin:
                 self.task_description = req["task_description"]
 
                 requirements.save_requirements(self.spec_dir, req)
-                self.ui.print_status("Created requirements.json", "success")
+                self.ui.print_status("已创建 requirements.json", "success")
                 return PhaseResult(
                     "requirements", True, [str(requirements_file)], [], 0
                 )
             except (KeyboardInterrupt, EOFError):
                 print()
-                self.ui.print_status("Requirements gathering cancelled", "warning")
+                self.ui.print_status("需求收集已取消", "warning")
                 return PhaseResult("requirements", False, [], ["User cancelled"], 0)
 
         # Fallback: create minimal requirements
@@ -177,7 +177,7 @@ class RequirementsPhaseMixin:
             self.task_description or "Unknown task"
         )
         requirements.save_requirements(self.spec_dir, req)
-        self.ui.print_status("Created minimal requirements.json", "success")
+        self.ui.print_status("已创建最小 requirements.json", "success")
         return PhaseResult("requirements", True, [str(requirements_file)], [], 0)
 
     async def phase_research(self) -> PhaseResult:
@@ -186,12 +186,12 @@ class RequirementsPhaseMixin:
         requirements_file = self.spec_dir / "requirements.json"
 
         if research_file.exists():
-            self.ui.print_status("research.json already exists", "success")
+            self.ui.print_status("research.json 已存在", "success")
             return PhaseResult("research", True, [str(research_file)], [], 0)
 
         if not requirements_file.exists():
             self.ui.print_status(
-                "No requirements.json - skipping research phase", "warning"
+                "缺少 requirements.json - 跳过研究阶段", "warning"
             )
             validator.create_minimal_research(
                 self.spec_dir,
@@ -202,21 +202,21 @@ class RequirementsPhaseMixin:
         errors = []
         for attempt in range(MAX_RETRIES):
             self.ui.print_status(
-                f"Running research agent (attempt {attempt + 1})...", "progress"
+                f"正在运行研究代理（尝试 {attempt + 1}）...", "progress"
             )
 
             context_str = f"""
-**Requirements File**: {requirements_file}
-**Research Output**: {research_file}
+**需求文件**: {requirements_file}
+**研究输出**: {research_file}
 
-Read the requirements.json to understand what integrations/libraries are needed.
-Research each external dependency to validate:
-- Correct package names
-- Actual API patterns
-- Configuration requirements
-- Known issues or gotchas
+读取 requirements.json 以了解需要哪些集成/库。
+研究每个外部依赖以验证：
+- 正确的包名称
+- 实际的 API 模式
+- 配置要求
+- 已知问题或陷阱
 
-Output your findings to research.json.
+将研究结果输出到 research.json。
 """
             success, output = await self.run_agent_fn(
                 "spec_researcher.md",
@@ -225,7 +225,7 @@ Output your findings to research.json.
             )
 
             if success and research_file.exists():
-                self.ui.print_status("Created research.json", "success")
+                self.ui.print_status("已创建 research.json", "success")
                 return PhaseResult("research", True, [str(research_file)], [], attempt)
 
             if success and not research_file.exists():
@@ -235,10 +235,10 @@ Output your findings to research.json.
                 )
                 return PhaseResult("research", True, [str(research_file)], [], attempt)
 
-            errors.append(f"Attempt {attempt + 1}: Research agent failed")
+            errors.append(f"尝试 {attempt + 1}: 研究代理失败")
 
         validator.create_minimal_research(
             self.spec_dir,
-            reason="Research agent failed after retries",
+            reason="研究代理在重试后失败",
         )
         return PhaseResult("research", True, [str(research_file)], errors, MAX_RETRIES)

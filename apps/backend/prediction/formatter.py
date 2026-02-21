@@ -22,7 +22,7 @@ class ChecklistFormatter:
         lines = []
 
         lines.append(
-            f"## Pre-Implementation Checklist: {checklist.subtask_description}"
+            f"## 实施前检查清单: {checklist.subtask_description}"
         )
         lines.append("")
 
@@ -55,10 +55,10 @@ class ChecklistFormatter:
     def _format_predicted_issues(checklist: PreImplementationChecklist) -> list[str]:
         """Format predicted issues section."""
         lines = []
-        lines.append("### Predicted Issues (based on similar work)")
+        lines.append("### 预测问题（基于类似工作）")
         lines.append("")
-        lines.append("| Issue | Likelihood | Prevention |")
-        lines.append("|-------|------------|------------|")
+        lines.append("| 问题 | 可能性 | 预防措施 |")
+        lines.append("|------|--------|----------|")
 
         for issue in checklist.predicted_issues:
             # Escape pipe characters in content
@@ -73,9 +73,9 @@ class ChecklistFormatter:
     def _format_patterns(checklist: PreImplementationChecklist) -> list[str]:
         """Format patterns to follow section."""
         lines = []
-        lines.append("### Patterns to Follow")
+        lines.append("### 遵循的模式")
         lines.append("")
-        lines.append("From previous sessions and codebase analysis:")
+        lines.append("来自之前的会话和代码库分析：")
         for pattern in checklist.patterns_to_follow:
             lines.append(f"- {pattern}")
         lines.append("")
@@ -85,9 +85,9 @@ class ChecklistFormatter:
     def _format_gotchas(checklist: PreImplementationChecklist) -> list[str]:
         """Format known gotchas section."""
         lines = []
-        lines.append("### Known Gotchas in This Codebase")
+        lines.append("### 此代码库中的已知陷阱")
         lines.append("")
-        lines.append("From memory/gotchas.md:")
+        lines.append("来自 memory/gotchas.md：")
         for gotcha in checklist.common_mistakes:
             lines.append(f"- [ ] {gotcha}")
         lines.append("")
@@ -99,10 +99,10 @@ class ChecklistFormatter:
     ) -> list[str]:
         """Format files to reference section."""
         lines = []
-        lines.append("### Files to Reference")
+        lines.append("### 参考文件")
         lines.append("")
         for file_path in checklist.files_to_reference:
-            lines.append(f"- `{file_path}` - Check for similar patterns and code style")
+            lines.append(f"- `{file_path}` - 查看相似模式和代码风格")
         lines.append("")
         return lines
 
@@ -112,7 +112,7 @@ class ChecklistFormatter:
     ) -> list[str]:
         """Format verification reminders section."""
         lines = []
-        lines.append("### Verification Reminders")
+        lines.append("### 验证提醒")
         lines.append("")
         for reminder in checklist.verification_reminders:
             lines.append(f"- [ ] {reminder}")
@@ -121,15 +121,15 @@ class ChecklistFormatter:
 
     @staticmethod
     def _format_pre_start_checklist() -> list[str]:
-        """Format the pre-start checklist section."""
+        """格式化开始前检查清单部分。"""
         lines = []
-        lines.append("### Before You Start Implementing")
+        lines.append("### 开始实施前")
         lines.append("")
-        lines.append("- [ ] I have read and understood all predicted issues above")
+        lines.append("- [ ] 我已阅读并理解上述所有预测问题")
         lines.append(
-            "- [ ] I have reviewed the reference files to understand existing patterns"
+            "- [ ] 我已查看参考文件以了解现有模式"
         )
-        lines.append("- [ ] I know how to prevent the high-likelihood issues")
-        lines.append("- [ ] I understand the verification requirements")
+        lines.append("- [ ] 我知道如何防止高概率问题")
+        lines.append("- [ ] 我理解验证要求")
         lines.append("")
         return lines

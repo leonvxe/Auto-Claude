@@ -24,17 +24,17 @@ def _is_greenfield_project(spec_dir: Path) -> bool:
 def _greenfield_context() -> str:
     """Return additional context for greenfield/empty projects."""
     return """
-**GREENFIELD PROJECT**: This is an empty or new project with no existing code.
-There are no existing files to reference or modify. You are creating everything from scratch.
+**绿地项目**：这是一个空项目或新项目，没有现有代码。
+没有现有文件可供参考或修改。你正在从零开始创建一切。
 
-Adapt your approach:
-- Do NOT reference existing files, patterns, or code structures
-- Focus on what needs to be CREATED, not modified
-- Define the initial project structure, files, and directories
-- Specify the tech stack, frameworks, and dependencies to install
-- Provide setup instructions for the new project
-- For "Files to Modify" and "Files to Reference" sections, list files to CREATE instead
-- For "Patterns to Follow", describe industry best practices rather than existing code
+调整你的方法：
+- 不要引用现有的文件、模式或代码结构
+- 专注于需要创建的内容，而非修改
+- 定义初始项目结构、文件和目录
+- 指定要安装的技术栈、框架和依赖项
+- 提供新项目的设置说明
+- 对于"要修改的文件"和"要参考的文件"部分，改为列出要创建的文件
+- 对于"要遵循的模式"，描述行业最佳实践而非现有代码
 """
 
 
@@ -50,7 +50,7 @@ class SpecPhaseMixin:
         is_greenfield = _is_greenfield_project(self.spec_dir)
         if is_greenfield:
             self.ui.print_status(
-                "Greenfield project detected - adapting spec for new project", "info"
+                "检测到绿地项目 - 为新项目调整规格", "info"
             )
         return is_greenfield
 
@@ -60,7 +60,7 @@ class SpecPhaseMixin:
         plan_file = self.spec_dir / "implementation_plan.json"
 
         if spec_file.exists() and plan_file.exists():
-            self.ui.print_status("Quick spec already exists", "success")
+            self.ui.print_status("快速规格已存在", "success")
             return PhaseResult(
                 "quick_spec", True, [str(spec_file), str(plan_file)], [], 0
             )
@@ -70,7 +70,7 @@ class SpecPhaseMixin:
         errors = []
         for attempt in range(MAX_RETRIES):
             self.ui.print_status(
-                f"Running quick spec agent (attempt {attempt + 1})...", "progress"
+                f"正在运行快速规格代理（尝试 {attempt + 1}）...", "progress"
             )
 
             context_str = f"""
@@ -96,12 +96,12 @@ Create:
                 if not plan_file.exists():
                     writer.create_minimal_plan(self.spec_dir, self.task_description)
 
-                self.ui.print_status("Quick spec created", "success")
+                self.ui.print_status("快速规格已创建", "success")
                 return PhaseResult(
                     "quick_spec", True, [str(spec_file), str(plan_file)], [], attempt
                 )
 
-            errors.append(f"Attempt {attempt + 1}: Quick spec agent failed")
+            errors.append(f"尝试 {attempt + 1}: 快速规格代理失败")
 
         return PhaseResult("quick_spec", False, [], errors, MAX_RETRIES)
 
@@ -112,10 +112,10 @@ Create:
         if spec_file.exists():
             result = self.spec_validator.validate_spec_document()
             if result.valid:
-                self.ui.print_status("spec.md already exists and is valid", "success")
+                self.ui.print_status("spec.md 已存在且有效", "success")
                 return PhaseResult("spec_writing", True, [str(spec_file)], [], 0)
             self.ui.print_status(
-                "spec.md exists but has issues, regenerating...", "warning"
+                "spec.md 存在但有问题，正在重新生成...", "warning"
             )
 
         is_greenfield = self._check_and_log_greenfield()
@@ -124,7 +124,7 @@ Create:
         errors = []
         for attempt in range(MAX_RETRIES):
             self.ui.print_status(
-                f"Running spec writer (attempt {attempt + 1})...", "progress"
+                f"正在运行规格编写器（尝试 {attempt + 1}）...", "progress"
             )
 
             success, output = await self.run_agent_fn(
@@ -136,19 +136,19 @@ Create:
             if success and spec_file.exists():
                 result = self.spec_validator.validate_spec_document()
                 if result.valid:
-                    self.ui.print_status("Created valid spec.md", "success")
+                    self.ui.print_status("已创建有效的 spec.md", "success")
                     return PhaseResult(
                         "spec_writing", True, [str(spec_file)], [], attempt
                     )
                 else:
                     errors.append(
-                        f"Attempt {attempt + 1}: Spec invalid - {result.errors}"
+                        f"尝试 {attempt + 1}: 规格无效 - {result.errors}"
                     )
                     self.ui.print_status(
-                        f"Spec created but invalid: {result.errors}", "error"
+                        f"规格已创建但无效: {result.errors}", "error"
                     )
             else:
-                errors.append(f"Attempt {attempt + 1}: Agent did not create spec.md")
+                errors.append(f"尝试 {attempt + 1}: 代理未创建 spec.md")
 
         return PhaseResult("spec_writing", False, [], errors, MAX_RETRIES)
 
@@ -159,7 +159,7 @@ Create:
         critique_file = self.spec_dir / "critique_report.json"
 
         if not spec_file.exists():
-            self.ui.print_status("No spec.md to critique", "error")
+            self.ui.print_status("没有 spec.md 可供检查", "error")
             return PhaseResult(
                 "self_critique", False, [], ["spec.md does not exist"], 0
             )
@@ -170,7 +170,7 @@ Create:
                 if critique.get("issues_fixed", False) or critique.get(
                     "no_issues_found", False
                 ):
-                    self.ui.print_status("Self-critique already completed", "success")
+                    self.ui.print_status("自检已完成", "success")
                     return PhaseResult(
                         "self_critique", True, [str(critique_file)], [], 0
                     )
@@ -178,7 +178,7 @@ Create:
         errors = []
         for attempt in range(MAX_RETRIES):
             self.ui.print_status(
-                f"Running self-critique agent (attempt {attempt + 1})...", "progress"
+                f"正在运行自检代理（尝试 {attempt + 1}）...", "progress"
             )
 
             context_str = f"""
@@ -221,24 +221,24 @@ Output critique_report.json with:
                 result = self.spec_validator.validate_spec_document()
                 if result.valid:
                     self.ui.print_status(
-                        "Self-critique completed, spec is valid", "success"
+                        "自检完成，规格有效", "success"
                     )
                     return PhaseResult(
                         "self_critique", True, [str(critique_file)], [], attempt
                     )
                 else:
                     self.ui.print_status(
-                        f"Spec invalid after critique: {result.errors}", "warning"
+                        f"自检后规格仍无效: {result.errors}", "warning"
                     )
                     errors.append(
-                        f"Attempt {attempt + 1}: Spec still invalid after critique"
+                        f"尝试 {attempt + 1}: 自检后规格仍无效"
                     )
             else:
-                errors.append(f"Attempt {attempt + 1}: Critique agent failed")
+                errors.append(f"尝试 {attempt + 1}: 自检代理失败")
 
         validator.create_minimal_critique(
             self.spec_dir,
-            reason="Critique failed after retries",
+            reason="自检在重试后失败",
         )
         return PhaseResult(
             "self_critique", True, [str(critique_file)], errors, MAX_RETRIES

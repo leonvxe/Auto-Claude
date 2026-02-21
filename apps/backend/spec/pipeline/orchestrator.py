@@ -205,21 +205,21 @@ class SpecOrchestrator:
         if should_refresh_project_index(self.project_dir):
             if index_file.exists():
                 print_status(
-                    "Project dependencies changed, refreshing index...", "progress"
+                    "项目依赖已变更，正在刷新索引...", "progress"
                 )
             else:
-                print_status("Generating project index...", "progress")
+                print_status("正在生成项目索引...", "progress")
 
             try:
                 # Regenerate project index
                 analyze_project(self.project_dir, index_file)
-                print_status("Project index updated", "success")
+                print_status("项目索引已更新", "success")
             except Exception as e:
-                print_status(f"Project index refresh failed: {e}", "warning")
+                print_status(f"项目索引刷新失败: {e}", "warning")
                 # Don't fail spec creation if indexing fails - continue with cached/missing
         else:
             if index_file.exists():
-                print_status("Using cached project index", "info")
+                print_status("使用缓存的项目索引", "info")
             # If no index exists and no refresh needed, that's fine - capabilities will be empty
 
     async def run(self, interactive: bool = True, auto_approve: bool = False) -> bool:
@@ -237,7 +237,7 @@ class SpecOrchestrator:
 
         # Initialize task logger for planning phase
         task_logger = get_task_logger(self.spec_dir)
-        task_logger.start_phase(LogPhase.PLANNING, "Starting spec creation process")
+        task_logger.start_phase(LogPhase.PLANNING, "开始规格创建流程")
         TaskEventEmitter.from_spec_dir(self.spec_dir).emit("PLANNING_STARTED")
 
         # Track whether we've already ended the planning phase (to avoid double-end)
@@ -262,7 +262,7 @@ class SpecOrchestrator:
                     task_logger.end_phase(
                         LogPhase.PLANNING,
                         success=False,
-                        message=f"Spec creation crashed: {e}",
+                        message=f"规格创建崩溃: {e}",
                     )
                 except Exception:
                     pass  # Best effort - don't mask the original error when logging fails
@@ -323,9 +323,9 @@ class SpecOrchestrator:
             display_name, display_icon = PHASE_DISPLAY.get(
                 name, (name.upper(), Icons.GEAR)
             )
-            print_section(f"PHASE {phase_num}: {display_name}", display_icon)
+            print_section(f"阶段 {phase_num}: {display_name}", display_icon)
             task_logger.log(
-                f"Starting phase {phase_num}: {display_name}", LogEntryType.INFO
+                f"开始阶段 {phase_num}: {display_name}", LogEntryType.INFO
             )
             return phase_fn()
 
@@ -333,12 +333,12 @@ class SpecOrchestrator:
         result = await run_phase("discovery", phase_executor.phase_discovery)
         results.append(result)
         if not result.success:
-            print_status("Discovery failed", "error")
+            print_status("项目发现失败", "error")
             self._planning_phase_ended = True
             task_logger.end_phase(
-                LogPhase.PLANNING, success=False, message="Discovery failed"
+                LogPhase.PLANNING, success=False, message="项目发现失败"
             )
-            self._emit_planning_failed("Discovery phase failed")
+            self._emit_planning_failed("项目发现阶段失败")
             return False
         # Store summary for subsequent phases (compaction)
         await self._store_phase_summary("discovery")
@@ -349,14 +349,14 @@ class SpecOrchestrator:
         )
         results.append(result)
         if not result.success:
-            print_status("Requirements gathering failed", "error")
+            print_status("需求收集失败", "error")
             self._planning_phase_ended = True
             task_logger.end_phase(
                 LogPhase.PLANNING,
                 success=False,
-                message="Requirements gathering failed",
+                message="需求收集失败",
             )
-            self._emit_planning_failed("Requirements gathering failed")
+            self._emit_planning_failed("需求收集阶段失败")
             return False
         # Store summary for subsequent phases (compaction)
         await self._store_phase_summary("requirements")
@@ -388,12 +388,12 @@ class SpecOrchestrator:
         )
         results.append(result)
         if not result.success:
-            print_status("Complexity assessment failed", "error")
+            print_status("复杂度评估失败", "error")
             self._planning_phase_ended = True
             task_logger.end_phase(
-                LogPhase.PLANNING, success=False, message="Complexity assessment failed"
+                LogPhase.PLANNING, success=False, message="复杂度评估失败"
             )
-            self._emit_planning_failed("Complexity assessment failed")
+            self._emit_planning_failed("复杂度评估阶段失败")
             return False
 
         # Map of all available phases
@@ -416,15 +416,15 @@ class SpecOrchestrator:
 
         print()
         print(
-            f"  Running {highlight(self.assessment.complexity.value.upper())} workflow"
+            f"  正在运行 {highlight(self.assessment.complexity.value.upper())} 工作流"
         )
-        print(f"  {muted('Remaining phases:')} {', '.join(phases_to_run)}")
+        print(f"  {muted('剩余阶段:')} {', '.join(phases_to_run)}")
         print()
 
         phases_executed = ["discovery", "requirements", "complexity_assessment"]
         for phase_name in phases_to_run:
             if phase_name not in all_phases:
-                print_status(f"Unknown phase: {phase_name}, skipping", "warning")
+                print_status(f"未知阶段: {phase_name}，跳过", "warning")
                 continue
 
             result = await run_phase(phase_name, all_phases[phase_name])
@@ -438,28 +438,28 @@ class SpecOrchestrator:
             if not result.success:
                 print()
                 print_status(
-                    f"Phase '{phase_name}' failed after {result.retries} retries",
+                    f"阶段 '{phase_name}' 在 {result.retries} 次重试后失败",
                     "error",
                 )
-                print(f"  {muted('Errors:')}")
+                print(f"  {muted('错误:')}")
                 for err in result.errors:
                     print(f"    {icon(Icons.ARROW_RIGHT)} {err}")
                 print()
                 print_status(
-                    "Spec creation incomplete. Fix errors and retry.", "warning"
+                    "规格创建未完成。请修复错误后重试。", "warning"
                 )
                 task_logger.log(
-                    f"Phase '{phase_name}' failed: {'; '.join(result.errors)}",
+                    f"阶段 '{phase_name}' 失败: {'; '.join(result.errors)}",
                     LogEntryType.ERROR,
                 )
                 self._planning_phase_ended = True
                 task_logger.end_phase(
                     LogPhase.PLANNING,
                     success=False,
-                    message=f"Phase {phase_name} failed",
+                    message=f"阶段 {phase_name} 失败",
                 )
                 self._emit_planning_failed(
-                    f"Phase '{phase_name}' failed: {'; '.join(result.errors)}"
+                    f"阶段 '{phase_name}' 失败: {'; '.join(result.errors)}"
                 )
                 return False
 
@@ -469,7 +469,7 @@ class SpecOrchestrator:
         # End planning phase successfully
         self._planning_phase_ended = True
         task_logger.end_phase(
-            LogPhase.PLANNING, success=True, message="Spec creation complete"
+            LogPhase.PLANNING, success=True, message="规格创建完成"
         )
 
         # Load task metadata to check requireReviewBeforeCoding setting
@@ -589,9 +589,9 @@ class SpecOrchestrator:
         assessment = complexity.ComplexityAssessment(
             complexity=comp,
             confidence=1.0,
-            reasoning=f"Manual override: {self.complexity_override}",
+            reasoning=f"手动覆盖: {self.complexity_override}",
         )
-        print_status(f"Complexity override: {comp.value.upper()}", "success")
+        print_status(f"复杂度覆盖: {comp.value.upper()}", "success")
         return assessment
 
     async def _run_ai_assessment(self, task_logger) -> complexity.ComplexityAssessment:
@@ -603,9 +603,9 @@ class SpecOrchestrator:
         Returns:
             The complexity assessment
         """
-        print_status("Running AI complexity assessment...", "progress")
+        print_status("正在运行 AI 复杂度评估...", "progress")
         task_logger.log(
-            "Analyzing task complexity with AI...",
+            "正在使用 AI 分析任务复杂度...",
             LogEntryType.INFO,
             LogPhase.PLANNING,
         )
@@ -621,7 +621,7 @@ class SpecOrchestrator:
         else:
             # Fall back to heuristic assessment
             print_status(
-                "AI assessment failed, falling back to heuristics...", "warning"
+                "AI 评估失败，回退到启发式评估...", "warning"
             )
             return self._heuristic_assessment()
 
@@ -637,24 +637,24 @@ class SpecOrchestrator:
             assessment = self.assessment
 
         print_status(
-            f"AI assessed complexity: {highlight(assessment.complexity.value.upper())}",
+            f"AI 评估复杂度: {highlight(assessment.complexity.value.upper())}",
             "success",
         )
-        print_key_value("Confidence", f"{assessment.confidence:.0%}")
-        print_key_value("Reasoning", assessment.reasoning)
+        print_key_value("置信度", f"{assessment.confidence:.0%}")
+        print_key_value("推理依据", assessment.reasoning)
 
         if assessment.needs_research:
-            print(f"  {muted(icon(Icons.ARROW_RIGHT) + ' Research phase enabled')}")
+            print(f"  {muted(icon(Icons.ARROW_RIGHT) + ' 已启用研究阶段')}")
         if assessment.needs_self_critique:
             print(
-                f"  {muted(icon(Icons.ARROW_RIGHT) + ' Self-critique phase enabled')}"
+                f"  {muted(icon(Icons.ARROW_RIGHT) + ' 已启用自检阶段')}"
             )
 
     def _print_phases_to_run(self) -> None:
         """Print the list of phases that will be executed."""
         phase_list = self.assessment.phases_to_run()
         print()
-        print(f"  Phases to run ({highlight(str(len(phase_list)))}):")
+        print(f"  将执行阶段 ({highlight(str(len(phase_list)))}):")
         for i, phase in enumerate(phase_list, 1):
             print(f"    {i}. {phase}")
 

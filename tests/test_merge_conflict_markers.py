@@ -32,8 +32,13 @@ class TestConflictMarkerParsing:
         content = '''def hello():
     print("Hello")
 
+<<<<<<< HEAD
+def foo():
+    return "main version"
+=======
 def foo():
     return "feature version"
+>>>>>>> feature-branch
 
 def goodbye():
     print("Goodbye")
@@ -48,13 +53,22 @@ def goodbye():
     def test_parse_multiple_conflicts(self):
         """Parse a file with multiple conflict markers."""
         content = '''import os
+<<<<<<< HEAD
+import logging
+=======
 import json
+>>>>>>> feature
 
 def main():
     pass
 
+<<<<<<< HEAD
+def helper1():
+    return 1
+=======
 def helper2():
     return 2
+>>>>>>> feature
 '''
         conflicts, _ = parse_conflict_markers(content)
 
@@ -83,7 +97,11 @@ def goodbye():
         content = '''line 1
 line 2
 line 3
+<<<<<<< HEAD
+conflict main
+=======
 conflict feature
+>>>>>>> feature
 line after 1
 line after 2
 '''
@@ -98,8 +116,14 @@ line after 2
     def test_parse_multiline_conflict(self):
         """Parse conflict with multiple lines on each side."""
         content = '''start
+<<<<<<< HEAD
+line 1 from main
+line 2 from main
+line 3 from main
+=======
 line 1 from feature
 line 2 from feature
+>>>>>>> feature
 end
 '''
         conflicts, _ = parse_conflict_markers(content)
@@ -218,7 +242,11 @@ class TestReassemblyWithResolutions:
     def test_reassemble_single_conflict(self):
         """Reassemble file with single resolved conflict."""
         original = '''before
+<<<<<<< HEAD
+main version
+=======
 feature version
+>>>>>>> feature
 after
 '''
         conflicts = [{
@@ -242,7 +270,11 @@ after
     def test_reassemble_fallback_without_resolution(self):
         """Fallback to worktree version when no resolution provided."""
         original = '''before
+<<<<<<< HEAD
+main version
+=======
 feature version
+>>>>>>> feature
 after
 '''
         conflicts = [{
@@ -374,8 +406,13 @@ class TestConflictOnlyMergeIntegration:
         # Simulated file with conflict
         file_with_conflict = '''import os
 
+<<<<<<< HEAD
+def foo():
+    return "from main"
+=======
 def foo():
     return "from feature"
+>>>>>>> feature
 
 def bar():
     pass
@@ -412,7 +449,11 @@ def foo():
 import os
 import sys
 
+<<<<<<< HEAD
+CONFIG = {"version": "1.0"}
+=======
 CONFIG = {"version": "2.0", "new_key": "value"}
+>>>>>>> feature
 
 def main():
     """Main function."""

@@ -64,7 +64,7 @@ export function validateApiKey(apiKey: string): boolean {
   // Anthropic: sk-ant-...
   // OpenAI: sk-proj-... or sk-...
   // Custom: any reasonable length key with alphanumeric chars
-  const hasValidChars = /^[a-zA-Z0-9\-_+.]+$/.test(trimmed);
+  const hasValidChars = /^[a-zA-Z0-9\-_+.:]+$/.test(trimmed);
 
   return hasValidChars;
 }

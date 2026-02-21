@@ -70,7 +70,7 @@ def load_project_context(project_dir: str) -> str:
                 "infrastructure": index.get("infrastructure", {}),
             }
             context_parts.append(
-                f"## Project Structure\n```json\n{json.dumps(summary, indent=2)}\n```"
+                f"## 项目结构\n```json\n{json.dumps(summary, indent=2)}\n```"
             )
         except Exception:
             pass
@@ -88,7 +88,7 @@ def load_project_context(project_dir: str) -> str:
                 for f in features[:10]
             ]
             context_parts.append(
-                f"## Roadmap Features\n```json\n{json.dumps(feature_summary, indent=2)}\n```"
+                f"## 路线图功能\n```json\n{json.dumps(feature_summary, indent=2)}\n```"
             )
         except Exception:
             pass
@@ -101,7 +101,7 @@ def load_project_context(project_dir: str) -> str:
             task_names = [d.name for d in task_dirs[:10]]
             if task_names:
                 context_parts.append(
-                    "## Existing Tasks/Specs\n- " + "\n- ".join(task_names)
+                    "## 现有任务/规格\n- " + "\n- ".join(task_names)
                 )
         except Exception:
             pass
@@ -109,7 +109,7 @@ def load_project_context(project_dir: str) -> str:
     return (
         "\n\n".join(context_parts)
         if context_parts
-        else "No project context available yet."
+        else "尚无项目上下文可用。"
     )
 
 
@@ -142,7 +142,7 @@ def load_images_from_manifest(manifest_path: str) -> list[dict]:
             if not image_path:
                 debug_error(
                     "insights_runner",
-                    "Image entry missing path field",
+                    "图片条目缺少 path 字段",
                 )
                 continue
 
@@ -152,28 +152,28 @@ def load_images_from_manifest(manifest_path: str) -> list[dict]:
                 if not resolved.is_relative_to(tmp_dir):
                     debug_error(
                         "insights_runner",
-                        f"Image path outside temp directory, skipping: {image_path}",
+                        f"图片路径在临时目录之外，跳过：{image_path}",
                     )
                     continue
             except (ValueError, OSError):
                 debug_error(
                     "insights_runner",
-                    f"Invalid image path, skipping: {image_path}",
+                    f"无效的图片路径，跳过：{image_path}",
                 )
                 continue
 
             if not resolved.exists():
                 debug_error(
                     "insights_runner",
-                    f"Image file not found: {image_path}",
+                    f"图片文件未找到：{image_path}",
                 )
                 continue
 
-            # Validate MIME type against allowlist
+            # 根据 allowlist 验证 MIME 类型
             if mime_type not in ALLOWED_MIME_TYPES:
                 debug_error(
                     "insights_runner",
-                    f"Invalid MIME type '{mime_type}', skipping: {image_path}",
+                    f"无效的 MIME 类型 '{mime_type}'，跳过：{image_path}",
                 )
                 continue
 
@@ -182,7 +182,7 @@ def load_images_from_manifest(manifest_path: str) -> list[dict]:
             if file_size > MAX_IMAGE_FILE_SIZE:
                 debug_error(
                     "insights_runner",
-                    f"Image too large ({file_size} bytes), skipping: {image_path}",
+                    f"图片过大（{file_size} 字节），跳过：{image_path}",
                 )
                 continue
 
@@ -197,7 +197,7 @@ def load_images_from_manifest(manifest_path: str) -> list[dict]:
                 )
                 debug(
                     "insights_runner",
-                    "Loaded image",
+                    "已加载图片",
                     path=image_path,
                     mime_type=mime_type,
                     size_bytes=file_size,
@@ -205,11 +205,11 @@ def load_images_from_manifest(manifest_path: str) -> list[dict]:
             except Exception as e:
                 debug_error(
                     "insights_runner",
-                    f"Failed to read image {image_path}: {e}",
+                    f"读取图片失败 {image_path}：{e}",
                 )
 
     except (json.JSONDecodeError, OSError) as e:
-        debug_error("insights_runner", f"Failed to load images manifest: {e}")
+        debug_error("insights_runner", f"加载图片清单失败：{e}")
 
     return images
 
@@ -218,26 +218,26 @@ def build_system_prompt(project_dir: str) -> str:
     """Build the system prompt for the insights agent."""
     context = load_project_context(project_dir)
 
-    return f"""You are an AI assistant helping developers understand and work with their codebase.
-You have access to the following project context:
+    return f"""你是一位 AI 助手，帮助开发者理解和处理他们的代码库。
+你可以访问以下项目上下文：
 
 {context}
 
-Your capabilities:
-1. Answer questions about the codebase structure, patterns, and architecture
-2. Suggest improvements, features, or bug fixes based on the code
-3. Help plan implementation of new features
-4. Provide code examples and explanations
+你的能力：
+1. 回答关于代码库结构、模式和架构的问题
+2. 基于代码建议改进、功能或错误修复
+3. 帮助规划新功能的实施
+4. 提供代码示例和解释
 
-When the user asks you to create a task, wants to turn the conversation into a task, or when you believe creating a task would be helpful, output a task suggestion in this exact format on a SINGLE LINE:
-__TASK_SUGGESTION__:{{"title": "Task title here", "description": "Detailed description of what the task involves", "metadata": {{"category": "feature", "complexity": "medium", "impact": "medium"}}}}
+当用户要求创建任务、希望将对话转为任务，或你认为创建任务会有帮助时，请以以下格式在单行上输出任务建议：
+__TASK_SUGGESTION__:{{"title": "任务标题", "description": "任务涉及内容的详细描述", "metadata": {{"category": "feature", "complexity": "medium", "impact": "medium"}}}}
 
-Valid categories: feature, bug_fix, refactoring, documentation, security, performance, ui_ux, infrastructure, testing
-Valid complexity: trivial, small, medium, large, complex
-Valid impact: low, medium, high, critical
+有效类别：feature、bug_fix、refactoring、documentation、security、performance、ui_ux、infrastructure、testing
+有效复杂度：trivial、small、medium、large、complex
+有效影响：low、medium、high、critical
 
-Be conversational and helpful. Focus on providing actionable insights and clear explanations.
-Keep responses concise but informative."""
+保持对话和帮助的态度。专注于提供可操作的洞察和清晰的解释。
+保持回复简洁但信息丰富。"""
 
 
 async def run_with_sdk(
@@ -248,15 +248,15 @@ async def run_with_sdk(
     thinking_level: str = "medium",
     images: list[dict] | None = None,
 ) -> None:
-    """Run the chat using Claude SDK with streaming."""
+    """使用 Claude SDK 通过流式传输运行聊天。"""
     if not SDK_AVAILABLE:
-        print("Claude SDK not available, falling back to simple mode", file=sys.stderr)
+        print("Claude SDK 不可用，回退到简单模式", file=sys.stderr)
         run_simple(project_dir, message, history, images)
         return
 
     if not get_auth_token():
         print(
-            "No authentication token found, falling back to simple mode",
+            "未找到身份验证令牌，回退到简单模式",
             file=sys.stderr,
         )
         run_simple(project_dir, message, history, images)
@@ -274,20 +274,20 @@ async def run_with_sdk(
         role = "User" if msg.get("role") == "user" else "Assistant"
         conversation_context += f"\n{role}: {msg['content']}\n"
 
-    # Build the full prompt with conversation history
+    # 使用对话历史构建完整提示词
     full_prompt = message
     if conversation_context.strip():
-        full_prompt = f"""Previous conversation:
+        full_prompt = f"""之前的对话：
 {conversation_context}
 
-Current question: {message}"""
+当前问题：{message}"""
 
     # Convert thinking level to token budget
     max_thinking_tokens = get_thinking_budget(thinking_level)
 
     debug(
         "insights_runner",
-        "Using model configuration",
+        "使用模型配置",
         model=model,
         thinking_level=thinking_level,
         max_thinking_tokens=max_thinking_tokens,
@@ -313,14 +313,14 @@ Current question: {message}"""
             if images:
                 debug(
                     "insights_runner",
-                    "Images attached but SDK does not support multi-modal input",
+                    "已附加图片但 SDK 不支持多模态输入",
                     image_count=len(images),
                 )
 
-                # TODO: When the SDK adds support for multi-modal content blocks, update this.
-                image_note = f"\n\n[Note: The user attached {len(images)} image(s), but the current SDK version does not support multi-modal input. Please ask the user to describe the image content instead.]"
+                # TODO: 当 SDK 支持多模态内容块时，更新此处。
+                image_note = f"\n\n[注意：用户附加了 {len(images)} 张图片，但当前 SDK 版本不支持多模态输入。请要求用户描述图片内容。]"
                 print(
-                    "Warning: Image attachments cannot be sent to the model in SDK mode. Sending text-only query.",
+                    "警告：图片附件无法在 SDK 模式下发送给模型。正在发送仅文本查询。",
                     file=sys.stderr,
                 )
                 await client.query(full_prompt + image_note)
@@ -334,18 +334,18 @@ Current question: {message}"""
 
             async for msg in client.receive_response():
                 msg_type = type(msg).__name__
-                debug_detailed("insights_runner", "Received message", msg_type=msg_type)
+                debug_detailed("insights_runner", "收到消息", msg_type=msg_type)
 
                 if msg_type == "AssistantMessage" and hasattr(msg, "content"):
                     for block in msg.content:
                         block_type = type(block).__name__
                         debug_detailed(
-                            "insights_runner", "Processing block", block_type=block_type
+                            "insights_runner", "处理块", block_type=block_type
                         )
                         if block_type == "TextBlock" and hasattr(block, "text"):
                             text = block.text
                             debug_detailed(
-                                "insights_runner", "Text block", text_length=len(text)
+                                "insights_runner", "文本块", text_length=len(text)
                             )
                             # Print text with newline to ensure proper line separation for parsing
                             print(text, flush=True)
@@ -391,12 +391,12 @@ Current question: {message}"""
 
             debug(
                 "insights_runner",
-                "Response complete",
+                "响应完成",
                 response_length=len(response_text),
             )
 
     except Exception as e:
-        print(f"Error using Claude SDK: {e}", file=sys.stderr)
+        print(f"使用 Claude SDK 出错：{e}", file=sys.stderr)
         import traceback
 
         traceback.print_exc(file=sys.stderr)
@@ -406,12 +406,12 @@ Current question: {message}"""
 def run_simple(
     project_dir: str, message: str, history: list, images: list[dict] | None = None
 ) -> None:
-    """Simple fallback mode without SDK - uses subprocess to call claude CLI."""
+    """无 SDK 的简单回退模式 - 使用子进程调用 claude CLI。"""
     import subprocess
 
     if images:
         print(
-            "Warning: Image attachments are not supported in simple mode and will be skipped.",
+            "警告：简单模式不支持图片附件，将被跳过。",
             file=sys.stderr,
         )
 
@@ -423,14 +423,14 @@ def run_simple(
         role = "User" if msg.get("role") == "user" else "Assistant"
         conversation_context += f"\n{role}: {msg['content']}\n"
 
-    # Create the full prompt
+    # 创建完整提示词
     full_prompt = f"""{system_prompt}
 
-Previous conversation:
+之前的对话：
 {conversation_context}
 
-User: {message}
-Assistant:"""
+用户：{message}
+助手："""
 
     try:
         # Try to use claude CLI with --print for simple output
@@ -445,24 +445,24 @@ Assistant:"""
         if result.returncode == 0:
             print(result.stdout)
         else:
-            # Fallback response if claude CLI fails
+            # Claude CLI 失败时的回退响应
             print(
-                f"I apologize, but I encountered an issue processing your request. "
-                f"Please ensure Claude CLI is properly configured.\n\n"
-                f"Your question was: {message}\n\n"
-                f"Based on the project context available, I can help you with:\n"
-                f"- Understanding the codebase structure\n"
-                f"- Suggesting improvements\n"
-                f"- Planning new features\n\n"
-                f"Please try again or check your Claude CLI configuration."
+                f"抱歉，处理您的请求时遇到问题。"
+                f"请确保 Claude CLI 配置正确。\n\n"
+                f"您的问题是：{message}\n\n"
+                f"根据可用的项目上下文，我可以帮助您：\n"
+                f"- 理解代码库结构\n"
+                f"- 建议改进方案\n"
+                f"- 规划新功能\n\n"
+                f"请重试或检查您的 Claude CLI 配置。"
             )
 
     except subprocess.TimeoutExpired:
-        print("Request timed out. Please try a shorter query.")
+        print("请求超时。请尝试更短的查询。")
     except FileNotFoundError:
-        print("Claude CLI not found. Please ensure it is installed and in your PATH.")
+        print("未找到 Claude CLI。请确保已安装并添加到 PATH。")
     except Exception as e:
-        print(f"Error: {e}")
+        print(f"错误：{e}")
 
 
 def main():
@@ -492,7 +492,7 @@ def main():
     # Validate and sanitize thinking level (handles legacy values like 'ultrathink')
     args.thinking_level = sanitize_thinking_level(args.thinking_level)
 
-    debug_section("insights_runner", "Starting Insights Chat")
+    debug_section("insights_runner", "启动洞察聊天")
 
     project_dir = args.project_dir
     user_message = args.message
@@ -501,7 +501,7 @@ def main():
 
     debug(
         "insights_runner",
-        "Arguments",
+        "参数",
         project_dir=project_dir,
         message_length=len(user_message),
         model=model,
@@ -512,7 +512,7 @@ def main():
     try:
         if args.history_file:
             debug(
-                "insights_runner", "Loading history from file", file=args.history_file
+                "insights_runner", "从文件加载历史", file=args.history_file
             )
             with open(args.history_file, encoding="utf-8") as f:
                 history = json.load(f)
@@ -524,32 +524,32 @@ def main():
         else:
             history = json.loads(args.history)
             debug_detailed(
-                "insights_runner", "Parsed inline history", history_length=len(history)
+                "insights_runner", "解析内联历史", history_length=len(history)
             )
     except (json.JSONDecodeError, FileNotFoundError, OSError) as e:
-        debug_error("insights_runner", f"Failed to load history: {e}")
+        debug_error("insights_runner", f"加载历史失败：{e}")
         history = []
 
-    # Load images from manifest file if provided
+    # 如果提供了清单文件，加载图片
     images = None
     if args.images_file:
-        debug("insights_runner", "Loading images from manifest", file=args.images_file)
+        debug("insights_runner", "从清单加载图片", file=args.images_file)
         images = load_images_from_manifest(args.images_file)
         if images:
             debug(
                 "insights_runner",
-                "Loaded images for multi-modal query",
+                "已为多模态查询加载图片",
                 image_count=len(images),
             )
         else:
-            debug("insights_runner", "No valid images loaded from manifest")
+            debug("insights_runner", "未从清单中加载有效图片")
 
-    # Run the async SDK function
-    debug("insights_runner", "Running SDK query")
+    # 运行异步 SDK 函数
+    debug("insights_runner", "运行 SDK 查询")
     asyncio.run(
         run_with_sdk(project_dir, user_message, history, model, thinking_level, images)
     )
-    debug_success("insights_runner", "Query completed")
+    debug_success("insights_runner", "查询完成")
 
 
 if __name__ == "__main__":

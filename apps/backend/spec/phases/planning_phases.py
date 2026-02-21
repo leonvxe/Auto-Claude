@@ -29,15 +29,15 @@ class PlanningPhaseMixin:
             result = self.spec_validator.validate_implementation_plan()
             if result.valid:
                 self.ui.print_status(
-                    "implementation_plan.json already exists and is valid", "success"
+                    "implementation_plan.json 已存在且有效", "success"
                 )
                 return PhaseResult("planning", True, [str(plan_file)], [], 0)
-            self.ui.print_status("Plan exists but invalid, regenerating...", "warning")
+            self.ui.print_status("计划存在但无效，正在重新生成...", "warning")
 
         errors = []
 
         # Try Python script first (deterministic)
-        self.ui.print_status("Trying planner.py (deterministic)...", "progress")
+        self.ui.print_status("正在尝试 planner.py（确定性）...", "progress")
         success, output = self._run_script(
             "planner.py", ["--spec-dir", str(self.spec_dir)]
         )
@@ -46,12 +46,12 @@ class PlanningPhaseMixin:
             result = self.spec_validator.validate_implementation_plan()
             if result.valid:
                 self.ui.print_status(
-                    "Created valid implementation_plan.json via script", "success"
+                    "已通过脚本创建有效的 implementation_plan.json", "success"
                 )
                 stats = writer.get_plan_stats(self.spec_dir)
                 if stats:
                     self.task_logger.log(
-                        f"Implementation plan created with {stats.get('total_subtasks', 0)} subtasks",
+                        f"实施计划已创建，包含 {stats.get('total_subtasks', 0)} 个子任务",
                         LogEntryType.SUCCESS,
                         LogPhase.PLANNING,
                     )
@@ -61,16 +61,16 @@ class PlanningPhaseMixin:
                     result = self.spec_validator.validate_implementation_plan()
                     if result.valid:
                         self.ui.print_status(
-                            "Auto-fixed implementation_plan.json", "success"
+                            "已自动修复 implementation_plan.json", "success"
                         )
                         return PhaseResult("planning", True, [str(plan_file)], [], 0)
-                errors.append(f"Script output invalid: {result.errors}")
+                errors.append(f"脚本输出无效: {result.errors}")
 
         # Fall back to agent
-        self.ui.print_status("Falling back to planner agent...", "progress")
+        self.ui.print_status("回退到计划代理...", "progress")
         for attempt in range(MAX_RETRIES):
             self.ui.print_status(
-                f"Running planner agent (attempt {attempt + 1})...", "progress"
+                f"正在运行计划代理（尝试 {attempt + 1}）...", "progress"
             )
 
             success, output = await self.run_agent_fn(
@@ -82,7 +82,7 @@ class PlanningPhaseMixin:
                 result = self.spec_validator.validate_implementation_plan()
                 if result.valid:
                     self.ui.print_status(
-                        "Created valid implementation_plan.json via agent", "success"
+                        "已通过代理创建有效的 implementation_plan.json", "success"
                     )
                     return PhaseResult("planning", True, [str(plan_file)], [], attempt)
                 else:
@@ -90,15 +90,15 @@ class PlanningPhaseMixin:
                         result = self.spec_validator.validate_implementation_plan()
                         if result.valid:
                             self.ui.print_status(
-                                "Auto-fixed implementation_plan.json", "success"
+                                "已自动修复 implementation_plan.json", "success"
                             )
                             return PhaseResult(
                                 "planning", True, [str(plan_file)], [], attempt
                             )
-                    errors.append(f"Agent attempt {attempt + 1}: {result.errors}")
-                    self.ui.print_status("Plan created but invalid", "error")
+                    errors.append(f"代理尝试 {attempt + 1}: {result.errors}")
+                    self.ui.print_status("计划已创建但无效", "error")
             else:
-                errors.append(f"Agent attempt {attempt + 1}: Did not create plan file")
+                errors.append(f"代理尝试 {attempt + 1}: 未创建计划文件")
 
         return PhaseResult("planning", False, [], errors, MAX_RETRIES)
 
@@ -110,22 +110,22 @@ class PlanningPhaseMixin:
 
             for result in results:
                 if result.valid:
-                    self.ui.print_status(f"{result.checkpoint}: PASS", "success")
+                    self.ui.print_status(f"{result.checkpoint}: 通过", "success")
                 else:
-                    self.ui.print_status(f"{result.checkpoint}: FAIL", "error")
+                    self.ui.print_status(f"{result.checkpoint}: 失败", "error")
                 for err in result.errors:
-                    print(f"    {self.ui.muted('Error:')} {err}")
+                    print(f"    {self.ui.muted('错误:')} {err}")
 
             if all_valid:
                 print()
-                self.ui.print_status("All validation checks passed", "success")
+                self.ui.print_status("所有验证检查通过", "success")
                 return PhaseResult("validation", True, [], [], attempt)
 
             # If not valid, try to auto-fix with AI agent
             if attempt < MAX_RETRIES - 1:
                 print()
                 self.ui.print_status(
-                    f"Attempting auto-fix (attempt {attempt + 1}/{MAX_RETRIES - 1})...",
+                    f"正在尝试自动修复（尝试 {attempt + 1}/{MAX_RETRIES - 1}）...",
                     "progress",
                 )
 
@@ -134,32 +134,32 @@ class PlanningPhaseMixin:
                 for result in results:
                     if not result.valid:
                         error_details.append(
-                            f"**{result.checkpoint}** validation failed:"
+                            f"**{result.checkpoint}** 验证失败:"
                         )
                         for err in result.errors:
                             error_details.append(f"  - {err}")
                         if result.fixes:
-                            error_details.append("  Suggested fixes:")
+                            error_details.append("  建议修复:")
                             for fix in result.fixes:
                                 error_details.append(f"    - {fix}")
 
                 context_str = f"""
-**Spec Directory**: {self.spec_dir}
+**规格目录**: {self.spec_dir}
 
-## Validation Errors to Fix
+## 需要修复的验证错误
 
 {chr(10).join(error_details)}
 
-## Files in Spec Directory
+## 规格目录中的文件
 
-The following files exist in the spec directory:
+以下文件存在于规格目录中：
 - context.json
 - requirements.json
 - spec.md
 - implementation_plan.json
-- project_index.json (if exists)
+- project_index.json（如存在）
 
-Read the failed files, understand the errors, and fix them.
+读取失败的文件，理解错误并修复它们。
 """
                 success, output = await self.run_agent_fn(
                     "validation_fixer.md",
@@ -168,7 +168,7 @@ Read the failed files, understand the errors, and fix them.
                 )
 
                 if not success:
-                    self.ui.print_status("Auto-fix agent failed", "warning")
+                    self.ui.print_status("自动修复代理失败", "warning")
 
         # All retries exhausted
         errors = [f"{r.checkpoint}: {err}" for r in results for err in r.errors]

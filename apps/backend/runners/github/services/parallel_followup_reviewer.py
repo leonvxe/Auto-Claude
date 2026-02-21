@@ -391,7 +391,7 @@ class ParallelFollowupReviewer:
         # Load orchestrator prompt
         base_prompt = self._load_prompt("pr_followup_orchestrator.md")
         if not base_prompt:
-            base_prompt = "You are a follow-up PR reviewer. Verify resolutions and find new issues."
+            base_prompt = "你是一位跟进 PR 审核专家。验证解决方案并发现新问题。"
 
         # Build context sections
         previous_findings = self._format_previous_findings(context)
@@ -409,46 +409,46 @@ class ParallelFollowupReviewer:
         followup_context = f"""
 ---
 
-## Follow-up Review Context
+## 跟进审核上下文
 
-**PR Number:** {context.pr_number}
-**Previous Review Commit:** {context.previous_commit_sha[:8]}
-**Current HEAD:** {context.current_commit_sha[:8]}
-**New Commits:** {len(context.commits_since_review)}
-**Files Changed:** {len(context.files_changed_since_review)}
+**PR 编号：** {context.pr_number}
+**上次审核提交：** {context.previous_commit_sha[:8]}
+**当前 HEAD：** {context.current_commit_sha[:8]}
+**新提交数：** {len(context.commits_since_review)}
+**变更文件数：** {len(context.files_changed_since_review)}
 
-### CI Status (CRITICAL - Must Factor Into Verdict)
+### CI 状态（关键 - 必须计入裁决）
 {ci_status}
 
-### Previous Review Summary
-{context.previous_review.summary[:500] if context.previous_review.summary else "No summary available."}
+### 上次审核摘要
+{context.previous_review.summary[:500] if context.previous_review.summary else "无可用摘要。"}
 
-### Previous Findings to Verify
+### 待验证的上次发现项
 {previous_findings}
 
-### New Commits Since Last Review
+### 上次审核以来的新提交
 {commits}
 
-### Files Changed Since Last Review
+### 上次审核以来变更的文件
 {chr(10).join(f"- {f}" for f in context.files_changed_since_review[:30])}
 
-### Contributor Comments Since Last Review
+### 上次审核以来的贡献者评论
 {contributor_comments}
 
-### AI Tool Feedback Since Last Review
+### 上次审核以来的 AI 工具反馈
 {ai_reviews}
 
-### Diff Since Last Review
+### 上次审核以来的差异
 ```diff
 {diff_content}
 ```
 
 ---
 
-Now analyze this follow-up and delegate to the appropriate specialist agents.
-Remember: YOU decide which agents to invoke based on YOUR analysis.
-The SDK will run invoked agents in parallel automatically.
-**CRITICAL: Your verdict MUST account for CI status. Failing CI = BLOCKED verdict.**
+现在分析此跟进并委托给适当的专家代理。
+记住：你根据你的分析决定调用哪些代理。
+SDK 将自动并行运行已调用的代理。
+**关键：你的裁决必须考虑 CI 状态。CI 失败 = BLOCKED 裁决。**
 """
 
         return base_prompt + followup_context
@@ -1145,11 +1145,11 @@ The SDK will run invoked agents in parallel automatically.
             )
 
             extraction_prompt = (
-                "Extract the key review data from the following AI analysis output. "
-                "Return the verdict, reasoning, resolved finding IDs, unresolved finding IDs, "
-                "structured summaries of any new findings (including severity, description, file path, and line number), "
-                "and counts of confirmed/dismissed findings.\n\n"
-                f"--- AI ANALYSIS OUTPUT ---\n{text[:8000]}\n--- END ---"
+                "从以下 AI 分析输出中提取关键审核数据。"
+                "返回判断、理由、已解决的发现项 ID、未解决的发现项 ID、"
+                "任何新发现的结构化摘要（包括严重性、描述、文件路径和行号），"
+                "以及已确认/已驳回的发现项计数。\n\n"
+                f"--- AI 分析输出 ---\n{text[:8000]}\n--- 结束 ---"
             )
 
             model_shorthand = self.config.model or "sonnet"

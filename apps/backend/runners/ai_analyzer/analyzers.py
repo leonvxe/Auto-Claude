@@ -38,10 +38,10 @@ class CodeRelationshipsAnalyzer(BaseAnalyzer):
     """Analyzes code relationships and dependencies."""
 
     def get_prompt(self) -> str:
-        """Generate analysis prompt."""
+        """生成分析提示词。"""
         service_data_tuple = self.get_first_service()
         if not service_data_tuple:
-            raise ValueError("No services found in project index")
+            raise ValueError("项目索引中未找到服务")
 
         service_name, service_data = service_data_tuple
         routes = service_data.get("api", {}).get("routes", [])
@@ -49,28 +49,28 @@ class CodeRelationshipsAnalyzer(BaseAnalyzer):
 
         routes_str = "\n".join(
             [
-                f"  - {r['methods']} {r['path']} (in {r['file']})"
-                for r in routes[:10]  # Limit to top 10
+                f"  - {r['methods']} {r['path']} (位于 {r['file']})"
+                for r in routes[:10]  # 限制前 10 个
             ]
         )
 
         models_str = "\n".join([f"  - {name}" for name in list(models.keys())[:10]])
 
-        return f"""Analyze the code relationships in this project.
+        return f"""分析此项目中的代码关系。
 
-**Known API Routes:**
+**已知 API 路由:**
 {routes_str}
 
-**Known Database Models:**
+**已知数据库模型:**
 {models_str}
 
-For the top 3 most important API routes, trace the complete execution path:
-1. What handler/controller handles it?
-2. What services/functions are called?
-3. What database operations occur?
-4. What external services are used?
+对于最重要的 3 个 API 路由，追踪完整的执行路径：
+1. 哪个 handler/controller 处理它？
+2. 调用了哪些 services/functions？
+3. 发生了哪些数据库操作？
+4. 使用了哪些外部服务？
 
-Output your analysis as JSON with this structure:
+以 JSON 格式输出分析结果，结构如下：
 {{
   "relationships": [
     {{
@@ -86,7 +86,7 @@ Output your analysis as JSON with this structure:
   "score": 85
 }}
 
-Use Read, Grep, and Glob tools to analyze the codebase. Focus on actual code, not guessing."""
+使用 Read、Grep 和 Glob 工具分析代码库。专注于实际代码，而非猜测。"""
 
     def get_default_result(self) -> dict[str, Any]:
         """Get default result structure."""
@@ -97,32 +97,32 @@ class BusinessLogicAnalyzer(BaseAnalyzer):
     """Analyzes business logic and workflows."""
 
     def get_prompt(self) -> str:
-        """Generate analysis prompt."""
-        return """Analyze the business logic in this project.
+        """生成分析提示词。"""
+        return """分析此项目中的业务逻辑。
 
-Identify the key business workflows (payment processing, user registration, data sync, etc.).
-For each workflow:
-1. What triggers it? (API call, background job, event)
-2. What are the main steps?
-3. What validation/business rules are applied?
-4. What happens on success vs failure?
+识别关键的业务工作流（支付处理、用户注册、数据同步等）。
+对于每个工作流：
+1. 什么触发了它？（API 调用、后台任务、事件）
+2. 主要步骤是什么？
+3. 应用了哪些验证/业务规则？
+4. 成功和失败时分别发生什么？
 
-Output JSON:
+输出 JSON：
 {
   "workflows": [
     {
-      "name": "User Registration",
+      "name": "用户注册",
       "trigger": "POST /users",
-      "steps": ["validate input", "create user", "send email", "return token"],
-      "business_rules": ["email must be unique", "password min 8 chars"],
-      "error_handling": "rolls back transaction on failure"
+      "steps": ["验证输入", "创建用户", "发送邮件", "返回令牌"],
+      "business_rules": ["邮箱必须唯一", "密码至少 8 个字符"],
+      "error_handling": "失败时回滚事务"
     }
   ],
   "key_business_rules": [],
   "score": 80
 }
 
-Use Read and Grep to analyze actual code logic."""
+使用 Read 和 Grep 分析实际代码逻辑。"""
 
     def get_default_result(self) -> dict[str, Any]:
         """Get default result structure."""
@@ -133,19 +133,19 @@ class ArchitectureAnalyzer(BaseAnalyzer):
     """Analyzes architecture patterns and design."""
 
     def get_prompt(self) -> str:
-        """Generate analysis prompt."""
-        return """Analyze the architecture patterns used in this codebase.
+        """生成分析提示词。"""
+        return """分析此代码库中使用的架构模式。
 
-Identify:
-1. Design patterns (Repository, Factory, Dependency Injection, etc.)
-2. Architectural style (MVC, Layered, Microservices, etc.)
-3. SOLID principles adherence
-4. Code organization and separation of concerns
+识别：
+1. 设计模式（Repository、Factory、Dependency Injection 等）
+2. 架构风格（MVC、分层架构、微服务等）
+3. SOLID 原则遵循程度
+4. 代码组织和关注点分离
 
-Output JSON:
+输出 JSON：
 {
-  "architecture_style": "Layered architecture with MVC pattern",
-  "design_patterns": ["Repository pattern for data access", "Factory for service creation"],
+  "architecture_style": "采用 MVC 模式的分层架构",
+  "design_patterns": ["数据访问的 Repository 模式", "服务创建的 Factory 模式"],
   "solid_compliance": {
     "single_responsibility": 8,
     "open_closed": 7,
@@ -153,11 +153,11 @@ Output JSON:
     "interface_segregation": 7,
     "dependency_inversion": 8
   },
-  "suggestions": ["Extract validation logic into separate validators"],
+  "suggestions": ["将验证逻辑提取到独立的验证器中"],
   "score": 75
 }
 
-Analyze the actual code structure using Read, Grep, and Glob."""
+使用 Read、Grep 和 Glob 分析实际代码结构。"""
 
     def get_default_result(self) -> dict[str, Any]:
         """Get default result structure."""
@@ -168,26 +168,26 @@ class SecurityAnalyzer(BaseAnalyzer):
     """Analyzes security vulnerabilities."""
 
     def get_prompt(self) -> str:
-        """Generate analysis prompt."""
-        return """Perform a security analysis of this codebase.
+        """生成分析提示词。"""
+        return """对此代码库进行安全分析。
 
-Check for OWASP Top 10 vulnerabilities:
-1. SQL Injection (use of raw queries, string concatenation)
-2. XSS (unsafe HTML rendering, missing sanitization)
-3. Authentication/Authorization issues
-4. Sensitive data exposure (hardcoded secrets, logging passwords)
-5. Security misconfiguration
-6. Insecure dependencies (check for known vulnerable packages)
+检查 OWASP Top 10 漏洞：
+1. SQL 注入（使用原生查询、字符串拼接）
+2. XSS（不安全的 HTML 渲染、缺少消毒处理）
+3. 认证/授权问题
+4. 敏感数据泄露（硬编码密钥、日志记录密码）
+5. 安全配置错误
+6. 不安全的依赖项（检查已知漏洞包）
 
-Output JSON:
+输出 JSON：
 {
   "vulnerabilities": [
     {
-      "type": "SQL Injection",
+      "type": "SQL 注入",
       "severity": "high",
       "location": "users.py:45",
-      "description": "Raw SQL query with user input",
-      "recommendation": "Use parameterized queries"
+      "description": "使用用户输入的原始 SQL 查询",
+      "recommendation": "使用参数化查询"
     }
   ],
   "security_score": 65,
@@ -196,7 +196,7 @@ Output JSON:
   "score": 65
 }
 
-Use Grep to search for security anti-patterns."""
+使用 Grep 搜索安全反模式。"""
 
     def get_default_result(self) -> dict[str, Any]:
         """Get default result structure."""
@@ -207,33 +207,33 @@ class PerformanceAnalyzer(BaseAnalyzer):
     """Analyzes performance bottlenecks."""
 
     def get_prompt(self) -> str:
-        """Generate analysis prompt."""
-        return """Analyze potential performance bottlenecks in this codebase.
+        """生成分析提示词。"""
+        return """分析此代码库中潜在的性能瓶颈。
 
-Look for:
-1. N+1 query problems (loops with database queries)
-2. Missing database indexes
-3. Inefficient algorithms (nested loops, repeated computations)
-4. Memory leaks (unclosed resources, large data structures)
-5. Blocking I/O in async contexts
+查找：
+1. N+1 查询问题（循环中的数据库查询）
+2. 缺失的数据库索引
+3. 低效算法（嵌套循环、重复计算）
+4. 内存泄漏（未关闭的资源、大数据结构）
+5. 异步上下文中的阻塞 I/O
 
-Output JSON:
+输出 JSON：
 {
   "bottlenecks": [
     {
-      "type": "N+1 Query",
+      "type": "N+1 查询",
       "severity": "high",
       "location": "posts.py:120",
-      "description": "Loading comments in loop for each post",
-      "impact": "Database load increases linearly with posts",
-      "fix": "Use eager loading or join query"
+      "description": "在循环中为每篇文章加载评论",
+      "impact": "数据库负载随文章数量线性增长",
+      "fix": "使用预加载或联表查询"
     }
   ],
   "performance_score": 70,
   "score": 70
 }
 
-Use Grep to find database queries and loops."""
+使用 Grep 查找数据库查询和循环。"""
 
     def get_default_result(self) -> dict[str, Any]:
         """Get default result structure."""
@@ -244,24 +244,24 @@ class CodeQualityAnalyzer(BaseAnalyzer):
     """Analyzes code quality and maintainability."""
 
     def get_prompt(self) -> str:
-        """Generate analysis prompt."""
-        return """Analyze code quality and maintainability.
+        """生成分析提示词。"""
+        return """分析代码质量和可维护性。
 
-Check for:
-1. Code duplication (repeated logic)
-2. Function complexity (long functions, deep nesting)
-3. Code smells (god classes, feature envy, shotgun surgery)
-4. Test coverage gaps
-5. Documentation quality
+检查：
+1. 代码重复（重复的逻辑）
+2. 函数复杂度（长函数、深层嵌套）
+3. 代码异味（上帝类、特性依恋、散弹式修改）
+4. 测试覆盖缺口
+5. 文档质量
 
-Output JSON:
+输出 JSON：
 {
   "code_smells": [
     {
-      "type": "Long Function",
+      "type": "函数过长",
       "location": "handlers.py:process_request",
       "lines": 250,
-      "recommendation": "Split into smaller functions"
+      "recommendation": "拆分为更小的函数"
     }
   ],
   "duplication_percentage": 15,
@@ -271,7 +271,7 @@ Output JSON:
   "score": 70
 }
 
-Use Read and Glob to analyze code structure."""
+使用 Read 和 Glob 分析代码结构。"""
 
     def get_default_result(self) -> dict[str, Any]:
         """Get default result structure."""

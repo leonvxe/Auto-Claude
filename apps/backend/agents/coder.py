@@ -450,13 +450,13 @@ def _validate_plan_file_paths(spec_dir: Path, project_dir: Path) -> str | None:
 
     return (
         "## FILE PATH VALIDATION ERRORS\n\n"
-        "The following files referenced in your implementation plan do NOT exist "
-        "and could not be auto-corrected:\n"
+        "以下实施计划中引用的文件不存在 "
+        "且无法自动更正：\n"
         + "\n".join(f"- `{p}`" for p in all_missing)
-        + "\n\nPlease fix these file paths in the `implementation_plan.json`.\n"
-        "Use the project's actual file structure to find the correct paths.\n"
-        "Common issues: wrong directory nesting, missing index files "
-        "(e.g., `dir/file.ts` should be `dir/file/index.ts`)."
+        + "\n\n请在 `implementation_plan.json` 中修复这些文件路径。\n"
+        "使用项目的实际文件结构来查找正确的路径。\n"
+        "常见问题：目录嵌套错误、缺少索引文件 "
+        "（例如，`dir/file.ts` 应该是 `dir/file/index.ts`）。"
     )
 
 
@@ -1187,13 +1187,13 @@ async def run_autonomous_agent(
                     print(f"  - {err}")
 
                 planning_retry_context = (
-                    "## IMPLEMENTATION PLAN VALIDATION ERRORS\n\n"
-                    "The previous `implementation_plan.json` is INVALID.\n"
-                    "You MUST rewrite it to match the required schema:\n"
-                    "- Top-level: `feature`, `workflow_type`, `phases`\n"
-                    "- Each phase: `id` (or `phase`) and `name`, and `subtasks`\n"
-                    "- Each subtask: `id`, `description`, `status` (use `pending` for not started)\n\n"
-                    "Validation errors:\n" + "\n".join(f"- {e}" for e in errors)
+                    "## 实施计划验证错误\n\n"
+                    "之前的 `implementation_plan.json` 无效。\n"
+                    "你必须重写它以符合所需的架构：\n"
+                    "- 顶层：`feature`、`workflow_type`、`phases`\n"
+                    "- 每个阶段：`id`（或 `phase`）和 `name`，以及 `subtasks`\n"
+                    "- 每个子任务：`id`、`description`、`status`（未开始的使用 `pending`）\n\n"
+                    "验证错误：\n" + "\n".join(f"- {e}" for e in errors)
                 )
                 # Stay in planning mode for the next iteration
                 first_run = True
@@ -1343,16 +1343,16 @@ async def run_autonomous_agent(
 
                 # Set context for next retry so agent knows to adjust behavior
                 error_context_message = (
-                    "## CRITICAL: TOOL CONCURRENCY ERROR\n\n"
-                    f"Your previous session hit Claude API's tool concurrency limit (HTTP 400).\n"
-                    f"This is retry {consecutive_concurrency_errors}/{MAX_CONCURRENCY_RETRIES}.\n\n"
-                    "**IMPORTANT: You MUST adjust your approach:**\n"
-                    "1. Use ONE tool at a time - do NOT call multiple tools in parallel\n"
-                    "2. Wait for each tool result before calling the next tool\n"
-                    "3. Avoid starting with `pwd` or multiple Read calls at once\n"
-                    "4. If you need to read multiple files, read them one by one\n"
-                    "5. Take a more incremental, step-by-step approach\n\n"
-                    "Start by focusing on ONE specific action for this subtask."
+                    "## 致命错误：工具并发错误\n\n"
+                    f"你之前的会话达到了 Claude API 的工具并发限制（HTTP 400）。\n"
+                    f"这是第 {consecutive_concurrency_errors}/{MAX_CONCURRENCY_RETRIES} 次重试。\n\n"
+                    "**重要提示：你必须调整你的方法：**\n"
+                    "1. 一次使用一个工具 - 不要并行调用多个工具\n"
+                    "2. 在调用下一个工具之前等待每个工具的结果\n"
+                    "3. 避免以 `pwd` 或多个 Read 调用开始\n"
+                    "4. 如果需要读取多个文件，请逐个读取\n"
+                    "5. 采用更渐进的、一步一步的方法\n\n"
+                    "从这个子任务的一个具体操作开始。"
                 )
 
                 # If we're in planning phase, reset first_run to True so next iteration

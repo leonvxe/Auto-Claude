@@ -103,10 +103,10 @@ class ClaudeAnalysisClient:
             ClaudeSDKClient instance
         """
         system_prompt = (
-            f"You are a senior software architect analyzing this codebase. "
-            f"Your working directory is: {self.project_dir.resolve()}\n"
-            f"Use Read, Grep, and Glob tools to analyze actual code. "
-            f"Output your analysis as valid JSON only."
+            f"你是一位高级软件架构师，正在分析此代码库。"
+            f"你的工作目录是：{self.project_dir.resolve()}\n"
+            f"使用 Read、Grep 和 Glob 工具分析实际代码。"
+            f"仅以有效的 JSON 格式输出分析结果。"
         )
 
         return ClaudeSDKClient(

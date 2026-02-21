@@ -1,14 +1,14 @@
 {
-  "$schema": "Spec Creation Contract - Defines required outputs at each phase",
+  "$schema": "Spec 创建契约 - 定义每个阶段所需的输出",
   "version": "1.0.0",
-  "description": "This contract defines the checkpoints and required outputs for spec creation. Each agent MUST produce the specified outputs before proceeding.",
+  "description": "此契约定义了 spec 创建的检查点和所需输出。每个代理必须在继续之前生成指定的输出。",
 
   "phases": {
     "1_discovery": {
-      "name": "Project Discovery",
+      "name": "项目发现",
       "agent": null,
       "script": "analyzer.py",
-      "description": "Analyze project structure (deterministic - no AI needed)",
+      "description": "分析项目结构（确定性 - 无需 AI）",
       "inputs": [],
       "outputs": {
         "project_index.json": {
@@ -25,10 +25,10 @@
     },
 
     "2_requirements": {
-      "name": "Requirements Gathering",
+      "name": "需求收集",
       "agent": "spec_gatherer.md",
       "script": null,
-      "description": "Interactive session to gather user requirements",
+      "description": "交互式会话以收集用户需求",
       "inputs": ["project_index.json"],
       "outputs": {
         "requirements.json": {
@@ -45,10 +45,10 @@
     },
 
     "3_context": {
-      "name": "Context Discovery",
+      "name": "上下文发现",
       "agent": null,
       "script": "context.py",
-      "description": "Find relevant files (deterministic - no AI needed)",
+      "description": "查找相关文件（确定性 - 无需 AI）",
       "inputs": ["project_index.json", "requirements.json"],
       "outputs": {
         "context.json": {
@@ -65,10 +65,10 @@
     },
 
     "4_spec_writing": {
-      "name": "Spec Document Creation",
+      "name": "Spec 文档创建",
       "agent": "spec_writer.md",
       "script": null,
-      "description": "Write the spec.md document from gathered context",
+      "description": "从收集的上下文编写 spec.md 文档",
       "inputs": ["project_index.json", "requirements.json", "context.json"],
       "outputs": {
         "spec.md": {
@@ -86,10 +86,10 @@
     },
 
     "5_planning": {
-      "name": "Implementation Planning",
+      "name": "实现规划",
       "agent": "planner.md",
       "script": "planner.py",
-      "description": "Create the implementation plan (try script first, fall back to agent)",
+      "description": "创建实现计划（先尝试脚本，回退到代理）",
       "inputs": ["spec.md", "project_index.json", "context.json"],
       "outputs": {
         "implementation_plan.json": {
@@ -113,10 +113,10 @@
     },
 
     "6_validation": {
-      "name": "Final Validation",
+      "name": "最终验证",
       "agent": null,
       "script": "validate_spec.py",
-      "description": "Validate all outputs before completion",
+      "description": "完成前验证所有输出",
       "inputs": ["project_index.json", "requirements.json", "context.json", "spec.md", "implementation_plan.json"],
       "outputs": {},
       "on_failure": "report_and_fix"
@@ -126,41 +126,41 @@
   "recovery_strategies": {
     "retry_script": {
       "max_retries": 3,
-      "action": "Re-run the Python script with same inputs"
+      "action": "使用相同输入重新运行 Python 脚本"
     },
     "retry_agent": {
       "max_retries": 2,
-      "action": "Invoke agent again with error context"
+      "action": "使用错误上下文再次调用代理"
     },
     "report_and_fix": {
       "max_retries": 1,
-      "action": "Report errors and invoke fix agent"
+      "action": "报告错误并调用修复代理"
     }
   },
 
   "agents": {
     "spec_gatherer.md": {
-      "purpose": "Gather requirements from user through interactive questions",
+      "purpose": "通过交互式问题从用户收集需求",
       "input_files": ["project_index.json"],
       "output_files": ["requirements.json"],
       "interactive": true
     },
     "spec_writer.md": {
-      "purpose": "Write spec.md from requirements and context",
+      "purpose": "从需求和上下文编写 spec.md",
       "input_files": ["project_index.json", "requirements.json", "context.json"],
       "output_files": ["spec.md"],
       "interactive": false
     },
     "planner.md": {
-      "purpose": "Create implementation_plan.json from spec",
+      "purpose": "从 spec 创建 implementation_plan.json",
       "input_files": ["spec.md", "project_index.json", "context.json"],
       "output_files": ["implementation_plan.json"],
       "interactive": false
     },
     "spec_fixer.md": {
-      "purpose": "Fix validation errors in spec outputs",
-      "input_files": ["validation_errors.json", "all spec files"],
-      "output_files": ["fixed files"],
+      "purpose": "修复 spec 输出中的验证错误",
+      "input_files": ["validation_errors.json", "所有 spec 文件"],
+      "output_files": ["修复的文件"],
       "interactive": false
     }
   }

@@ -331,6 +331,15 @@ export class AgentManager extends EventEmitter {
     // Note: This is spec-creation but it chains to task-execution via run.py
     // Use projectPath as cwd instead of autoBuildSource to avoid cross-drive file access
     // issues on Windows. The script path is absolute so Python finds its modules via sys.path[0]. (#1661)
+
+    // DEBUG: 打印 Python 命令供调试使用
+    console.warn('=== [DEBUG] Python 进程启动 ===');
+    console.warn('[DEBUG] cwd:', projectPath);
+    console.warn('[DEBUG] 命令:', 'python', args.join(' '));
+    console.warn('[DEBUG] 环境变量 PYTHONPATH:', autoBuildSource);
+    console.warn('=== [DEBUG] 复制上面命令用于后端调试 ===');
+    console.warn('');
+
     await this.processManager.spawnProcess(taskId, projectPath, args, combinedEnv, 'task-execution', projectId);
   }
 
@@ -411,6 +420,14 @@ export class AgentManager extends EventEmitter {
 
     // Register with unified OperationRegistry for proactive swap support
     this.registerTaskWithOperationRegistry(taskId, 'task-execution', { projectPath, specId, options });
+
+    // DEBUG: 打印 Python 命令供调试使用
+    console.warn('=== [DEBUG] Python 进程启动 ===');
+    console.warn('[DEBUG] cwd:', projectPath);
+    console.warn('[DEBUG] 命令:', 'python', args.join(' '));
+    console.warn('[DEBUG] 环境变量 PYTHONPATH:', autoBuildSource);
+    console.warn('=== [DEBUG] 复制上面命令用于后端调试 ===');
+    console.warn('');
 
     // Use projectPath as cwd instead of autoBuildSource to avoid cross-drive file access
     // issues on Windows. The script path (runPath) is absolute so Python finds its modules

@@ -652,43 +652,43 @@ class FollowupReviewer:
 
 ---
 
-## Context for This Review
+## 本次审核的上下文
 
-### PREVIOUS REVIEW SUMMARY:
+### 上次审核摘要：
 {context.previous_review.summary}
 
-### PREVIOUS FINDINGS:
-{previous_findings_text if previous_findings_text else "No previous findings."}
+### 上次发现项：
+{previous_findings_text if previous_findings_text else "无上次发现项。"}
 
-### NEW COMMITS SINCE LAST REVIEW:
-{commits_text if commits_text else "No new commits."}
+### 上次审核以来的新提交：
+{commits_text if commits_text else "无新提交。"}
 
-### DIFF SINCE LAST REVIEW:
+### 上次审核以来的差异：
 ```diff
 {context.diff_since_review[:15000]}
 ```
-{f"... (truncated, {len(context.diff_since_review)} total chars)" if len(context.diff_since_review) > 15000 else ""}
+{f"... (已截断，共 {len(context.diff_since_review)} 个字符)" if len(context.diff_since_review) > 15000 else ""}
 
-### FILES CHANGED SINCE LAST REVIEW:
-{chr(10).join(f"- {f}" for f in context.files_changed_since_review) if context.files_changed_since_review else "No files changed."}
+### 上次审核以来变更的文件：
+{chr(10).join(f"- {f}" for f in context.files_changed_since_review) if context.files_changed_since_review else "无文件变更。"}
 
-### CONTRIBUTOR COMMENTS SINCE LAST REVIEW:
-{contributor_comments_text if contributor_comments_text else "No contributor comments."}
+### 上次审核以来的贡献者评论：
+{contributor_comments_text if contributor_comments_text else "无贡献者评论。"}
 
-### AI BOT COMMENTS SINCE LAST REVIEW:
-{ai_comments_text if ai_comments_text else "No AI bot comments."}
+### 上次审核以来的 AI 机器人评论：
+{ai_comments_text if ai_comments_text else "无 AI 机器人评论。"}
 
-### PR REVIEWS SINCE LAST REVIEW (CodeRabbit, Gemini Code Assist, Cursor, etc.):
-{pr_reviews_text if pr_reviews_text else "No PR reviews since last review."}
+### 上次审核以来的 PR 审核（CodeRabbit、Gemini Code Assist、Cursor 等）：
+{pr_reviews_text if pr_reviews_text else "上次审核以来无 PR 审核。"}
 
 ---
 
-**IMPORTANT**: Pay special attention to the PR REVIEWS section above. These are formal code reviews from AI tools like CodeRabbit, Gemini Code Assist, Cursor, Greptile, etc. that may have identified issues in the recent changes. You should:
-1. Consider their findings when evaluating the code
-2. Create new findings for valid issues they identified that haven't been addressed
-3. Note if the recent commits addressed concerns raised in these reviews
+**重要**：请特别关注上面的 PR 审核部分。这些是来自 CodeRabbit、Gemini Code Assist、Cursor、Greptile 等 AI 工具的正式代码审核，可能已在最近更改中识别出问题。你应该：
+1. 在评估代码时考虑它们的发现
+2. 为它们识别出的有效但未解决的问题创建新发现项
+3. 注意最近提交是否解决了这些审核中提出的问题
 
-Analyze this follow-up review context and provide your structured response.
+分析此跟进审核上下文并提供结构化响应。
 """
 
         try:
@@ -718,7 +718,7 @@ Analyze this follow-up review context and provide your structured response.
                 prompt=user_message,
                 options=ClaudeAgentOptions(
                     model=model,
-                    system_prompt="You are a code review assistant. Analyze the provided context and provide structured feedback.",
+                    system_prompt="你是一位代码审核助手。分析提供的上下文并提供结构化的反馈。",
                     allowed_tools=[],
                     max_turns=2,  # Need 2 turns for structured output tool call
                     max_thinking_tokens=thinking_budget,
@@ -899,11 +899,11 @@ Analyze this follow-up review context and provide your structured response.
 
         try:
             extraction_prompt = (
-                "Extract the key review data from the following AI analysis output. "
-                "Return the verdict, reasoning, resolved finding IDs, unresolved finding IDs, "
-                "structured summaries of any new findings (including severity, description, file path, and line number), "
-                "and counts of confirmed/dismissed findings.\n\n"
-                f"--- AI ANALYSIS OUTPUT ---\n{text[:8000]}\n--- END ---"
+                "从以下 AI 分析输出中提取关键审核数据。"
+                "返回判断、理由、已解决的发现项 ID、未解决的发现项 ID、"
+                "任何新发现的结构化摘要（包括严重性、描述、文件路径和行号），"
+                "以及已确认/已驳回的发现项计数。\n\n"
+                f"--- AI 分析输出 ---\n{text[:8000]}\n--- 结束 ---"
             )
 
             model_shorthand = self.config.model or "sonnet"

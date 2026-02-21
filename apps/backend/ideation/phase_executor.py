@@ -293,14 +293,14 @@ class PhaseExecutor:
         )
 
         context = f"""
-**Ideation Context**: {self.output_dir / "ideation_context.json"}
-**Project Index**: {self.output_dir / "project_index.json"}
-**Output File**: {output_file}
-**Max Ideas**: {self.max_ideas_per_type}
+**创意上下文**：{self.output_dir / "ideation_context.json"}
+**项目索引**：{self.output_dir / "project_index.json"}
+**输出文件**：{output_file}
+**最大创意数**：{self.max_ideas_per_type}
 
-Generate up to {self.max_ideas_per_type} {self.generator.get_type_label(ideation_type)} ideas.
-Avoid duplicating features that are already planned (see ideation_context.json).
-Output your ideas to {output_file.name}.
+生成最多 {self.max_ideas_per_type} 个 {self.generator.get_type_label(ideation_type)} 创意。
+避免重复已有的计划功能（见 ideation_context.json）。
+将你的创意输出到 {output_file.name}。
 """
         success, output = await self.generator.run_agent(
             prompt_file,

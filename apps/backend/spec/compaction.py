@@ -42,29 +42,28 @@ async def summarize_phase_output(
     if len(phase_output) > max_input_chars:
         truncated_output += "\n\n[... output truncated for summarization ...]"
 
-    prompt = f"""Summarize the key findings from the "{phase_name}" phase in {target_words} words or less.
+    prompt = f"""总结 "{phase_name}" 阶段的关键发现，字数控制在 {target_words} 字以内。
 
-Focus on extracting ONLY the most critical information that subsequent phases need:
-- Key decisions made and their rationale
-- Critical files, components, or patterns identified
-- Important constraints or requirements discovered
-- Actionable insights for implementation
+专注于提取后续阶段需要的最关键信息：
+- 所做的关键决策及其理由
+- 识别的关键文件、组件或模式
+- 发现的重要约束或要求
+- 实施的可操作洞察
 
-Be concise and use bullet points. Skip boilerplate and meta-commentary.
+要简洁，使用要点列表。跳过套话和元评论。
 
-## Phase Output:
+## 阶段输出:
 {truncated_output}
 
-## Summary:
+## 总结:
 """
 
     client = create_simple_client(
         agent_type="spec_compaction",
         model=model,
         system_prompt=(
-            "You are a concise technical summarizer. Extract only the most "
-            "critical information from phase outputs. Use bullet points. "
-            "Focus on decisions, discoveries, and actionable insights."
+            "你是一位简洁的技术总结者。仅从阶段输出中提取最关键的信息。"
+            "使用要点列表。专注于决策、发现和可操作的洞察。"
         ),
     )
 
@@ -103,7 +102,7 @@ def format_phase_summaries(summaries: dict[str, str]) -> str:
     if not summaries:
         return ""
 
-    formatted_parts = ["## Context from Previous Phases\n"]
+    formatted_parts = ["## 前序阶段上下文\n"]
     for phase_name, summary in summaries.items():
         formatted_parts.append(
             f"### {phase_name.replace('_', ' ').title()}\n{summary}\n"

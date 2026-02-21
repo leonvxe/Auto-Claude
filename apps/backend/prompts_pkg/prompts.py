@@ -200,22 +200,22 @@ def get_planner_prompt(spec_dir: Path) -> str:
 
     prompt = prompt_file.read_text(encoding="utf-8")
 
-    # Inject spec directory information at the beginning
-    spec_context = f"""## SPEC LOCATION
+    # 注入规格目录信息到开头
+    spec_context = f"""## 规格说明位置
 
-Your spec file is located at: `{spec_dir}/spec.md`
+你的规格文件位于：`{spec_dir}/spec.md`
 
-🚨 CRITICAL FILE CREATION INSTRUCTIONS 🚨
+🚨 致命文件创建指令 🚨
 
-You MUST use the Write tool to create these files in the spec directory:
-- `{spec_dir}/implementation_plan.json` - Subtask-based implementation plan (USE WRITE TOOL!)
-- `{spec_dir}/build-progress.txt` - Progress notes (USE WRITE TOOL!)
-- `{spec_dir}/init.sh` - Environment setup script (USE WRITE TOOL!)
+你必须使用 Write 工具在规格目录中创建以下文件：
+- `{spec_dir}/implementation_plan.json` - 基于子任务的实施计划（使用写工具！）
+- `{spec_dir}/build-progress.txt` - 进度记录（使用写工具！）
+- `{spec_dir}/init.sh` - 环境初始化脚本（使用写工具！）
 
-DO NOT just describe what these files should contain. You MUST actually call the Write tool
-with the file path and complete content to create them.
+不要仅描述这些文件应包含什么内容。你必须实际调用 Write 工具，
+提供文件路径和完整内容来创建它们。
 
-The project root is the parent of auto-claude/. Implement code in the project root, not in the spec directory.
+项目根目录是 auto-claude/ 的父目录。代码应在项目根目录实施，而非规格目录。
 
 ---
 
@@ -243,15 +243,15 @@ def get_coding_prompt(spec_dir: Path) -> str:
 
     prompt = prompt_file.read_text(encoding="utf-8")
 
-    spec_context = f"""## SPEC LOCATION
+    spec_context = f"""## 规格说明位置
 
-Your spec and progress files are located at:
-- Spec: `{spec_dir}/spec.md`
-- Implementation plan: `{spec_dir}/implementation_plan.json`
-- Progress notes: `{spec_dir}/build-progress.txt`
-- Recovery context: `{spec_dir}/memory/attempt_history.json`
+你的规格和进度文件位于：
+- 规格：`{spec_dir}/spec.md`
+- 实施计划：`{spec_dir}/implementation_plan.json`
+- 进度记录：`{spec_dir}/build-progress.txt`
+- 恢复上下文：`{spec_dir}/memory/attempt_history.json`
 
-The project root is the parent of auto-claude/. All code goes in the project root, not in the spec directory.
+项目根目录是 auto-claude/ 的父目录。所有代码写入项目根目录，而非规格目录。
 
 ---
 
@@ -267,13 +267,13 @@ The project root is the parent of auto-claude/. All code goes in the project roo
     if human_input_file.exists():
         human_input = human_input_file.read_text(encoding="utf-8").strip()
         if human_input:
-            spec_context += f"""## HUMAN INPUT (READ THIS FIRST!)
+            spec_context += f"""## 人工输入（首先阅读！）
 
-The human has left you instructions. READ AND FOLLOW THESE CAREFULLY:
+人类已为你留下指令。仔细阅读并遵循：
 
 {human_input}
 
-After addressing this input, you may delete or clear the HUMAN_INPUT.md file.
+处理此输入后，你可以删除或清空 HUMAN_INPUT.md 文件。
 
 ---
 
@@ -306,19 +306,19 @@ def _get_recovery_context(spec_dir: Path) -> str:
         # Check for stuck subtasks
         stuck_subtasks = history.get("stuck_subtasks", [])
         if stuck_subtasks:
-            context = """## ⚠️ RECOVERY ALERT - STUCK SUBTASKS DETECTED
+            context = """## ⚠️ 恢复警报 - 检测到卡住的子任务
 
-Some subtasks have been attempted multiple times without success. These subtasks need:
-- A COMPLETELY DIFFERENT approach
-- Possibly simpler implementation
-- Or escalation to human if infeasible
+部分子任务已多次尝试但未成功。这些子任务需要：
+- 完全不同的方法
+- 可能需要更简单的实现
+- 若不可行则升级给人工处理
 
-Stuck subtasks:
+卡住的子任务：
 """
             for stuck in stuck_subtasks:
                 context += f"- {stuck['subtask_id']}: {stuck['reason']} ({stuck['attempt_count']} attempts)\n"
 
-            context += "\nBefore working on any subtask, check memory/attempt_history.json for previous attempts!\n\n---\n\n"
+            context += "\n在处理任何子任务前，查看 memory/attempt_history.json 了解之前的尝试！\n\n---\n\n"
             return context
 
         # Check for subtasks with multiple attempts
@@ -329,14 +329,14 @@ Stuck subtasks:
                 subtasks_with_retries.append((subtask_id, len(attempts)))
 
         if subtasks_with_retries:
-            context = """## ⚠️ RECOVERY CONTEXT - RETRY AWARENESS
+            context = """## ⚠️ 恢复上下文 - 重试提醒
 
-Some subtasks have been attempted before. When working on these:
-1. READ memory/attempt_history.json for the specific subtask
-2. See what approaches were tried
-3. Use a DIFFERENT approach
+部分子任务之前已被尝试过。处理这些时：
+1. 阅读 memory/attempt_history.json 了解具体子任务
+2. 查看之前尝试过的方法
+3. 使用不同的方法
 
-Subtasks with previous attempts:
+有先前尝试的子任务：
 """
             for subtask_id, attempt_count in subtasks_with_retries:
                 context += f"- {subtask_id}: {attempt_count} attempts\n"
@@ -372,27 +372,27 @@ def get_followup_planner_prompt(spec_dir: Path) -> str:
     prompt = prompt_file.read_text(encoding="utf-8")
 
     # Inject spec directory information at the beginning
-    spec_context = f"""## SPEC LOCATION (FOLLOW-UP MODE)
+    spec_context = f"""## 规格说明位置（跟进模式）
 
-You are adding follow-up work to a **completed** spec.
+你正在为已完成的规格添加跟进工作。
 
-**Key files in this spec directory:**
-- Spec: `{spec_dir}/spec.md`
-- Follow-up request: `{spec_dir}/FOLLOWUP_REQUEST.md` (READ THIS FIRST!)
-- Implementation plan: `{spec_dir}/implementation_plan.json` (APPEND to this, don't replace)
-- Progress notes: `{spec_dir}/build-progress.txt`
-- Context: `{spec_dir}/context.json`
-- Memory: `{spec_dir}/memory/`
+**此规格目录中的关键文件：**
+- 规格：`{spec_dir}/spec.md`
+- 跟进请求：`{spec_dir}/FOLLOWUP_REQUEST.md`（首先阅读此文件！）
+- 实施计划：`{spec_dir}/implementation_plan.json`（追加到此文件，不要替换）
+- 进度记录：`{spec_dir}/build-progress.txt`
+- 上下文：`{spec_dir}/context.json`
+- 记忆：`{spec_dir}/memory/`
 
-**Important paths:**
-- Spec directory: `{spec_dir}`
-- Project root: Parent of auto-claude/ (where code should be implemented)
+**重要路径：**
+- 规格目录：`{spec_dir}`
+- 项目根目录：auto-claude/ 的父目录（代码应在此实施）
 
-**Your task:**
-1. Read `{spec_dir}/FOLLOWUP_REQUEST.md` to understand what to add
-2. Read `{spec_dir}/implementation_plan.json` to see existing phases/subtasks
-3. ADD new phase(s) with pending subtasks to the existing plan
-4. PRESERVE all existing subtasks and their statuses
+**你的任务：**
+1. 阅读 `{spec_dir}/FOLLOWUP_REQUEST.md` 了解要添加的内容
+2. 阅读 `{spec_dir}/implementation_plan.json` 查看现有的阶段/子任务
+3. 将新阶段和待处理的子任务添加到现有计划中
+4. 保留所有现有子任务及其状态
 
 ---
 
@@ -500,68 +500,68 @@ def get_qa_reviewer_prompt(spec_dir: Path, project_dir: Path) -> str:
             # Skip missing files gracefully
             pass
 
-    # Inject spec context at the beginning
-    spec_context = f"""## SPEC LOCATION
+    # 注入规格上下文到开头
+    spec_context = f"""## 规格说明位置
 
-Your spec and progress files are located at:
-- Spec: `{spec_dir}/spec.md`
-- Implementation plan: `{spec_dir}/implementation_plan.json`
-- Progress notes: `{spec_dir}/build-progress.txt`
-- QA report output: `{spec_dir}/qa_report.md`
-- Fix request output: `{spec_dir}/QA_FIX_REQUEST.md`
+你的规格和进度文件位于：
+- 规格：`{spec_dir}/spec.md`
+- 实施计划：`{spec_dir}/implementation_plan.json`
+- 进度记录：`{spec_dir}/build-progress.txt`
+- QA 报告输出：`{spec_dir}/qa_report.md`
+- 修复请求输出：`{spec_dir}/QA_FIX_REQUEST.md`
 
-The project root is: `{project_dir}`
+项目根目录是：`{project_dir}`
 
-## GIT BRANCH CONFIGURATION
+## Git 分支配置
 
-**Base branch for comparison:** `{base_branch}`
+**用于对比的基础分支：**`{base_branch}`
 
-When checking for unrelated changes, use three-dot diff syntax:
+检查无关变更时，使用三点差异语法：
 ```bash
 git diff {base_branch}...HEAD --name-status
 ```
 
-This shows only changes made in the spec branch since it diverged from `{base_branch}`.
+这仅显示规格分支从 `{base_branch}` 分离后所做的变更。
 
 ---
 
-## PROJECT CAPABILITIES DETECTED
+## 检测到的项目能力
 
 """
 
-    # Add capability summary as verification requirements table
+    # 添加能力摘要作为验证要求表格
     active_caps = [k for k, v in capabilities.items() if v]
     if active_caps:
-        spec_context += "Based on project analysis, the following verification requirements apply:\n\n"
-        spec_context += "| Capability | Detected | Verification Requirement |\n"
-        spec_context += "|-----------|----------|-------------------------|\n"
+        spec_context += "基于项目分析，以下验证要求适用：\n\n"
+        spec_context += "| 能力 | 已检测 | 验证要求 |\n"
+        spec_context += "|------|--------|----------|\n"
 
-        # NOTE: Keys must match those returned by detect_project_capabilities() in project_context.py.
-        # If new capabilities are added there, update this dict to avoid silent omission.
+        # 注意：键必须与 project_context.py 中 detect_project_capabilities() 返回的键匹配。
+        # 如果在那里添加了新能力，请更新此字典以避免静默遗漏。
         cap_requirements = {
             "is_electron": (
-                "Electron Desktop App",
-                "UI changes REQUIRE Electron MCP visual verification (screenshots)",
+                "Electron 桌面应用",
+                "UI 变更需要 Electron MCP 视觉验证（截图）",
             ),
             "is_web_frontend": (
-                "Web Frontend",
-                "UI changes REQUIRE browser-based visual verification (screenshots)",
+                "Web 前端",
+                "UI 变更需要浏览器视觉验证（截图）",
             ),
-            "is_tauri": ("Tauri Desktop App", "UI changes REQUIRE visual verification"),
+            "is_tauri": ("Tauri 桌面应用", "UI 变更需要视觉验证"),
             "is_expo": (
-                "Expo Mobile App",
-                "UI changes require device/simulator verification",
+                "Expo 移动应用",
+                "UI 变更需要设备/模拟器验证",
             ),
             "is_react_native": (
-                "React Native App",
-                "UI changes require device/simulator verification",
+                "React Native 应用",
+                "UI 变更需要设备/模拟器验证",
             ),
-            "is_nextjs": ("Next.js App", "Page changes require browser verification"),
-            "is_nuxt": ("Nuxt App", "Page changes require browser verification"),
-            "has_api": ("API Endpoints", "Endpoint changes require API testing"),
+            "is_nextjs": ("Next.js 应用", "页面变更需要浏览器验证"),
+            "is_nuxt": ("Nuxt 应用", "页面变更需要浏览器验证"),
+            "has_api": ("API 端点", "端点变更需要 API 测试"),
             "has_database": (
-                "Database",
-                "Schema changes require migration verification",
+                "数据库",
+                "架构变更需要迁移验证",
             ),
         }
 
@@ -589,10 +589,10 @@ This shows only changes made in the spec branch since it diverged from `{base_br
             svc_scripts = svc.get("scripts", {})
             dev_cmd = svc.get("dev_command", "")
             if svc_scripts or dev_cmd:
-                spec_context += f"**{svc_name} service commands:**\n"
+                spec_context += f"**{svc_name} 服务命令：**\n"
                 if dev_cmd:
-                    spec_context += f"- Dev server: `{dev_cmd}`\n"
-                # Surface debug/MCP scripts specifically
+                    spec_context += f"- 开发服务器：`{dev_cmd}`\n"
+                # 专门提取调试/MCP 脚本
                 debug_scripts = {
                     k: v
                     for k, v in svc_scripts.items()
@@ -604,10 +604,10 @@ This shows only changes made in the spec branch since it diverged from `{base_br
                         spec_context += f"- {script_name}: `{pkg_mgr} run {script_name}` ({script_cmd})\n"
                 spec_context += "\n"
 
-        spec_context += "Match changed files from the git diff against these capabilities to determine which verification phases are MANDATORY.\n\n"
+        spec_context += "将 git diff 中的变更文件与这些能力匹配，以确定哪些验证阶段是强制的。\n\n"
     else:
         spec_context += (
-            "No special project capabilities detected. Using standard validation.\n\n"
+            "未检测到特殊项目能力。使用标准验证。\n\n"
         )
 
     spec_context += "---\n\n"
@@ -618,18 +618,18 @@ This shows only changes made in the spec branch since it diverged from `{base_br
     )
 
     if mcp_sections and injection_marker in base_prompt:
-        # Replace marker with actual MCP tool sections
-        mcp_content = "\n\n---\n\n## PROJECT-SPECIFIC VALIDATION TOOLS\n\n"
-        mcp_content += "The following validation tools are available based on your project type:\n\n"
+        # 用实际 MCP 工具段替换标记
+        mcp_content = "\n\n---\n\n## 项目专属验证工具\n\n"
+        mcp_content += "以下验证工具基于你的项目类型可用：\n\n"
         mcp_content += "\n\n---\n\n".join(mcp_sections)
         mcp_content += "\n\n---\n"
 
-        # Replace the multi-line marker comment block
+        # 替换多行标记注释块
         marker_pattern = r"<!-- PROJECT-SPECIFIC VALIDATION TOOLS WILL BE INJECTED HERE -->.*?<!-- - API validation \(for projects with API endpoints\) -->"
         base_prompt = re.sub(marker_pattern, mcp_content, base_prompt, flags=re.DOTALL)
     elif mcp_sections:
-        # Fallback: append at the end if marker not found
-        base_prompt += "\n\n---\n\n## PROJECT-SPECIFIC VALIDATION TOOLS\n\n"
+        # 备用：若未找到标记则追加到末尾
+        base_prompt += "\n\n---\n\n## 项目专属验证工具\n\n"
         base_prompt += "\n\n---\n\n".join(mcp_sections)
 
     return spec_context + base_prompt
@@ -648,15 +648,15 @@ def get_qa_fixer_prompt(spec_dir: Path, project_dir: Path) -> str:
     """
     base_prompt = _load_prompt_file("qa_fixer.md")
 
-    spec_context = f"""## SPEC LOCATION
+    spec_context = f"""## 规格说明位置
 
-Your spec and progress files are located at:
-- Spec: `{spec_dir}/spec.md`
-- Implementation plan: `{spec_dir}/implementation_plan.json`
-- QA fix request: `{spec_dir}/QA_FIX_REQUEST.md` (READ THIS FIRST!)
-- QA report: `{spec_dir}/qa_report.md`
+你的规格和进度文件位于：
+- 规格：`{spec_dir}/spec.md`
+- 实施计划：`{spec_dir}/implementation_plan.json`
+- QA 修复请求：`{spec_dir}/QA_FIX_REQUEST.md`（首先阅读！）
+- QA 报告：`{spec_dir}/qa_report.md`
 
-The project root is: `{project_dir}`
+项目根目录是：`{project_dir}`
 
 ---
 

@@ -1,18 +1,17 @@
 """
-Parallel Orchestrator PR Reviewer
-==================================
+并行编排器 PR 审查器
+=====================
 
-PR reviewer using Claude Agent SDK subagents for parallel specialist analysis.
+使用 Claude Agent SDK 子代理进行并行专家分析的 PR 审查器。
 
-The orchestrator analyzes the PR and delegates to specialized agents (security,
-quality, logic, codebase-fit, ai-triage) which run in parallel. Results are
-synthesized into a final verdict.
+编排器分析 PR 并委托给专家代理（安全、质量、逻辑、代码库适配、AI 分类）并行运行。
+结果综合为最终裁决。
 
-Key Design:
-- AI decides which agents to invoke (NOT programmatic rules)
-- Subagents defined via SDK `agents={}` parameter
-- SDK handles parallel execution automatically
-- User-configured model from frontend settings (no hardcoding)
+核心设计：
+- AI 决定调用哪些代理（非程序化规则）
+- 子代理通过 SDK `agents={}` 参数定义
+- SDK 自动处理并行执行
+- 用户从前端设置配置模型（无硬编码）
 """
 
 from __future__ import annotations
@@ -108,32 +107,32 @@ class SpecialistConfig:
     description: str
 
 
-# Define specialist configurations
-# Each specialist runs as its own SDK session with its own system prompt and tools
+# 定义专家配置
+# 每个专家作为独立的 SDK 会话运行，拥有自己的系统提示和工具
 SPECIALIST_CONFIGS: list[SpecialistConfig] = [
     SpecialistConfig(
         name="security",
         prompt_file="pr_security_agent.md",
         tools=["Read", "Grep", "Glob"],
-        description="Security vulnerabilities, OWASP Top 10, auth issues, injection, XSS",
+        description="安全漏洞、OWASP Top 10、认证问题、注入攻击、XSS",
     ),
     SpecialistConfig(
         name="quality",
         prompt_file="pr_quality_agent.md",
         tools=["Read", "Grep", "Glob"],
-        description="Code quality, complexity, duplication, error handling, patterns",
+        description="代码质量、复杂度、重复、错误处理、模式",
     ),
     SpecialistConfig(
         name="logic",
         prompt_file="pr_logic_agent.md",
         tools=["Read", "Grep", "Glob"],
-        description="Logic correctness, edge cases, algorithms, race conditions",
+        description="逻辑正确性、边界情况、算法、竞态条件",
     ),
     SpecialistConfig(
         name="codebase-fit",
         prompt_file="pr_codebase_fit_agent.md",
         tools=["Read", "Grep", "Glob"],
-        description="Naming conventions, ecosystem fit, architectural alignment",
+        description="命名约定、生态系统适配、架构一致性",
     ),
 ]
 
@@ -222,17 +221,11 @@ class ParallelOrchestratorReviewer:
                 except ImportError:
                     from orchestrator import ProgressCallback
 
-            self.progress_callback(
-                ProgressCallback(
-                    phase=phase, progress=progress, message=message, **kwargs
-                )
-            )
+            self.progress_callback(ProgressCallback(phase=phase, progress=progress, message=message, **kwargs))
 
     def _load_prompt(self, filename: str) -> str:
-        """Load a prompt file from the prompts/github directory."""
-        prompt_file = (
-            Path(__file__).parent.parent.parent.parent / "prompts" / "github" / filename
-        )
+        """从 prompts/github 目录加载提示文件。"""
+        prompt_file = Path(__file__).parent.parent.parent.parent / "prompts" / "github" / filename
         if prompt_file.exists():
             return prompt_file.read_text(encoding="utf-8")
         logger.warning(f"Prompt file not found: {prompt_file}")
@@ -278,23 +271,21 @@ class ParallelOrchestratorReviewer:
                 f"(orphaned={stats['orphaned']}, expired={stats['expired']}, excess={stats['excess']})"
             )
 
-    def _define_specialist_agents(
-        self, project_root: Path | None = None
-    ) -> dict[str, AgentDefinition]:
+    def _define_specialist_agents(self, project_root: Path | None = None) -> dict[str, AgentDefinition]:
         """
-        Define specialist agents for the SDK.
+        为 SDK 定义专家代理。
 
-        Each agent has:
-        - description: When the orchestrator should invoke this agent
-        - prompt: System prompt for the agent (includes working directory)
-        - tools: Tools the agent can use (read-only for PR review)
-        - model: "inherit" = use same model as orchestrator (user's choice)
+        每个代理具有：
+        - description: 编排器应在何时调用此代理
+        - prompt: 代理的系统提示（包含工作目录）
+        - tools: 代理可使用的工具（PR 审查为只读）
+        - model: "inherit" = 使用与编排器相同的模型（用户选择）
 
         Args:
-            project_root: Working directory for the agents (worktree path).
-                         If None, falls back to self.project_dir.
+            project_root: 代理的工作目录（工作树路径）。
+                         若为 None，则回退到 self.project_dir。
 
-        Returns AgentDefinition dataclass instances as required by the SDK.
+        返回 SDK 所需的 AgentDefinition 数据类实例。
         """
         # Use provided project_root or fall back to default
         working_dir = project_root or self.project_dir
@@ -314,84 +305,71 @@ class ParallelOrchestratorReviewer:
         return {
             "security-reviewer": AgentDefinition(
                 description=(
-                    "Security specialist. Use for OWASP Top 10, authentication, "
-                    "injection, cryptographic issues, and sensitive data exposure. "
-                    "Invoke when PR touches auth, API endpoints, user input, database queries, "
-                    "or file operations. Use Read, Grep, and Glob tools to explore related files, "
-                    "callers, and tests as needed."
+                    "安全专家。用于 OWASP Top 10、认证、注入攻击、加密问题和敏感数据暴露。"
+                    "当 PR 涉及认证、API 端点、用户输入、数据库查询或文件操作时调用。"
+                    "使用 Read、Grep 和 Glob 工具探索相关文件、调用者和测试。"
                 ),
-                prompt=with_working_dir(
-                    security_prompt, "You are a security expert. Find vulnerabilities."
-                ),
+                prompt=with_working_dir(security_prompt, "你是安全专家。查找安全漏洞。"),
                 tools=["Read", "Grep", "Glob"],
                 model="inherit",
             ),
             "quality-reviewer": AgentDefinition(
                 description=(
-                    "Code quality expert. Use for complexity, duplication, error handling, "
-                    "maintainability, and pattern adherence. Invoke when PR has complex logic, "
-                    "large functions, or significant business logic changes. Use Grep to search "
-                    "for similar patterns across the codebase for consistency checks."
+                    "代码质量专家。用于复杂度、重复、错误处理、可维护性和模式遵循。"
+                    "当 PR 包含复杂逻辑、大函数或重要业务逻辑变更时调用。"
+                    "使用 Grep 在代码库中搜索相似模式以进行一致性检查。"
                 ),
                 prompt=with_working_dir(
                     quality_prompt,
-                    "You are a code quality expert. Find quality issues.",
+                    "你是代码质量专家。查找质量问题。",
                 ),
                 tools=["Read", "Grep", "Glob"],
                 model="inherit",
             ),
             "logic-reviewer": AgentDefinition(
                 description=(
-                    "Logic and correctness specialist. Use for algorithm verification, "
-                    "edge cases, state management, and race conditions. Invoke when PR has "
-                    "algorithmic changes, data transformations, concurrent operations, or bug fixes. "
-                    "Use Grep to find callers and dependents that may be affected by logic changes."
+                    "逻辑与正确性专家。用于算法验证、边界情况、状态管理和竞态条件。"
+                    "当 PR 包含算法变更、数据转换、并发操作或 bug 修复时调用。"
+                    "使用 Grep 查找可能受逻辑变更影响的调用者和依赖项。"
                 ),
-                prompt=with_working_dir(
-                    logic_prompt, "You are a logic expert. Find correctness issues."
-                ),
+                prompt=with_working_dir(logic_prompt, "你是逻辑专家。查找正确性问题。"),
                 tools=["Read", "Grep", "Glob"],
                 model="inherit",
             ),
             "codebase-fit-reviewer": AgentDefinition(
                 description=(
-                    "Codebase consistency expert. Use for naming conventions, ecosystem fit, "
-                    "architectural alignment, and avoiding reinvention. Invoke when PR introduces "
-                    "new patterns, large additions, or code that might duplicate existing functionality. "
-                    "Use Grep and Glob to explore existing patterns and conventions in the codebase."
+                    "代码库一致性专家。用于命名约定、生态系统适配、架构一致性和避免重复造轮。"
+                    "当 PR 引入新模式、大量新增或可能重复现有功能的代码时调用。"
+                    "使用 Grep 和 Glob 探索代码库中的现有模式和约定。"
                 ),
                 prompt=with_working_dir(
                     codebase_fit_prompt,
-                    "You are a codebase expert. Check for consistency.",
+                    "你是代码库专家。检查一致性。",
                 ),
                 tools=["Read", "Grep", "Glob"],
                 model="inherit",
             ),
             "ai-triage-reviewer": AgentDefinition(
                 description=(
-                    "AI comment validator. Use for triaging comments from CodeRabbit, "
-                    "Gemini Code Assist, Cursor, Greptile, and other AI reviewers. "
-                    "Invoke when PR has existing AI review comments that need validation."
+                    "AI 评论验证器。用于分类 CodeRabbit、Gemini Code Assist、Cursor、Greptile "
+                    "和其他 AI 审查工具的评论。当 PR 有需要验证的现有 AI 审查评论时调用。"
                 ),
                 prompt=with_working_dir(
                     ai_triage_prompt,
-                    "You are an AI triage expert. Validate AI comments.",
+                    "你是 AI 分类专家。验证 AI 评论。",
                 ),
                 tools=["Read", "Grep", "Glob"],
                 model="inherit",
             ),
             "finding-validator": AgentDefinition(
                 description=(
-                    "Finding validation specialist. Re-investigates findings to validate "
-                    "they are actually real issues, not false positives. "
-                    "Reads the ACTUAL CODE at the finding location with fresh eyes. "
-                    "CRITICAL: Invoke for ALL findings after specialist agents complete. "
-                    "Can confirm findings as valid OR dismiss them as false positives. "
-                    "Use Read, Grep, and Glob to check for mitigations the original agent missed."
+                    "发现验证专家。重新调查发现项以验证其是否为真实问题而非误报。"
+                    "以全新视角阅读发现位置的实际代码。"
+                    "关键：专家代理完成后，对所有发现项调用此代理。"
+                    "可将发现确认为有效或驳回为误报。"
+                    "使用 Read、Grep 和 Glob 检查原代理遗漏的缓解措施。"
                 ),
-                prompt=with_working_dir(
-                    validator_prompt, "You validate whether findings are real issues."
-                ),
+                prompt=with_working_dir(validator_prompt, "你验证发现项是否为真实问题。"),
                 tools=["Read", "Grep", "Glob"],
                 model="inherit",
             ),
@@ -410,38 +388,36 @@ class ParallelOrchestratorReviewer:
         context: PRContext,
         project_root: Path,
     ) -> str:
-        """Build the full prompt for a specialist agent.
+        """为专家代理构建完整提示。
 
         Args:
-            config: Specialist configuration
-            context: PR context with files and patches
-            project_root: Working directory for the agent
+            config: 专家配置
+            context: 包含文件和补丁的 PR 上下文
+            project_root: 代理的工作目录
 
         Returns:
-            Full system prompt with context injected
+            注入上下文的完整系统提示
         """
-        # Load base prompt from file
+        # 从文件加载基础提示
         base_prompt = self._load_prompt(config.prompt_file)
         if not base_prompt:
-            base_prompt = f"You are a {config.name} specialist for PR review."
+            base_prompt = f"你是 {config.name} 专家，负责 PR 审查。"
 
-        # Inject working directory using the existing helper
+        # 使用现有辅助函数注入工作目录
         with_working_dir = create_working_dir_injector(project_root)
         prompt_with_cwd = with_working_dir(
             base_prompt,
-            f"You are a {config.name} specialist. Find {config.description}.",
+            f"你是 {config.name} 专家。查找 {config.description}。",
         )
 
-        # Build file list
+        # 构建文件列表
         files_list = []
         for file in context.changed_files:
-            files_list.append(
-                f"- `{file.path}` (+{file.additions}/-{file.deletions}) - {file.status}"
-            )
+            files_list.append(f"- `{file.path}` (+{file.additions}/-{file.deletions}) - {file.status}")
 
-        # Build diff content (limited to avoid context overflow)
+        # 构建差异内容（限制以避免上下文溢出）
         patches = []
-        MAX_DIFF_CHARS = 150_000  # Smaller limit per specialist
+        MAX_DIFF_CHARS = 150_000  # 每个专家的较小限制
 
         for file in context.changed_files:
             if file.patch:
@@ -451,26 +427,26 @@ class ParallelOrchestratorReviewer:
         if len(diff_content) > MAX_DIFF_CHARS:
             diff_content = diff_content[:MAX_DIFF_CHARS] + "\n\n... (diff truncated)"
 
-        # Compose full prompt with PR context
+        # 组合带有 PR 上下文的完整提示
         pr_context = f"""
-## PR Context
+## PR 上下文
 
-**PR #{context.pr_number}**: {context.title}
+**PR #{context.pr_number}**：{context.title}
 
-**Description:**
-{context.description or "(No description provided)"}
+**描述：**
+{context.description or "（无描述）"}
 
-### Changed Files ({len(context.changed_files)} files, +{context.total_additions}/-{context.total_deletions})
+### 变更文件（{len(context.changed_files)} 个文件，+{context.total_additions}/-{context.total_deletions}）
 {chr(10).join(files_list)}
 
-### Diff
+### 差异
 {diff_content}
 
-## Your Task
+## 你的任务
 
-Analyze this PR for {config.description}.
-Use the Read, Grep, and Glob tools to explore the codebase as needed.
-Report findings with specific file paths, line numbers, and code evidence.
+分析此 PR 的{config.description}。
+使用 Read、Grep 和 Glob 工具按需探索代码库。
+报告发现时包含具体文件路径、行号和代码证据。
 """
 
         return prompt_with_cwd + pr_context
@@ -483,17 +459,17 @@ Report findings with specific file paths, line numbers, and code evidence.
         model: str,
         thinking_budget: int | None,
     ) -> tuple[str, list[PRReviewFinding]]:
-        """Run a single specialist as its own SDK session.
+        """作为独立 SDK 会话运行单个专家。
 
         Args:
-            config: Specialist configuration
-            context: PR context
-            project_root: Working directory
-            model: Model to use
-            thinking_budget: Max thinking tokens
+            config: 专家配置
+            context: PR 上下文
+            project_root: 工作目录
+            model: 要使用的模型
+            thinking_budget: 最大思考令牌数
 
         Returns:
-            Tuple of (specialist_name, findings)
+            元组（专家名称，发现项列表）
         """
         safe_print(
             f"[Specialist:{config.name}] Starting analysis...",
@@ -510,9 +486,7 @@ Report findings with specific file paths, line numbers, and code evidence.
             # system prompt handles differentiation.
             # Get betas from model shorthand (before resolution to full ID)
             betas = get_model_betas(self.config.model or "sonnet")
-            thinking_kwargs = get_thinking_kwargs_for_model(
-                model, self.config.thinking_level or "medium"
-            )
+            thinking_kwargs = get_thinking_kwargs_for_model(model, self.config.thinking_level or "medium")
             client = create_client(
                 project_dir=project_root,
                 spec_dir=self.github_dir,
@@ -541,9 +515,7 @@ Report findings with specific file paths, line numbers, and code evidence.
 
                 error = stream_result.get("error")
                 if error:
-                    logger.error(
-                        f"[Specialist:{config.name}] SDK stream failed: {error}"
-                    )
+                    logger.error(f"[Specialist:{config.name}] SDK stream failed: {error}")
                     safe_print(
                         f"[Specialist:{config.name}] Analysis failed: {error}",
                         flush=True,
@@ -580,15 +552,15 @@ Report findings with specific file paths, line numbers, and code evidence.
         structured_output: dict[str, Any] | None,
         result_text: str,
     ) -> list[PRReviewFinding]:
-        """Parse findings from specialist output.
+        """从专家输出解析发现项。
 
         Args:
-            specialist_name: Name of the specialist
-            structured_output: Structured JSON output if available
-            result_text: Raw text output as fallback
+            specialist_name: 专家名称
+            structured_output: 结构化 JSON 输出（如可用）
+            result_text: 原始文本输出作为后备
 
         Returns:
-            List of PRReviewFinding objects
+            PRReviewFinding 对象列表
         """
         findings = []
 
@@ -625,18 +597,12 @@ Report findings with specific file paths, line numbers, and code evidence.
                     )
                     findings.append(finding)
 
-                logger.info(
-                    f"[Specialist:{specialist_name}] Parsed {len(findings)} findings from structured output"
-                )
+                logger.info(f"[Specialist:{specialist_name}] Parsed {len(findings)} findings from structured output")
 
             except Exception as e:
-                logger.error(
-                    f"[Specialist:{specialist_name}] Failed to parse structured output: {e}"
-                )
+                logger.error(f"[Specialist:{specialist_name}] Failed to parse structured output: {e}")
                 # Attempt to extract findings from raw dict before falling to text parsing
-                findings = self._extract_specialist_partial_data(
-                    specialist_name, structured_output
-                )
+                findings = self._extract_specialist_partial_data(specialist_name, structured_output)
                 if findings:
                     logger.info(
                         f"[Specialist:{specialist_name}] Recovered {len(findings)} findings from partial extraction"
@@ -701,9 +667,7 @@ Report findings with specific file paths, line numbers, and code evidence.
                 )
                 findings.append(finding)
             except Exception as e:
-                logger.debug(
-                    f"[Specialist:{specialist_name}] Skipping malformed finding: {e}"
-                )
+                logger.debug(f"[Specialist:{specialist_name}] Skipping malformed finding: {e}")
 
         return findings
 
@@ -714,16 +678,16 @@ Report findings with specific file paths, line numbers, and code evidence.
         model: str,
         thinking_budget: int | None,
     ) -> tuple[list[PRReviewFinding], list[str]]:
-        """Run all specialists in parallel and collect findings.
+        """并行运行所有专家并收集发现项。
 
         Args:
-            context: PR context
-            project_root: Working directory
-            model: Model to use
-            thinking_budget: Max thinking tokens
+            context: PR 上下文
+            project_root: 工作目录
+            model: 要使用的模型
+            thinking_budget: 最大思考令牌数
 
         Returns:
-            Tuple of (all_findings, agents_invoked)
+            元组（所有发现项，已调用代理列表）
         """
         safe_print(
             f"[ParallelOrchestrator] Launching {len(SPECIALIST_CONFIGS)} specialists in parallel...",
@@ -759,28 +723,25 @@ Report findings with specific file paths, line numbers, and code evidence.
             all_findings.extend(findings)
 
         safe_print(
-            f"[ParallelOrchestrator] All specialists complete. "
-            f"Total findings: {len(all_findings)}",
+            f"[ParallelOrchestrator] All specialists complete. " f"Total findings: {len(all_findings)}",
             flush=True,
         )
 
         return (all_findings, agents_invoked)
 
     def _build_orchestrator_prompt(self, context: PRContext) -> str:
-        """Build full prompt for orchestrator with PR context."""
-        # Load orchestrator prompt
+        """构建带有 PR 上下文的编排器完整提示。"""
+        # 加载编排器提示
         base_prompt = self._load_prompt("pr_parallel_orchestrator.md")
         if not base_prompt:
-            base_prompt = "You are a PR reviewer. Analyze and delegate to specialists."
+            base_prompt = "你是 PR 审查员。分析并委托给专家。"
 
         # Build file list
         files_list = []
         for file in context.changed_files:
-            files_list.append(
-                f"- `{file.path}` (+{file.additions}/-{file.deletions}) - {file.status}"
-            )
+            files_list.append(f"- `{file.path}` (+{file.additions}/-{file.deletions}) - {file.status}")
 
-        # Build composite diff
+        # 构建组合差异
         patches = []
         MAX_DIFF_CHARS = 200_000
 
@@ -793,24 +754,24 @@ Report findings with specific file paths, line numbers, and code evidence.
         if len(diff_content) > MAX_DIFF_CHARS:
             diff_content = diff_content[:MAX_DIFF_CHARS] + "\n\n... (diff truncated)"
 
-        # Build AI comments context if present (with timestamps for timeline awareness)
+        # 构建 AI 评论上下文（如果存在，带时间戳以了解时间线）
         ai_comments_section = ""
         if context.ai_bot_comments:
             ai_comments_list = []
             for comment in context.ai_bot_comments[:20]:
                 ai_comments_list.append(
-                    f"- **{comment.tool_name}** ({comment.created_at}) on {comment.file or 'general'}: "
+                    f"- **{comment.tool_name}** ({comment.created_at}) 在 {comment.file or '通用'}："
                     f"{comment.body[:200]}..."
                 )
             ai_comments_section = f"""
-### AI Review Comments (need triage)
-Found {len(context.ai_bot_comments)} comments from AI tools.
-**IMPORTANT: Check timestamps! If a later commit fixed an AI-flagged issue, use ADDRESSED verdict (not FALSE_POSITIVE).**
+### AI 审查评论（需分类）
+发现来自 AI 工具的 {len(context.ai_bot_comments)} 条评论。
+**重要：检查时间戳！如果后续提交已修复 AI 标记的问题，使用 ADDRESSED 裁决（而非 FALSE_POSITIVE）。**
 
 {chr(10).join(ai_comments_list)}
 """
 
-        # Build commits timeline section (important for AI triage)
+        # 构建提交时间线部分（对 AI 分类很重要）
         commits_section = ""
         if context.commits:
             commits_list = []
@@ -818,9 +779,9 @@ Found {len(context.ai_bot_comments)} comments from AI tools.
                 sha = commit.get("oid", "")[:8]
                 message = commit.get("messageHeadline", "")
                 committed_at = commit.get("committedDate", "")
-                commits_list.append(f"- `{sha}` ({committed_at}): {message}")
+                commits_list.append(f"- `{sha}` ({committed_at})：{message}")
             commits_section = f"""
-### Commit Timeline
+### 提交时间线
 {chr(10).join(commits_list)}
 """
 
@@ -832,53 +793,49 @@ Found {len(context.ai_bot_comments)} comments from AI tools.
         pr_context = f"""
 ---
 
-## PR Context for Review
+## PR 审查上下文
 
-**PR Number:** {context.pr_number}
-**Title:** {context.title}
-**Author:** {context.author}
-**Base:** {context.base_branch} ← **Head:** {context.head_branch}
-**Files Changed:** {len(context.changed_files)} files
-**Total Changes:** +{context.total_additions}/-{context.total_deletions} lines
+**PR 编号：** {context.pr_number}
+**标题：** {context.title}
+**作者：** {context.author}
+**基础分支：** {context.base_branch} ← **头分支：** {context.head_branch}
+**变更文件：** {len(context.changed_files)} 个文件
+**总变更：** +{context.total_additions}/-{context.total_deletions} 行
 
-### Description
+### 描述
 {context.description}
 
-### All Changed Files
+### 所有变更文件
 {chr(10).join(files_list)}
 {related_files_section}{import_graph_section}{commits_section}{ai_comments_section}
-### Code Changes
+### 代码变更
 ```diff
 {diff_content}
 ```
 
 ---
 
-Now analyze this PR and delegate to the appropriate specialist agents.
-Remember: YOU decide which agents to invoke based on YOUR analysis.
-The SDK will run invoked agents in parallel automatically.
+现在分析此 PR 并委托给适当的专家代理。
+记住：你根据你的分析决定调用哪些代理。
+SDK 将自动并行运行已调用的代理。
 """
 
         return base_prompt + pr_context
 
-    def _create_sdk_client(
-        self, project_root: Path, model: str, thinking_budget: int | None
-    ):
-        """Create SDK client with subagents and configuration.
+    def _create_sdk_client(self, project_root: Path, model: str, thinking_budget: int | None):
+        """创建带有子代理和配置的 SDK 客户端。
 
         Args:
-            project_root: Root directory of the project
-            model: Model to use for orchestrator
-            thinking_budget: Max thinking tokens budget
+            project_root: 项目根目录
+            model: 编排器要使用的模型
+            thinking_budget: 最大思考令牌预算
 
         Returns:
-            Configured SDK client instance
+            已配置的 SDK 客户端实例
         """
         # Get betas from model shorthand (before resolution to full ID)
         betas = get_model_betas(self.config.model or "sonnet")
-        thinking_kwargs = get_thinking_kwargs_for_model(
-            model, self.config.thinking_level or "medium"
-        )
+        thinking_kwargs = get_thinking_kwargs_for_model(model, self.config.thinking_level or "medium")
         return create_client(
             project_dir=project_root,
             spec_dir=self.github_dir,
@@ -909,9 +866,7 @@ The SDK will run invoked agents in parallel automatically.
         agents_from_structured: list[str] = []
 
         if structured_output:
-            findings, agents_from_structured = self._parse_structured_output(
-                structured_output
-            )
+            findings, agents_from_structured = self._parse_structured_output(structured_output)
             if findings is None and result_text:
                 findings = self._parse_text_output(result_text)
             elif findings is None:
@@ -1048,9 +1003,7 @@ The SDK will run invoked agents in parallel automatically.
         Returns:
             PRReviewResult with findings and verdict
         """
-        logger.info(
-            f"[ParallelOrchestrator] Starting review for PR #{context.pr_number}"
-        )
+        logger.info(f"[ParallelOrchestrator] Starting review for PR #{context.pr_number}")
 
         # Clean up any stale worktrees from previous runs
         self._cleanup_stale_pr_worktrees()
@@ -1086,22 +1039,17 @@ The SDK will run invoked agents in parallel automatically.
             # This catches invalid refs early before subprocess calls
             if head_sha and not _validate_git_ref(head_sha):
                 logger.warning(
-                    f"[ParallelOrchestrator] Invalid git ref '{head_sha}', "
-                    "using current checkout for safety"
+                    f"[ParallelOrchestrator] Invalid git ref '{head_sha}', " "using current checkout for safety"
                 )
                 head_sha = None
 
             if not head_sha:
                 if DEBUG_MODE:
                     safe_print("[PRReview] DEBUG: No head_sha - using fallback")
-                logger.warning(
-                    "[ParallelOrchestrator] No head_sha available, using current checkout"
-                )
+                logger.warning("[ParallelOrchestrator] No head_sha available, using current checkout")
                 # Fallback to original behavior if no SHA available
                 project_root = (
-                    self.project_dir.parent.parent
-                    if self.project_dir.name == "backend"
-                    else self.project_dir
+                    self.project_dir.parent.parent if self.project_dir.name == "backend" else self.project_dir
                 )
             else:
                 if DEBUG_MODE:
@@ -1110,9 +1058,7 @@ The SDK will run invoked agents in parallel automatically.
                         flush=True,
                     )
                 try:
-                    worktree_path = self._create_pr_worktree(
-                        head_sha, context.pr_number
-                    )
+                    worktree_path = self._create_pr_worktree(head_sha, context.pr_number)
                     project_root = worktree_path
                     # Count files in worktree to give user visibility (with limit to avoid slowdown)
                     MAX_FILE_COUNT = 10000
@@ -1125,11 +1071,7 @@ The SDK will run invoked agents in parallel automatically.
                                     break
                     except (OSError, PermissionError):
                         file_count = 0
-                    file_count_str = (
-                        f"{file_count:,}+"
-                        if file_count >= MAX_FILE_COUNT
-                        else f"{file_count:,}"
-                    )
+                    file_count_str = f"{file_count:,}+" if file_count >= MAX_FILE_COUNT else f"{file_count:,}"
                     # Always log worktree creation with file count (not gated by DEBUG_MODE)
                     safe_print(
                         f"[PRReview] Created temporary worktree: {worktree_path.name} ({file_count_str} files)",
@@ -1145,15 +1087,10 @@ The SDK will run invoked agents in parallel automatically.
                             f"[PRReview] DEBUG: Worktree creation FAILED: {e}",
                             flush=True,
                         )
-                    logger.warning(
-                        f"[ParallelOrchestrator] Worktree creation failed, "
-                        f"using current checkout: {e}"
-                    )
+                    logger.warning(f"[ParallelOrchestrator] Worktree creation failed, " f"using current checkout: {e}")
                     # Fallback to original behavior if worktree creation fails
                     project_root = (
-                        self.project_dir.parent.parent
-                        if self.project_dir.name == "backend"
-                        else self.project_dir
+                        self.project_dir.parent.parent if self.project_dir.name == "backend" else self.project_dir
                     )
 
             # Removed: Related files rescanning
@@ -1223,9 +1160,7 @@ The SDK will run invoked agents in parallel automatically.
             unique_findings = self._deduplicate_findings(findings)
 
             # Cross-validate findings: boost confidence when multiple agents agree
-            cross_validated_findings, agent_agreement = self._cross_validate_findings(
-                unique_findings
-            )
+            cross_validated_findings, agent_agreement = self._cross_validate_findings(unique_findings)
 
             # Log cross-validation results
             logger.info(
@@ -1234,9 +1169,7 @@ The SDK will run invoked agents in parallel automatically.
             )
 
             # Log full agreement details at debug level for monitoring
-            logger.debug(
-                f"[PRReview] AgentAgreement: {agent_agreement.model_dump_json()}"
-            )
+            logger.debug(f"[PRReview] AgentAgreement: {agent_agreement.model_dump_json()}")
 
             # Stage 1: Line number verification (cheap pre-filter)
             # Catches hallucinated line numbers without AI cost
@@ -1246,16 +1179,13 @@ The SDK will run invoked agents in parallel automatically.
             )
 
             logger.info(
-                f"[PRReview] Line verification: {len(line_rejected)} rejected, "
-                f"{len(verified_findings)} passed"
+                f"[PRReview] Line verification: {len(line_rejected)} rejected, " f"{len(verified_findings)} passed"
             )
 
             # Stage 2: AI validation (if findings remain)
             # Finding-validator re-reads code with fresh eyes
             if verified_findings:
-                validated_by_ai = await self._validate_findings(
-                    verified_findings, context, project_root
-                )
+                validated_by_ai = await self._validate_findings(verified_findings, context, project_root)
             else:
                 validated_by_ai = []
 
@@ -1272,22 +1202,15 @@ The SDK will run invoked agents in parallel automatically.
 
             for finding in validated_by_ai:
                 # Check scope (evidence now enforced by schema)
-                scope_valid, scope_reason = _is_finding_in_scope(
-                    finding, changed_file_paths
-                )
+                scope_valid, scope_reason = _is_finding_in_scope(finding, changed_file_paths)
                 if not scope_valid:
-                    logger.info(
-                        f"[PRReview] Filtered finding {finding.id}: {scope_reason}"
-                    )
+                    logger.info(f"[PRReview] Filtered finding {finding.id}: {scope_reason}")
                     filtered_findings.append((finding, scope_reason))
                     continue
 
                 validated_findings.append(finding)
 
-            logger.info(
-                f"[PRReview] Findings: {len(validated_findings)} valid, "
-                f"{len(filtered_findings)} filtered"
-            )
+            logger.info(f"[PRReview] Findings: {len(validated_findings)} valid, " f"{len(filtered_findings)} filtered")
 
             # Separate active findings (drive verdict) from dismissed (shown in UI only)
             active_findings = []
@@ -1304,8 +1227,7 @@ The SDK will run invoked agents in parallel automatically.
                 flush=True,
             )
             logger.info(
-                f"[PRReview] Final findings: {len(active_findings)} active, "
-                f"{len(dismissed_findings)} disputed"
+                f"[PRReview] Final findings: {len(active_findings)} active, " f"{len(dismissed_findings)} disputed"
             )
 
             # All findings (active + dismissed) go in the result for UI display
@@ -1370,9 +1292,7 @@ The SDK will run invoked agents in parallel automatically.
                     blob_sha = file.get("sha", "")
                     if filename and blob_sha:
                         file_blobs[filename] = blob_sha
-                logger.info(
-                    f"Captured {len(file_blobs)} file blob SHAs for follow-up tracking"
-                )
+                logger.info(f"Captured {len(file_blobs)} file blob SHAs for follow-up tracking")
             except Exception as e:
                 logger.warning(f"Could not capture file blobs: {e}")
 
@@ -1444,9 +1364,7 @@ The SDK will run invoked agents in parallel automatically.
             self._log_findings_summary(findings)
 
         except Exception as e:
-            logger.error(
-                f"[ParallelOrchestrator] Structured output parsing failed: {e}"
-            )
+            logger.error(f"[ParallelOrchestrator] Structured output parsing failed: {e}")
             return None, agents_from_output
 
         return findings, agents_from_output
@@ -1555,9 +1473,7 @@ The SDK will run invoked agents in parallel automatically.
             return value / 100.0
         return float(value)
 
-    def _deduplicate_findings(
-        self, findings: list[PRReviewFinding]
-    ) -> list[PRReviewFinding]:
+    def _deduplicate_findings(self, findings: list[PRReviewFinding]) -> list[PRReviewFinding]:
         """Remove duplicate findings."""
         seen = set()
         unique = []
@@ -1570,9 +1486,7 @@ The SDK will run invoked agents in parallel automatically.
 
         return unique
 
-    def _cross_validate_findings(
-        self, findings: list[PRReviewFinding]
-    ) -> tuple[list[PRReviewFinding], AgentAgreement]:
+    def _cross_validate_findings(self, findings: list[PRReviewFinding]) -> tuple[list[PRReviewFinding], AgentAgreement]:
         """
         Cross-validate findings to boost confidence when multiple agents agree.
 
@@ -1626,9 +1540,7 @@ The SDK will run invoked agents in parallel automatically.
                 for f in group:
                     if f.evidence and f.evidence.strip():
                         all_evidence.append(f.evidence.strip())
-                combined_evidence = (
-                    "\n---\n".join(all_evidence) if all_evidence else None
-                )
+                combined_evidence = "\n---\n".join(all_evidence) if all_evidence else None
 
                 # Combine descriptions
                 all_descriptions: list[str] = [primary.description]
@@ -1639,9 +1551,7 @@ The SDK will run invoked agents in parallel automatically.
 
                 # Boost confidence (capped at MAX_CONFIDENCE)
                 base_confidence = primary.confidence or 0.5
-                boosted_confidence = min(
-                    base_confidence + CONFIDENCE_BOOST, MAX_CONFIDENCE
-                )
+                boosted_confidence = min(base_confidence + CONFIDENCE_BOOST, MAX_CONFIDENCE)
 
                 # Update the primary finding with merged data
                 primary.confidence = boosted_confidence
@@ -1707,9 +1617,7 @@ The SDK will run invoked agents in parallel automatically.
             # Check file exists
             if not file_path.exists():
                 rejected.append((finding, f"File does not exist: {finding.file}"))
-                logger.info(
-                    f"[PRReview] Rejected {finding.id}: File does not exist: {finding.file}"
-                )
+                logger.info(f"[PRReview] Rejected {finding.id}: File does not exist: {finding.file}")
                 continue
 
             # Get line count (cached)
@@ -1718,9 +1626,7 @@ The SDK will run invoked agents in parallel automatically.
                     content = file_path.read_text(encoding="utf-8", errors="replace")
                     line_counts[finding.file] = len(content.splitlines())
                 except Exception as e:
-                    logger.warning(
-                        f"[PRReview] Could not read file {finding.file}: {e}"
-                    )
+                    logger.warning(f"[PRReview] Could not read file {finding.file}: {e}")
                     # Allow finding on read error (conservative - don't block on read issues)
                     line_counts[finding.file] = float("inf")
 
@@ -1728,9 +1634,7 @@ The SDK will run invoked agents in parallel automatically.
 
             # Check line number is valid
             if finding.line > max_line:
-                reason = (
-                    f"Line {finding.line} exceeds file length ({int(max_line)} lines)"
-                )
+                reason = f"Line {finding.line} exceeds file length ({int(max_line)} lines)"
                 rejected.append((finding, reason))
                 logger.info(f"[PRReview] Rejected {finding.id}: {reason}")
                 continue
@@ -1738,10 +1642,7 @@ The SDK will run invoked agents in parallel automatically.
             valid.append(finding)
 
         # Log summary
-        logger.info(
-            f"[PRReview] Line verification: {len(rejected)} findings rejected, "
-            f"{len(valid)} passed"
-        )
+        logger.info(f"[PRReview] Line verification: {len(rejected)} findings rejected, " f"{len(valid)} passed")
 
         return valid, rejected
 
@@ -1792,21 +1693,21 @@ The SDK will run invoked agents in parallel automatically.
 
         changed_files_str = ", ".join(cf.path for cf in context.changed_files)
         prompt = f"""
-## Findings to Validate
+## 待验证的发现项
 
-The following findings were reported by specialist agents. Your job is to validate each one.
+以下发现项由专家代理报告。你的工作是验证每一项。
 
-**Changed files in this PR:** {changed_files_str}
+**此 PR 的变更文件：** {changed_files_str}
 
-**Findings:**
+**发现项：**
 ```json
 {json.dumps(findings_json, indent=2)}
 ```
 
-For EACH finding above:
-1. Read the actual code at the file/line location
-2. Determine if the issue actually exists
-3. Return validation status with code evidence
+对于上述每个发现项：
+1. 阅读文件/行位置的实际代码
+2. 确定问题是否真实存在
+3. 返回带有代码证据的验证状态
 """
 
         # Resolve model for validator
@@ -1817,12 +1718,8 @@ For EACH finding above:
         last_error = None
         for attempt in range(MAX_VALIDATION_RETRIES + 1):
             if attempt > 0:
-                logger.info(
-                    f"[PRReview] Validation retry {attempt}/{MAX_VALIDATION_RETRIES}"
-                )
-                safe_print(
-                    f"[FindingValidator] Retry attempt {attempt}/{MAX_VALIDATION_RETRIES}"
-                )
+                logger.info(f"[PRReview] Validation retry {attempt}/{MAX_VALIDATION_RETRIES}")
+                safe_print(f"[FindingValidator] Retry attempt {attempt}/{MAX_VALIDATION_RETRIES}")
 
             # Create validator client (inherits worktree filesystem access)
             try:
@@ -1873,9 +1770,7 @@ For EACH finding above:
                         )
 
                         if is_retryable and attempt < MAX_VALIDATION_RETRIES:
-                            logger.warning(
-                                f"[PRReview] Retryable validation error: {error}"
-                            )
+                            logger.warning(f"[PRReview] Retryable validation error: {error}")
                             last_error = Exception(error)
                             continue  # Retry
 
@@ -1892,11 +1787,7 @@ For EACH finding above:
             except Exception as e:
                 # Part of retry loop structure - handles retryable errors
                 error_str = str(e).lower()
-                is_retryable = (
-                    "400" in error_str
-                    or "concurrency" in error_str
-                    or "rate" in error_str
-                )
+                is_retryable = "400" in error_str or "concurrency" in error_str or "rate" in error_str
 
                 if is_retryable and attempt < MAX_VALIDATION_RETRIES:
                     logger.warning(f"[PRReview] Retryable stream error: {e}")
@@ -1909,19 +1800,14 @@ For EACH finding above:
         else:
             # All retries exhausted
             logger.error(
-                f"[PRReview] Validation failed after {MAX_VALIDATION_RETRIES} retries. "
-                f"Last error: {last_error}"
+                f"[PRReview] Validation failed after {MAX_VALIDATION_RETRIES} retries. " f"Last error: {last_error}"
             )
-            safe_print(
-                f"[FindingValidator] ERROR: Validation failed after {MAX_VALIDATION_RETRIES} retries"
-            )
+            safe_print(f"[FindingValidator] ERROR: Validation failed after {MAX_VALIDATION_RETRIES} retries")
             # Fail-safe: return original findings
             return findings
 
         if not structured_output:
-            logger.warning(
-                "[PRReview] No structured validation output, keeping original findings"
-            )
+            logger.warning("[PRReview] No structured validation output, keeping original findings")
             return findings
 
         # Parse validation results
@@ -1983,10 +1869,7 @@ For EACH finding above:
                         f"{validation.explanation} (file={finding.file}:{finding.line})",
                         flush=True,
                     )
-                    logger.info(
-                        f"[PRReview] Disputed {finding.id}: "
-                        f"{validation.explanation[:200]}"
-                    )
+                    logger.info(f"[PRReview] Disputed {finding.id}: " f"{validation.explanation[:200]}")
 
             elif validation.validation_status == "needs_human_review":
                 # Keep but flag
@@ -2040,15 +1923,11 @@ For EACH finding above:
         if ci_failing > 0:
             blockers.append(f"CI Failing: {', '.join(failed_checks)}")
         elif ci_awaiting > 0:
-            blockers.append(
-                f"CI Awaiting Approval: {ci_awaiting} workflow(s) need maintainer approval"
-            )
+            blockers.append(f"CI Awaiting Approval: {ci_awaiting} workflow(s) need maintainer approval")
 
         # CRITICAL: Merge conflicts block merging - check first
         if has_merge_conflicts:
-            blockers.append(
-                "Merge Conflicts: PR has conflicts with base branch that must be resolved"
-            )
+            blockers.append("Merge Conflicts: PR has conflicts with base branch that must be resolved")
         # Branch behind base is a warning, not a hard blocker
         elif is_branch_behind:
             blockers.append(BRANCH_BEHIND_BLOCKER_MSG)
@@ -2069,9 +1948,7 @@ For EACH finding above:
             if critical:
                 reasoning += f" Also {len(critical)} critical code issue(s)."
             elif high or medium:
-                reasoning += (
-                    f" Also {len(high) + len(medium)} code issue(s) to address."
-                )
+                reasoning += f" Also {len(high) + len(medium)} code issue(s) to address."
         elif ci_awaiting > 0:
             # Awaiting approval blocks
             verdict = MergeVerdict.BLOCKED
@@ -2079,8 +1956,7 @@ For EACH finding above:
         elif has_merge_conflicts:
             verdict = MergeVerdict.BLOCKED
             reasoning = (
-                f"BLOCKED: PR has merge conflicts with base branch. "
-                f"Resolve conflicts before merge. {ci_summary}"
+                f"BLOCKED: PR has merge conflicts with base branch. " f"Resolve conflicts before merge. {ci_summary}"
             )
         elif critical:
             verdict = MergeVerdict.BLOCKED
@@ -2098,10 +1974,7 @@ For EACH finding above:
             verdict = MergeVerdict.NEEDS_REVISION
             if high or medium:
                 total = len(high) + len(medium)
-                reasoning = (
-                    f"NEEDS_REVISION: {BRANCH_BEHIND_REASONING} "
-                    f"{total} code issue(s). {ci_summary}"
-                )
+                reasoning = f"NEEDS_REVISION: {BRANCH_BEHIND_REASONING} " f"{total} code issue(s). {ci_summary}"
             else:
                 reasoning = f"NEEDS_REVISION: {BRANCH_BEHIND_REASONING} {ci_summary}"
             if low:
@@ -2129,7 +2002,7 @@ For EACH finding above:
         findings: list[PRReviewFinding],
         agents_invoked: list[str],
     ) -> str:
-        """Generate PR review summary with per-finding evidence details."""
+        """生成带有每个发现项证据详情的 PR 审查摘要。"""
         verdict_emoji = {
             MergeVerdict.READY_TO_MERGE: "✅",
             MergeVerdict.MERGE_WITH_CHANGES: "🟡",
@@ -2138,24 +2011,24 @@ For EACH finding above:
         }
 
         lines = [
-            f"### Merge Verdict: {verdict_emoji.get(verdict, '⚪')} {verdict.value.upper().replace('_', ' ')}",
+            f"### 合并裁决：{verdict_emoji.get(verdict, '⚪')} {verdict.value.upper().replace('_', ' ')}",
             verdict_reasoning,
             "",
         ]
 
-        # Agents used
+        # 已使用的代理
         if agents_invoked:
-            lines.append(f"**Specialist Agents Invoked:** {', '.join(agents_invoked)}")
+            lines.append(f"**已调用的专家代理：** {', '.join(agents_invoked)}")
             lines.append("")
 
-        # Blockers
+        # 阻塞项
         if blockers:
-            lines.append("### 🚨 Blocking Issues")
+            lines.append("### 🚨 阻塞问题")
             for blocker in blockers:
                 lines.append(f"- {blocker}")
             lines.append("")
 
-        # Detailed findings with evidence
+        # 带证据的详细发现
         if findings:
             severity_emoji = {
                 "critical": "🔴",
@@ -2164,7 +2037,7 @@ For EACH finding above:
                 "low": "🔵",
             }
 
-            lines.append("### Findings")
+            lines.append("### 发现项")
             lines.append("")
 
             for f in findings:
@@ -2173,66 +2046,64 @@ For EACH finding above:
 
                 is_disputed = f.validation_status == "dismissed_false_positive"
 
-                # Finding header with location
+                # 发现项标题及位置
                 line_range = f"L{f.line}"
                 if f.end_line and f.end_line != f.line:
                     line_range = f"L{f.line}-L{f.end_line}"
                 if is_disputed:
-                    lines.append(f"#### ⚪ [DISPUTED] ~~{f.title}~~")
+                    lines.append(f"#### ⚪ [有争议] ~~{f.title}~~")
                 else:
                     lines.append(f"#### {emoji} [{sev.upper()}] {f.title}")
-                lines.append(f"**File:** `{f.file}` ({line_range})")
+                lines.append(f"**文件：** `{f.file}` ({line_range})")
 
-                # Cross-validation badge
+                # 交叉验证标记
                 if f.cross_validated and f.source_agents:
                     agents_str = ", ".join(f.source_agents)
-                    lines.append(
-                        f"**Cross-validated** by {len(f.source_agents)} agents: {agents_str}"
-                    )
+                    lines.append(f"**交叉验证** 由 {len(f.source_agents)} 个代理确认：{agents_str}")
 
-                # Description
+                # 描述
                 lines.append("")
                 lines.append(f"{f.description}")
 
-                # Evidence from the finding itself
+                # 发现项本身的证据
                 if f.evidence:
                     lines.append("")
                     lines.append("<details>")
-                    lines.append("<summary>Code evidence</summary>")
+                    lines.append("<summary>代码证据</summary>")
                     lines.append("")
                     lines.append("```")
                     lines.append(f.evidence)
                     lines.append("```")
                     lines.append("</details>")
 
-                # Validation details (what the validator verified)
+                # 验证详情（验证器确认的内容）
                 if f.validation_status:
                     status_label = {
-                        "confirmed_valid": "Confirmed",
-                        "needs_human_review": "Needs human review",
-                        "dismissed_false_positive": "Disputed by validator",
+                        "confirmed_valid": "已确认",
+                        "needs_human_review": "需人工审查",
+                        "dismissed_false_positive": "验证器驳回",
                     }.get(f.validation_status, f.validation_status)
                     lines.append("")
-                    lines.append(f"**Validation:** {status_label}")
+                    lines.append(f"**验证：** {status_label}")
                     if f.validation_evidence:
                         lines.append("")
                         lines.append("<details>")
-                        lines.append("<summary>Verification details</summary>")
+                        lines.append("<summary>验证详情</summary>")
                         lines.append("")
                         lines.append(f"{f.validation_evidence}")
                         if f.validation_explanation:
                             lines.append("")
-                            lines.append(f"**Reasoning:** {f.validation_explanation}")
+                            lines.append(f"**理由：** {f.validation_explanation}")
                         lines.append("</details>")
 
-                # Suggested fix
+                # 建议修复
                 if f.suggested_fix:
                     lines.append("")
-                    lines.append(f"**Suggested fix:** {f.suggested_fix}")
+                    lines.append(f"**建议修复：** {f.suggested_fix}")
 
                 lines.append("")
 
-            # Findings count summary (exclude dismissed from active count)
+            # 发现项计数摘要（从活跃计数中排除已驳回项）
             active_count = 0
             dismissed_count = 0
             by_severity: dict[str, int] = {}
@@ -2247,15 +2118,13 @@ For EACH finding above:
             for sev in ["critical", "high", "medium", "low"]:
                 if sev in by_severity:
                     summary_parts.append(f"{by_severity[sev]} {sev}")
-            count_text = (
-                f"**Total:** {active_count} finding(s) ({', '.join(summary_parts)})"
-            )
+            count_text = f"**总计：** {active_count} 个发现项（{', '.join(summary_parts)}）"
             if dismissed_count > 0:
-                count_text += f" + {dismissed_count} disputed"
+                count_text += f" + {dismissed_count} 个有争议"
             lines.append(count_text)
             lines.append("")
 
         lines.append("---")
-        lines.append("_Generated by Auto Claude Parallel Orchestrator (SDK Subagents)_")
+        lines.append("_由 Auto Claude 并行编排器（SDK 子代理）生成_")
 
         return "\n".join(lines)
